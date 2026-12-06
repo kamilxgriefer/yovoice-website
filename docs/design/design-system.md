@@ -255,17 +255,32 @@ the cinema's files stay until the owner decides their fate.
   width (`cqw`), so one drawing serves every layout.
 - Three layouts: one column below 48rem; from 48rem text beside a 16.5rem
   phone with steps and trust in three columns; from 64rem the sketch's
-  proportions (21rem phone, 23rem from 80rem). No motion of its own: hover and
-  focus transitions only, off under reduced motion; forced colours drop the
-  gradient text.
+  proportions (21rem phone, 23rem from 80rem). Forced colours drop the
+  gradient text and the outlined numerals.
+- Scroll cinema 2.0 (owner's choice 2026-12-06), on the cinema layer of the
+  section below (`useCinema`, `ScrollProgress`, `CinemaScrollAnchor`,
+  `Reveal`, the hero depth layers): the hero comes apart in depth as it
+  leaves; How it works is a pinned stage (`.stage`, 340svh) where the steps
+  swap beside a giant outlined numeral and the phone's screen follows the
+  scroll (`stage-phone.tsx`: Start, the "Send a voice message" picker, the
+  recorder drawing its wave, the message landing in the chat, a voice reply
+  playing; every person a grey placeholder); the live band floods red from
+  its dot; the trust strip and the closing panel rise in. Everything follows
+  the scroll and nothing plays on its own. Without the cinema (reduced
+  motion, a window under 20rem wide or 32rem tall, before hydration) the
+  static layouts above are drawn; all three steps stay in the document in
+  both.
 - The header and footer carry no Premium, Achievements, Community or Features
   link (ADR-268); "How it works" points at `/#how-it-works`.
 - Pinned by `tests/homepage-scene.test.ts`.
 
-## Scroll cinema (homepage, retired 2026-12-06)
+## Scroll cinema (homepage, first version, retired 2026-12-06)
 
-Not rendered since the Scene homepage above. Kept for reference until the
-owner decides; `tests/homepage-cinema.test.ts` skips its homepage checks.
+Its scenes are not rendered since the Scene homepage above; its shared
+layer (the gate, `Reveal`, the hero depth layers, the scroll anchor and the
+progress line) carries scroll cinema 2.0. The scenes' files stay until the
+owner decides; `tests/homepage-cinema.test.ts` skips the checks that they
+are rendered.
 
 
 The owner-approved exception to "no decoration behind content", "motion is

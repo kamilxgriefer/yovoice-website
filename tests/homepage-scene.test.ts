@@ -15,6 +15,10 @@ const HOME_FILES = [
   "src/components/hero/hero-section.tsx",
   "src/components/hero/start-phone.tsx",
   "src/components/sections/home-scene.tsx",
+  "src/components/sections/how-it-works.tsx",
+  "src/components/sections/how-it-works-copy.ts",
+  "src/components/sections/stage-phone.tsx",
+  "src/components/sections/live-band.tsx",
 ];
 const CHROME_FILES = ["src/components/layout/site-header.tsx", "src/components/layout/site-footer.tsx", "src/config/site.ts"];
 
@@ -85,20 +89,50 @@ test("an age on the homepage matches the Terms, or there is none", async () => {
   const termsAge = terms.match(/at least (\d+) years old/)?.[1];
   assert.ok(termsAge, "the Terms state a minimum age");
   for (const [file, source] of sources) {
-    for (const match of source.matchAll(/\b(\d{2})\s*\+|\b(?:aged?|over|from) (\d{2})\b|\b(\d{2}) years\b/gi)) {
-      const age = match[1] ?? match[2] ?? match[3];
+    for (const match of source.matchAll(/\b(\d{2})\+|\b(?:aged?|over|from) (\d{2})\b|\b(\d{2}) years\b|\b(\d{2}) and over\b/gi)) {
+      const age = match[1] ?? match[2] ?? match[3] ?? match[4];
       assert.equal(age, termsAge, `${file} names age ${age}, the Terms say ${termsAge}`);
     }
   }
 });
 
-test("the homepage is server-rendered and moves only on hover or focus", async () => {
+test("scroll cinema 2.0: every moving scene has a static twin and moves only with the scroll", async () => {
   const sources = await read(HOME_FILES);
-  for (const [file, source] of sources) {
-    assert.doesNotMatch(source, /^\s*["']use client["']/m, `${file} became a client component`);
-    assert.doesNotMatch(source, /framer-motion|requestAnimationFrame|setInterval/, `${file} moves on its own`);
+  // The hero and the closing pieces stay server components.
+  for (const file of ["src/app/page.tsx", "src/components/hero/hero-section.tsx", "src/components/hero/start-phone.tsx", "src/components/sections/home-scene.tsx"]) {
+    assert.doesNotMatch(sources.get(file)!, /^\s*["']use client["']/m, `${file} became a client component`);
   }
-  const css = await readFile("src/app/globals.css", "utf8");
+  // Nothing plays on its own: no timers, frames or triggered animations in
+  // the new scenes (Reveal and the hero depth layers are the cinema's own).
+  for (const [file, source] of sources) {
+    assert.doesNotMatch(source, /setInterval|setTimeout|requestAnimationFrame|\banimate\(|autoPlay/, `${file} moves on its own`);
+  }
+  // Each stage picks its layout with the cinema gate, and both layouts keep
+  // the section's id and heading.
+  const steps = sources.get("src/components/sections/how-it-works.tsx")!;
+  assert.match(steps, /cinema \? <HowItWorksCinema \/> : <HowItWorksStatic \/>/);
+  assert.equal(steps.match(/id="how-it-works"/g)?.length, 2);
+  assert.equal(steps.match(/id="how-it-works-heading"/g)?.length, 2);
+  assert.match(steps, /useSceneProgress\(ref\)/);
+  // All three steps stay in the document in the stage, so a screen reader
+  // reads them wherever the scroll stops; the numeral is decoration.
+  assert.match(steps, /HOW_IT_WORKS_STEPS\.map\(\(step, index\) => \(\s*<li key=\{step\.title\} className="stage-step"/);
+  assert.match(steps, /className="stage-numeral" aria-hidden="true"/);
+  const live = sources.get("src/components/sections/live-band.tsx")!;
+  assert.match(live, /cinema \? <LiveBandCinema \/> :/);
+  assert.match(live, /className="scene-live-flood"[^>]*aria-hidden="true"/);
+  // The stage phone is a labelled illustration of placeholders.
+  const phone = sources.get("src/components/sections/stage-phone.tsx")!;
+  assert.match(phone, /role="img"/);
+  assert.match(phone, /Illustration: the people are placeholders\./);
+
+  const [page, cinema, css] = await Promise.all([
+    readFile("src/app/page.tsx", "utf8"),
+    readFile("src/components/animations/cinema.ts", "utf8"),
+    readFile("src/app/globals.css", "utf8"),
+  ]);
+  assert.match(page, /<CinemaScrollAnchor \/>/);
+  assert.match(cinema, /CINEMA_QUERY =\s*"\(prefers-reduced-motion: no-preference\)/);
   const scene = css.slice(css.indexOf("Scene homepage"));
   assert.doesNotMatch(scene, /@keyframes|animation:/);
   assert.match(scene, /@media \(prefers-reduced-motion: reduce\) \{\s*\.scene-cta, \.scene-live-action \{ transition: none; \}/);

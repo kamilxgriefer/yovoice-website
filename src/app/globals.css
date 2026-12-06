@@ -906,14 +906,12 @@ img { user-select: none; -webkit-user-drag: none; }
   padding-top: calc(var(--header-height) + clamp(1.75rem, 4.5vw, 3.5rem));
   padding-bottom: clamp(1rem, 2vw, 1.5rem);
 }
-.scene-hero::before {
-  content: "";
+.scene-hero-glow {
   position: absolute;
   inset: 0;
-  z-index: -1;
-  pointer-events: none;
   background: radial-gradient(70% 55% at 0% 0%, color-mix(in srgb, var(--primary) 24%, transparent), transparent 70%);
 }
+.scene-hero-phone { display: grid; justify-items: center; min-width: 0; }
 .scene-hero-grid {
   display: grid;
   gap: 2.75rem;
@@ -1257,4 +1255,173 @@ img { user-select: none; -webkit-user-drag: none; }
 @media (forced-colors: active) {
   .scene-gradient { background: none; color: CanvasText; }
   .scene-cta, .scene-live-action { border: 1px solid ButtonText; }
+}
+
+/* ── Scroll cinema 2.0 on the Scene homepage (owner's choice 2026-12-06) ──
+   Only mounted while `useCinema()` is true (no reduced motion, a window at
+   least 20rem wide and 32rem tall); the static layouts above are the
+   fallback. How it works becomes a pinned stage: the steps on one side, the
+   phone on the other (below the steps on a phone), the screen following the
+   scroll. The live band floods red from its dot. */
+.stage { position: relative; height: 340svh; }
+.stage-pin {
+  position: sticky;
+  top: var(--header-height);
+  display: flex;
+  align-items: center;
+  height: calc(100svh - var(--header-height));
+  overflow: hidden;
+}
+.stage-grid {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 1.25rem;
+  height: 100%;
+  padding-block: 1.25rem;
+}
+.stage-copy { min-width: 0; }
+.stage-rail { display: flex; gap: .375rem; max-width: 18rem; margin-top: 1rem; }
+.stage-rail-segment { flex: 1; height: 4px; overflow: hidden; border-radius: 2px; background: var(--border); }
+.stage-rail-segment i { display: block; height: 100%; background: linear-gradient(90deg, var(--accent), var(--secondary)); transform-origin: left; }
+.stage-steps { display: grid; margin-top: 1.25rem; }
+.stage-step {
+  grid-area: 1 / 1;
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity .32s ease, transform .5s cubic-bezier(.22, 1, .36, 1);
+}
+.stage-step[data-active="true"] { opacity: 1; transform: none; }
+/* The giant outlined step number: decoration, hidden from assistive
+   technology, and only where there is room for it. */
+.stage-numeral { display: none; }
+.stage-step-title {
+  margin-top: .4rem;
+  font-size: clamp(2.25rem, 1.4rem + 3.4vw, 4.5rem);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -.035em;
+  color: var(--foreground);
+}
+.stage-step-body { max-width: 30rem; margin-top: .75rem; font-size: 1.0625rem; line-height: 1.5; color: var(--text-secondary); }
+.stage-phone-figure {
+  align-self: start;
+  width: min(17rem, calc((100svh - var(--header-height) - 18rem) * .5));
+}
+.stage-phone-figure .scene-phone-caption { margin-top: .75rem; }
+
+.stage-screen { position: absolute; inset: 12cqw 0 0; }
+.stage-cta { position: relative; overflow: hidden; }
+.stage-cta-glow { position: absolute; inset: 0; background: rgba(255, 255, 255, .3); }
+.stage-icon { flex: none; width: 5cqw; height: 5cqw; }
+.stage-sheet {
+  position: absolute;
+  z-index: 2;
+  inset: auto 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2.4cqw;
+  height: 80%;
+  padding: 3cqw 5cqw;
+  border-top: 1px solid var(--border);
+  border-radius: 7cqw 7cqw 0 0;
+  background: var(--surface);
+  box-shadow: 0 -10cqw 20cqw rgba(0, 0, 0, .5);
+}
+.stage-grabber { display: block; width: 12cqw; height: 1.4cqw; margin: 0 auto 2cqw; border-radius: 1cqw; background: var(--border-strong); }
+.stage-sheet-title { font-size: 5cqw; font-weight: 800; }
+.stage-search {
+  display: flex;
+  align-items: center;
+  gap: 2.4cqw;
+  padding: 3cqw 3.6cqw;
+  border: 1px solid var(--border);
+  border-radius: 4cqw;
+  background: var(--surface-sunken);
+  color: var(--text-tertiary);
+}
+.stage-search .scene-phone-bar { width: 30cqw; }
+.stage-row { position: relative; display: flex; align-items: center; gap: 3.6cqw; padding: 2cqw; }
+.stage-bar-short { width: 30cqw; }
+.stage-pick { position: relative; display: block; }
+.stage-pick-on { position: absolute; inset: 0; border: 1px solid var(--primary); border-radius: 4cqw; background: color-mix(in srgb, var(--primary) 30%, transparent); }
+
+.stage-chat-header { display: flex; align-items: center; gap: 3cqw; padding: 3cqw 5cqw; border-bottom: 1px solid var(--border); }
+.stage-avatar-small { width: 9cqw; height: 9cqw; }
+.stage-header-name { width: 30cqw; margin: 0; }
+.stage-recorder {
+  position: absolute;
+  inset: auto 4cqw 5cqw;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 3cqw;
+  align-items: center;
+  padding: 4cqw;
+  border: 1px solid var(--border);
+  border-radius: 6cqw;
+  background: var(--surface);
+}
+.stage-recording { grid-column: 1 / -1; display: flex; align-items: center; gap: 2cqw; font-size: 3.6cqw; font-weight: 700; color: var(--text-secondary); }
+.stage-rec-dot { width: 2.6cqw; height: 2.6cqw; border-radius: 50%; background: var(--live); }
+.stage-clock { margin-left: auto; font-variant-numeric: tabular-nums; color: var(--foreground); }
+.stage-wave { display: flex; align-items: center; gap: .9cqw; height: 9cqw; min-width: 0; color: var(--accent); }
+.stage-wave i { display: block; flex: none; width: 1.2cqw; border-radius: 1cqw; background: currentColor; }
+.stage-send { position: relative; display: flex; align-items: center; justify-content: center; width: 12cqw; height: 12cqw; overflow: hidden; border-radius: 50%; background: var(--surface-raised); color: #fff; }
+.stage-send-lit { position: absolute; inset: 0; background: linear-gradient(135deg, var(--primary), var(--secondary)); }
+.stage-send svg { position: relative; }
+.stage-thread { display: flex; flex-direction: column; gap: 4cqw; padding: 6cqw 4.5cqw; }
+.stage-bubble { display: flex; align-items: center; gap: 2.4cqw; max-width: 86%; padding: 3.2cqw 3.6cqw; border-radius: 6cqw; }
+.stage-bubble-mine { align-self: flex-end; border-bottom-right-radius: 2cqw; background: linear-gradient(90deg, var(--primary), var(--secondary)); color: #fff; }
+.stage-bubble-mine .stage-wave { height: 7cqw; color: rgba(255, 255, 255, .85); }
+.stage-length { font-size: 3.2cqw; font-weight: 700; }
+.stage-bubble-theirs { align-self: flex-start; border-bottom-left-radius: 2cqw; background: var(--surface-raised); }
+.stage-play { position: relative; flex: none; width: 5cqw; height: 5cqw; }
+.stage-play > span { position: absolute; inset: 0; }
+.stage-wave-reply { position: relative; height: 7cqw; color: var(--text-tertiary); }
+.stage-played { position: absolute; inset: 0; display: flex; align-items: center; gap: .9cqw; color: var(--accent); }
+.stage-composer {
+  position: absolute;
+  inset: auto 4cqw 5cqw;
+  display: flex;
+  align-items: center;
+  gap: 3cqw;
+  padding: 3cqw 3cqw 3cqw 5cqw;
+  border: 1px solid var(--border);
+  border-radius: 7cqw;
+  background: var(--surface);
+}
+.stage-composer .scene-phone-bar { flex: 1; width: auto; }
+.stage-mic { display: flex; align-items: center; justify-content: center; width: 10cqw; height: 10cqw; border-radius: 50%; background: linear-gradient(135deg, var(--primary), var(--secondary)); color: #fff; }
+
+.scene-live-cinema { position: relative; isolation: isolate; overflow: hidden; border: 1px solid var(--border); background: var(--surface); }
+.scene-live-flood {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--live) 82%, #000), color-mix(in srgb, var(--secondary) 85%, #000));
+}
+.scene-live-cinema .scene-live-action { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .3); }
+
+@media (min-width: 48rem) {
+  .stage-grid { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: none; gap: 2.5rem; align-items: center; }
+  .stage-phone-figure { align-self: center; width: min(20rem, calc((100svh - var(--header-height) - 6rem) * .5)); }
+}
+@media (min-width: 48rem) and (min-height: 40rem) {
+  .stage-numeral {
+    display: block;
+    margin-bottom: .25rem;
+    font-size: clamp(5rem, 2rem + 8vw, 10.5rem);
+    font-weight: 900;
+    line-height: .9;
+    letter-spacing: -.05em;
+    color: transparent;
+    -webkit-text-stroke: 2px color-mix(in srgb, var(--accent) 55%, transparent);
+  }
+}
+@media (forced-colors: active) {
+  .stage-numeral { display: none; }
+}
+@media (min-width: 64rem) {
+  .stage-grid { gap: 4rem; }
+  .stage-step-body { font-size: 1.25rem; }
+  .stage-phone-figure { width: min(23rem, calc((100svh - var(--header-height) - 6rem) * .5)); }
 }

@@ -254,7 +254,7 @@ test("keyboard focus never waits for an entrance", async () => {
   assert.match(reveal, /settle\.current = toRest;/);
 });
 
-test("links and restored positions land where they point once the cinema grows the page", { skip: RETIRED }, async () => {
+test("links and restored positions land where they point once the cinema grows the page", async () => {
   const [home, layout, anchor] = await Promise.all([
     readFile("src/app/page.tsx", "utf8"),
     readFile("src/app/layout.tsx", "utf8"),

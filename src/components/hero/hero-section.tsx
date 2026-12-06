@@ -1,6 +1,12 @@
 import Link from "next/link";
 import { Download, Globe2 } from "lucide-react";
 
+import {
+  HeroCopyDepth,
+  HeroDuskDepth,
+  HeroFramesDepth,
+  HeroGlowDepth,
+} from "@/components/hero/hero-scroll-depth";
 import { StartPhone } from "@/components/hero/start-phone";
 import { APP_ENTRY_PATH } from "@/lib/auth/auth-redirect";
 
@@ -16,15 +22,21 @@ import { APP_ENTRY_PATH } from "@/lib/auth/auth-redirect";
  * now. The note under the buttons says the same in one line, so the primary
  * button never reads as a public store listing.
  *
- * A server component with no motion of its own: nothing here moves unless the
- * visitor hovers or focuses a control, and those transitions stop under
- * reduced motion.
+ * A server component. At scroll 0 it is drawn at rest; with the scroll cinema
+ * on it comes apart in depth as it scrolls away (`hero-scroll-depth`): the
+ * copy drifts up and softens, the phone reclines as if set down for the
+ * How it works stage, the corner glow follows the scroll out and the bottom
+ * darkens into the page. Nothing moves on its own.
  */
 export function HeroSection() {
   return (
     <section className="scene-hero" aria-labelledby="hero-heading">
+      <HeroGlowDepth className="pointer-events-none absolute inset-0 -z-10">
+        <div className="scene-hero-glow" />
+      </HeroGlowDepth>
+      <HeroDuskDepth className="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(to_bottom,transparent_calc(100%-14rem),var(--background))]" />
       <div className="frame scene-hero-grid">
-        <div className="scene-hero-copy">
+        <HeroCopyDepth className="scene-hero-copy origin-top-left">
           <p className="scene-kicker">Voice messenger for small groups</p>
           <h1 id="hero-heading" className="scene-headline">
             <span className="block">Say it with</span>
@@ -48,9 +60,11 @@ export function HeroSection() {
           <p className="scene-note">
             In your browser today · phone apps in testing · one account everywhere
           </p>
-        </div>
+        </HeroCopyDepth>
 
-        <StartPhone />
+        <HeroFramesDepth className="scene-hero-phone">
+          <StartPhone />
+        </HeroFramesDepth>
       </div>
     </section>
   );
