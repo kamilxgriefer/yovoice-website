@@ -29,9 +29,9 @@ const topics = [
   },
   {
     icon: MessageCircle,
-    title: "Chats, Friends & Yeels",
+    title: "Chats & Friends",
     description:
-      "Adding friends, private media, voice and video calls, Voice Moments and media-first Yeels.",
+      "Adding friends, private media, voice and video calls, and Voice Moments.",
     href: "/features",
     linkLabel: "Explore conversations",
   },

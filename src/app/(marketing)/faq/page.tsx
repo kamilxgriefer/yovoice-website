@@ -6,7 +6,7 @@ import { createPageMetadata } from "@/lib/seo/metadata";
 
 export const metadata = createPageMetadata({
   title: "FAQ",
-  description: "Answers about tester builds, Servers, Yeels, Chats, Friends, Creator audience, Premium and downloads.",
+  description: "Answers about tester builds, Servers, Chats, Friends, Voice Moments and downloads.",
   path: "/faq",
 });
 
@@ -17,7 +17,7 @@ const groups: FaqGroup[] = [
       {
         question: "Is YO Voice free?",
         answer:
-          "Yes. Creating an account, using the web app, adding friends, starting private Chats and using Servers are free. A Free account can own up to 5 Servers, a Premium account up to 30, and everyone can join without a limit.",
+          "Yes. Creating an account, using the web app, adding friends, starting private Chats and using Servers are free. A Free account can own up to 5 Servers, and everyone can join without a limit.",
       },
       {
         question: "Which mobile build can testers use?",
@@ -27,7 +27,7 @@ const groups: FaqGroup[] = [
       {
         question: "Do I need to verify my email?",
         answer:
-          "Yes. Verifying your email unlocks protected actions such as posting and messaging. It is a short link sent after registration.",
+          "Yes. Verifying your email unlocks protected actions such as messaging. It is a short link sent after registration.",
       },
     ],
   },
@@ -50,9 +50,9 @@ const groups: FaqGroup[] = [
           "No. Podcast recording is disabled in the current tester build and is planned as a separate release. Hosts, guests, audience questions and episode planning describe the interface direction; no Podcast recording or published-episode promise is active at this release boundary.",
       },
       {
-        question: "Will I need Premium to create a Server?",
+        question: "How many Servers can I own?",
         answer:
-          "No. A Free account can own up to 5 Servers and a Premium account up to 30. Joining other Servers is unlimited for both. One Family Server per owner counts toward the same ownership limit, and the server enforces these allowances.",
+          "A Free account can own up to 5 Servers. Joining other Servers is unlimited. One Family Server per owner counts toward the same ownership limit, and the server enforces these allowances.",
       },
       {
         question: "What happened to Rooms and Clubs from older versions?",
@@ -62,7 +62,7 @@ const groups: FaqGroup[] = [
     ],
   },
   {
-    title: "Chats, Friends and Yeels",
+    title: "Chats and Friends",
     items: [
       {
         question: "How do I add someone from Chats?",
@@ -73,16 +73,6 @@ const groups: FaqGroup[] = [
         question: "Can I open a private photo or video full screen?",
         answer:
           "Yes, in the current tester build. Received private photos and videos open in a responsive full-screen viewer with visible loading, retry and close states. Transfer speed still depends on the media size, device and network.",
-      },
-      {
-        question: "Who can have followers?",
-        answer:
-          "Following is a Creator feature. Public audience visibility appears only for a Premium Creator profile after age verification and explicit opt-in. Eligibility is derived on the server; an ordinary account does not gain a public follower surface from a browser setting alone.",
-      },
-      {
-        question: "What are Yeels?",
-        answer:
-          "Yeels are media-first posts inside YO Moments. You can use your own photo or short video, place text and link overlays before publishing, and add audio you own or are licensed to use. Voice and Yeels share one visual language while keeping their own creation needs.",
       },
       {
         question: "Can I use GIFs yet?",

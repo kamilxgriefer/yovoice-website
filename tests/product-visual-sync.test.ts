@@ -116,13 +116,12 @@ test("feature copy keeps current capabilities and release gates honest", async (
   assert.doesNotMatch(features, /sending invites and using its voice/i);
   assert.doesNotMatch(features, /backend release gate/i);
   assert.match(features, /responsive full-screen viewer/i);
-  assert.match(features, /movable text and link overlays/i);
+  assert.doesNotMatch(features, /Yeel|Creator|Premium|Achievement|\/community/i);
   assert.match(features, /setup, teardown and retry corrections into internal testing/i);
   assert.match(
     features,
     /quality still depends on the devices and network involved/i,
   );
-  assert.match(features, /Public audience visibility is derived by the server/i);
   // GIFs shipped in Build 30 as a first-party catalogue of sixteen originals.
   assert.match(features, /Sixteen original YO Voice GIF animations ship in the app and can be sent in private Chats\./i);
   assert.doesNotMatch(features, /not available in any build|Build 27 candidate/i);

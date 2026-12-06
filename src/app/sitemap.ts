@@ -2,14 +2,12 @@ import type { MetadataRoute } from "next";
 
 import { siteConfig } from "@/config/site";
 
-const highPriorityRoutes = ["/", "/features", "/community", "/servers", "/download"];
+const highPriorityRoutes = ["/", "/features", "/servers", "/download"];
 
 const routes = [
   "/",
   "/features",
-  "/community",
   "/servers",
-  "/achievements",
   "/about",
   "/updates",
   "/roadmap",
@@ -23,12 +21,11 @@ const routes = [
   "/terms",
   "/cookies",
   "/delete-account",
-  "/premium",
   "/download",
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const refreshedRoutes = new Set(["/", "/servers", "/features", "/community", "/faq", "/help-center", "/about", "/roadmap", "/premium", "/updates"]);
+  const refreshedRoutes = new Set(["/", "/servers", "/features", "/faq", "/help-center", "/about", "/roadmap", "/updates"]);
 
   // Pages edited after the last site-wide refresh carry their own date, so a
   // crawler is told when the text it indexes actually changed. The legal pages
@@ -37,23 +34,25 @@ export default function sitemap(): MetadataRoute.Sitemap {
   // or renders release data that moved to YO Voice 3.0.0 (34)
   // (src/content/current-release.ts, src/content/product-updates.ts).
   const release300Pass = "2026-09-25T00:00:00Z";
+  // 2026-12-06: the 1.0 story (app ADR-268). The homepage was rebuilt, the
+  // Terms and Privacy raised the minimum age to 16, and the pages below
+  // stopped selling the surfaces that left the app's navigation. /premium,
+  // /achievements and /community now redirect and left this list.
+  const story10Pass = "2026-12-06T00:00:00Z";
   const editedOn = new Map([
-    ["/", release300Pass],
-    ["/features", release300Pass],
-    ["/community", release300Pass],
+    ["/", story10Pass],
+    ["/features", story10Pass],
     ["/servers", release300Pass],
-    ["/achievements", release300Pass],
-    ["/about", release300Pass],
+    ["/about", story10Pass],
     ["/updates", release300Pass],
-    ["/roadmap", release300Pass],
+    ["/roadmap", story10Pass],
     ["/contact", release300Pass],
-    ["/help-center", release300Pass],
-    ["/faq", release300Pass],
+    ["/help-center", story10Pass],
+    ["/faq", story10Pass],
     ["/safety", release300Pass],
-    ["/privacy", release300Pass],
-    ["/terms", release300Pass],
+    ["/privacy", story10Pass],
+    ["/terms", story10Pass],
     ["/delete-account", release300Pass],
-    ["/premium", release300Pass],
     ["/status", release300Pass],
     ["/download", release300Pass],
   ]);

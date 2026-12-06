@@ -22,7 +22,6 @@ const columns = [
       "GIFs in private chats",
       "Web push notifications in the web app",
       "Account registration, email verification and secure password recovery",
-      "Server-enforced Premium entitlements",
       "Private-media access with short-lived, account-bound capabilities",
       "Friend requests, private messaging, blocking and reporting foundations",
       "Push and in-app notification preferences",
@@ -41,10 +40,8 @@ const columns = [
       "A Delete account screen in Settings, which offers the e-mail route until the server-side processing switches on",
       "Reactions on photo and video messages, and headings and the bottom bar that read correctly at large text sizes",
       "Chats keep messages typed offline and send them once you are back online",
-      "Yeels publishing shows its stage, a failed publish keeps the draft editable, and web-recorder videos are no longer refused outright",
       "The Voice Moments feed tells a loading failure apart from an empty feed",
       "Voice and video call setup, teardown and retry corrections",
-      "Creator following gated by Premium, age verification and explicit opt-in",
     ],
   },
   {
@@ -58,7 +55,6 @@ const columns = [
       "Video stages, family tools and company screen-sharing or whiteboard modules",
       "Public iOS App Store and Google Play release",
       "Native desktop apps for Windows and macOS",
-      "Deeper creator analytics",
     ],
   },
 ] as const;

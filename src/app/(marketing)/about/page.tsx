@@ -20,7 +20,7 @@ const principles = [
   },
   {
     icon: Sparkles,
-    title: "Built for people and creators",
+    title: "Built for people who return",
     description:
       "Friends, Chats and Servers are designed around the people who return — clear structure when it helps, direct conversation when it matters.",
   },
@@ -34,7 +34,7 @@ const principles = [
     icon: Heart,
     title: "Be you",
     description:
-      "YO Voice exists so people can show up as themselves — with close friends, around a shared interest, through a Voice Moment or inside a story told as a Yeel.",
+      "YO Voice exists so people can show up as themselves — with close friends, around a shared interest, through a Voice Moment or in a private Chat.",
   },
 ];
 
@@ -58,8 +58,8 @@ export default function AboutPage() {
             Most social platforms optimize for content you consume alone.
             We&apos;re building the opposite: a place where you show up, speak,
             and leave with people you actually know. Home begins with friends.
-            Chats lead directly into private conversation. Voice Moments and
-            Yeels give everyday stories two related forms. Servers give each
+            Chats lead directly into private conversation. Voice Moments
+            give everyday stories a voice. Servers give each
             circle a clear place to begin.
           </p>
           <p className="mt-5">

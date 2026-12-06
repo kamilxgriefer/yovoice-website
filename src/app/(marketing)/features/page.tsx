@@ -3,15 +3,12 @@ import {
   ArrowRight,
   AudioLines,
   Bell,
-  CircleUserRound,
-  Clapperboard,
   Languages,
   LayoutGrid,
   MessageCircle,
   PhoneCall,
   ShieldCheck,
   Sparkles,
-  Trophy,
   UserPlus,
   Volume2,
 } from "lucide-react";
@@ -22,7 +19,7 @@ import { createPageMetadata } from "@/lib/seo/metadata";
 export const metadata = createPageMetadata({
   title: "Features",
   description:
-    "Explore the new YO Voice design: Home, Servers, Chats, Friends and YO Moments, with Voice Moments and full-screen Yeels, in testing now and on the web at app.yovoice.app.",
+    "Explore the new YO Voice design: Home, Servers, Chats, Friends and Voice Moments, in testing now and on the web at app.yovoice.app.",
   path: "/features",
 });
 
@@ -49,13 +46,7 @@ const features = [
     icon: AudioLines,
     title: "Voice Moments",
     description:
-      "Record, review and share short voice updates inside YO Moments. Discovery, playback and creation use the same visual hierarchy as Yeels.",
-  },
-  {
-    icon: Clapperboard,
-    title: "Yeels",
-    description:
-      "Create with your own photo or short video, movable text and link overlays, and audio you own or license. Media remains the focus across phone and desktop.",
+      "Record, review and share short voice updates inside YO Moments. Listening and recording stay quick and simple.",
   },
   {
     icon: Sparkles,
@@ -68,18 +59,6 @@ const features = [
     title: "Private voice and video calls",
     description:
       "Tester builds carry call setup, teardown and retry corrections into internal testing. Quality still depends on the devices and network involved.",
-  },
-  {
-    icon: CircleUserRound,
-    title: "Creator audience",
-    description:
-      "Following is reserved for a Premium Creator profile after age verification and explicit opt-in. Public audience visibility is derived by the server, rather than trusted from a browser control.",
-  },
-  {
-    icon: Trophy,
-    title: "Achievements",
-    description:
-      "A progression system recognises messages, moments and community milestones across common, uncommon, rare, epic, legendary and mythic tiers.",
   },
   {
     icon: Bell,
@@ -109,7 +88,7 @@ const features = [
 
 const deepDives = [
   { title: "Servers", description: "Five types, open to every signed-in account.", href: "/servers" },
-  { title: "Community", description: "Home, Chats, Friends and Creator audience.", href: "/community" },
+  { title: "Safety", description: "Blocking, reporting and moderation checks.", href: "/safety" },
   { title: "Updates", description: "Verified tester-build and release status.", href: "/updates" },
 ] as const;
 
@@ -118,8 +97,8 @@ export default function FeaturesPage() {
     <>
       <PageHero
         eyebrow="Features in testing"
-        title="One YO Voice, from Home to Yeels"
-        description="The same visual language now connects Servers, private Chats, Friends and YO Moments. Every release boundary is stated where it matters."
+        title="One YO Voice, from Home to Voice Moments"
+        description="The same visual language now connects Servers, private Chats, Friends and Voice Moments. Every release boundary is stated where it matters."
       />
 
       <section className="px-5 pb-8 sm:px-8">
