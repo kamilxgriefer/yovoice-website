@@ -614,10 +614,10 @@ const sections: LegalSection[] = [
     title: "11. Children's privacy",
     body: (
       <p>
-        You must be at least 13 to use YO Voice, or older where your country
+        You must be at least 16 to use YO Voice, or older where your country
         requires it — see our <a href="/terms">Terms of Service</a>. YO Voice is
-        not directed at children under 13, and we don&apos;t knowingly collect
-        personal information from children under 13. If you believe a child has
+        not directed at anyone under 16, and we don&apos;t knowingly collect
+        personal information from anyone under 16. If you believe a child has
         created an account, contact us at{" "}
         <a href="mailto:privacy@yovoice.app">privacy@yovoice.app</a> and
         we&apos;ll remove it.
@@ -688,7 +688,7 @@ export default function PrivacyPage() {
         description="What we collect, why we collect it, and how you stay in control."
       />
       <LegalDocument
-        updatedOn="November 2, 2026"
+        updatedOn="December 6, 2026"
         intro="This policy covers yovoice.app and the YO Voice apps for iOS, Android, desktop and web."
         sections={sections}
       />

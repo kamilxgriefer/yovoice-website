@@ -1218,11 +1218,11 @@ img { user-select: none; -webkit-user-drag: none; }
   .scene-hero-grid { grid-template-columns: minmax(0, 1fr) 16.5rem; gap: 2rem; }
   .scene-headline { font-size: 4rem; }
   .scene-phone-figure { width: 100%; }
-  .scene-steps, .scene-trust { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .scene-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .scene-trust { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .scene-step { padding: 1.375rem; }
   .scene-live { grid-template-columns: auto minmax(0, 1fr) auto; padding: 1.75rem 2rem; }
   .scene-live-action { grid-column: auto; }
-  .scene-trust-item { flex-direction: column; gap: .625rem; }
   .scene-end { padding: 2.25rem 2rem; }
 }
 /* Wide: the sketch's proportions. */
@@ -1239,7 +1239,8 @@ img { user-select: none; -webkit-user-drag: none; }
   .scene-step-body { font-size: 1.0625rem; }
   .scene-live { padding: 2rem 2.25rem; }
   .scene-live-body { font-size: 1.125rem; }
-  .scene-trust-item { flex-direction: row; gap: .875rem; }
+  .scene-trust { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .scene-trust-item { flex-direction: column; gap: .625rem; }
   .scene-end { flex-direction: row; align-items: center; justify-content: space-between; padding: 2.25rem 2.5rem; }
 }
 @media (min-width: 80rem) {

@@ -359,7 +359,7 @@ test("the hero arrow names the section it leads to", { skip: RETIRED }, async ()
 
 test("the design system documents the cinema as an owner-approved exception", async () => {
   const doc = await readFile("docs/design/design-system.md", "utf8");
-  assert.match(doc, /^## Scroll cinema \(homepage\)$/m);
+  assert.match(doc, /^## Scroll cinema \(homepage[^)]*\)$/m);
   assert.match(doc, /Motion \(framer-motion\) is reserved for[^.]*homepage scroll cinema/);
 });
 

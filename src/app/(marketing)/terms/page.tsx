@@ -31,9 +31,9 @@ const sections: LegalSection[] = [
     body: (
       <>
         <p>
-          You must be at least 13 years old to use YO Voice (or the minimum
-          age required in your country to consent to use of online
-          services). You&apos;re responsible for keeping your account
+          You must be at least 16 years old to use YO Voice, or older where
+          your country requires a higher age to consent to online
+          services. You&apos;re responsible for keeping your account
           credentials secure and for all activity under your account.
         </p>
         <p>
@@ -231,7 +231,7 @@ export default function TermsPage() {
         description="The rules that keep YO Voice fair, safe and usable for everyone."
       />
       <LegalDocument
-        updatedOn="September 25, 2026"
+        updatedOn="December 6, 2026"
         intro="These Terms apply to yovoice.app and the YO Voice apps for iOS, Android, desktop and web."
         sections={sections}
       />

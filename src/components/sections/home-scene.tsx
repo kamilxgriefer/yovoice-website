@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, Download, Flag, Globe2, Trash2, UsersRound } from "lucide-react";
+import { ArrowRight, CalendarCheck, Download, Flag, Globe2, Trash2, UsersRound } from "lucide-react";
 
 import { APP_ENTRY_PATH } from "@/lib/auth/auth-redirect";
 
@@ -107,6 +107,13 @@ const TRUST = [
     Icon: Flag,
     title: "Report and block",
     body: "Built into the app, for when someone crosses the line.",
+  },
+  {
+    Icon: CalendarCheck,
+    title: "16 and over",
+    body: "YO Voice is for people aged 16 and over.",
+    href: "/terms",
+    action: "Terms",
   },
   {
     Icon: Trash2,
