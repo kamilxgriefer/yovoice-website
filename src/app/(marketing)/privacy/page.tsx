@@ -613,15 +613,26 @@ const sections: LegalSection[] = [
     id: "children",
     title: "11. Children's privacy",
     body: (
-      <p>
-        You must be at least 16 to use YO Voice, or older where your country
-        requires it — see our <a href="/terms">Terms of Service</a>. YO Voice is
-        not directed at anyone under 16, and we don&apos;t knowingly collect
-        personal information from anyone under 16. If you believe a child has
-        created an account, contact us at{" "}
-        <a href="mailto:privacy@yovoice.app">privacy@yovoice.app</a> and
-        we&apos;ll remove it.
-      </p>
+      <>
+        <p>
+          You must be at least 16 to use YO Voice, or older where your country
+          requires it — see our <a href="/terms">Terms of Service</a>. YO Voice is
+          not directed at anyone under 16, and we don&apos;t knowingly collect
+          personal information from anyone under 16. If you believe a child has
+          created an account, contact us at{" "}
+          <a href="mailto:privacy@yovoice.app">privacy@yovoice.app</a> and
+          we&apos;ll remove it.
+        </p>
+        <p>
+          The first time you sign in to the YO Voice app, we ask once for the
+          month and year you were born — never the day. Our server compares
+          that answer with the minimum age and keeps only the result: whether
+          the account passed, the age threshold used and when it was decided.
+          The month and year themselves are not stored, logged or shared. An
+          account below the minimum age can&apos;t be used; it can be deleted
+          from the same screen.
+        </p>
+      </>
     ),
   },
   {
