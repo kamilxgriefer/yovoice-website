@@ -52,6 +52,15 @@ async function homepageTree() {
   return { sources, importers };
 }
 
+/**
+ * The homepage stopped rendering the scroll cinema on 2026-12-06: the owner
+ * chose sketch A "Scena" for the 1.0 story (app ADR-268). The cinema's files
+ * stay in the repository until the owner decides their fate, so the checks of
+ * their own code keep running; only the checks that the homepage renders them
+ * are skipped, with this reason.
+ */
+const RETIRED = "the homepage no longer renders the scroll cinema (sketch A, 2026-12-06)";
+
 /** Files that exist for the cinema: the shared layer and every scene's moving parts. */
 const CINEMA_FILES = [
   "src/components/animations/cinema.ts",
@@ -94,7 +103,7 @@ test("the cinema gate: reduced motion and a rem-sized window, never on the serve
   assert.match(cinema, /removeEventListener\("change", onChange\)/);
 });
 
-test("every cinema file is reached from the homepage, so the truth scans read it", async () => {
+test("every cinema file is reached from the homepage, so the truth scans read it", { skip: RETIRED }, async () => {
   const { sources } = await homepageTree();
   for (const file of CINEMA_FILES) {
     assert.ok(sources.has(file), `${file} is not reached from src/app/page.tsx`);
@@ -128,7 +137,7 @@ test("scroll-driven hooks only run in components mounted behind the cinema gate"
   }
 });
 
-test("every scene picks its cinema or static twin, and both keep the section's ids", async () => {
+test("every scene picks its cinema or static twin, and both keep the section's ids", { skip: RETIRED }, async () => {
   const read = (file: string) => readFile(file, "utf8");
   const { sources } = await homepageTree();
   // A heading may be drawn by a part the layout imports.
@@ -245,7 +254,7 @@ test("keyboard focus never waits for an entrance", async () => {
   assert.match(reveal, /settle\.current = toRest;/);
 });
 
-test("links and restored positions land where they point once the cinema grows the page", async () => {
+test("links and restored positions land where they point once the cinema grows the page", { skip: RETIRED }, async () => {
   const [home, layout, anchor] = await Promise.all([
     readFile("src/app/page.tsx", "utf8"),
     readFile("src/app/layout.tsx", "utf8"),
@@ -343,7 +352,7 @@ test("the story and What you get show only current captures, honestly framed", a
   }
 });
 
-test("the hero arrow names the section it leads to", async () => {
+test("the hero arrow names the section it leads to", { skip: RETIRED }, async () => {
   const hero = await readFile("src/components/hero/hero-section.tsx", "utf8");
   assert.match(hero, /href="#inside"[\s\S]*?aria-label="Scroll to Inside YO Voice"/);
 });
@@ -470,7 +479,8 @@ async function sourceFiles(dir: string): Promise<string[]> {
 test("ogl loads only with the 3D phone, on demand", async () => {
   for (const file of await sourceFiles("src")) {
     const body = withoutComments(await readFile(file, "utf8"));
-    if (file !== "src/components/story/story-phone-gl.ts") {
+    // Windows lists the folders with backslashes.
+    if (file.replaceAll("\\", "/") !== "src/components/story/story-phone-gl.ts") {
       assert.doesNotMatch(body, /from\s+["']ogl["']/, `${file} imports ogl`);
     }
     // The engine is reached only through a dynamic import; other files may import its types.

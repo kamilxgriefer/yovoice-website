@@ -85,9 +85,10 @@ test("the welcome homepage, the server route and the updates ledger each keep th
     readFile("src/app/(marketing)/updates/page.tsx", "utf8"),
     readFile("src/components/servers/servers-landing.tsx", "utf8"),
   ]);
-  // A welcome: the rotating hero first, then what YO Voice and a Server are.
+  // A welcome: the headline and the phone first, then the live band that
+  // hands Servers to their own route (sketch A, 2026-12-06).
   assert.match(home, /<HeroSection\s*\/>/);
-  assert.match(home, /<ServersWelcome\s*\/>/);
+  assert.match(home, /<LiveBand\s*\/>/);
   // Release-ledger content belongs on /updates, not on the welcome.
   assert.doesNotMatch(home, /<TesterBuildExperience\s*\/>/);
   assert.doesNotMatch(home, /<LatestReleaseSpotlight\s*\/>/);

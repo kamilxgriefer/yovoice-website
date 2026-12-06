@@ -25,13 +25,15 @@ export const siteConfig = {
   name: "YO Voice",
   tagline: "Be You.",
   description:
-    "Your people. Your space. Your voice. A calmer new design for Home, Servers, Chats and YO Moments, in testing now and on the web at app.yovoice.app.",
+    "A voice messenger for small groups. Say it with your voice; your people listen when they have a moment.",
   url: "https://yovoice.app",
+  // The 1.0 story (app ADR-268): Premium, Community (creators and Yeels) and
+  // Features no longer sit in the main navigation. Their pages still exist
+  // until the owner decides what happens to them.
   navigation: [
-    { label: "Features", href: "/features" },
-    { label: "Community", href: "/community" },
+    { label: "How it works", href: "/#how-it-works" },
     { label: "Servers", href: "/servers" },
-    { label: "Premium", href: "/premium" },
+    { label: "Safety", href: "/safety" },
     { label: "Updates", href: "/updates" },
     { label: "Download", href: "/download" },
   ],

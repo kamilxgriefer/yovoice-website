@@ -12,6 +12,15 @@ import test from "node:test";
  * instead of welcoming, and a hero that lost its self-advancing tabs.
  */
 
+/**
+ * The homepage stopped rendering the rotating hero, the device frames and the
+ * "Be You." finale on 2026-12-06: the owner chose sketch A "Scena" for the
+ * 1.0 story (app ADR-268). Their files stay until the owner decides their
+ * fate; the tests that pinned them on the homepage are skipped with this
+ * reason, and the tests at the end of this file pin the new homepage.
+ */
+const RETIRED = "the homepage no longer renders the rotating hero (sketch A, 2026-12-06)";
+
 const ROTATOR = "src/components/hero/hero-prompt-rotator.tsx";
 // The hero's one clock (owner decision W27, 2026-09-25): the welcome sentence
 // and the phone frames read the same step and share one Pause control.
@@ -74,15 +83,14 @@ async function homepageComponentSources(): Promise<Map<string, string>> {
 test("the homepage tree is discovered through real imports, not a hand-written list", async () => {
   const components = await homepageComponentSources();
   // A resolver that silently found nothing would make every scan below pass.
-  assert.ok(components.size > 8, `only ${components.size} homepage components found`);
+  assert.ok(components.size >= 6, `only ${components.size} homepage components found`);
   for (const expected of [
     "src/app/page.tsx",
     "src/components/hero/hero-section.tsx",
-    "src/components/hero/hero-prompt-rotator.tsx",
-    "src/components/sections/welcome-intro.tsx",
-    "src/components/sections/welcome-features.tsx",
-    "src/components/servers/servers-welcome.tsx",
-    "src/components/sections/download-section.tsx",
+    "src/components/hero/start-phone.tsx",
+    "src/components/sections/home-scene.tsx",
+    "src/components/layout/site-header.tsx",
+    "src/components/layout/site-footer.tsx",
   ]) {
     assert.ok(components.has(expected), expected);
   }
@@ -160,10 +168,11 @@ test("the homepage does not invite the public into the closed tester programme",
   }
 });
 
-test("the hero's in-page links point at sections the homepage actually renders", async () => {
-  const [home, hero] = await Promise.all([
+test("in-page links to the homepage point at sections it actually renders", async () => {
+  const [home, site, footer] = await Promise.all([
     readFile("src/app/page.tsx", "utf8"),
-    readFile("src/components/hero/hero-section.tsx", "utf8"),
+    readFile("src/config/site.ts", "utf8"),
+    readFile("src/components/layout/site-footer.tsx", "utf8"),
   ]);
   const components = await homepageComponentSources();
 
@@ -172,24 +181,15 @@ test("the hero's in-page links point at sections the homepage actually renders",
     for (const match of source.matchAll(/\bid="([^"]+)"/g)) ids.add(match[1]);
   }
 
-  const anchors = [...hero.matchAll(/href="#([^"]+)"/g)].map((match) => match[1]);
-  assert.ok(anchors.length > 0, "the hero still has in-page links");
+  const anchors = [...`${site}\n${footer}`.matchAll(/"\/#([^"]+)"/g)].map((match) => match[1]);
+  assert.ok(anchors.length > 0, "the navigation still links into the homepage");
   for (const anchor of anchors) {
-    assert.ok(ids.has(anchor), `the hero links to #${anchor}, which nothing renders`);
+    assert.ok(ids.has(anchor), `the navigation links to /#${anchor}, which the homepage does not render`);
   }
 
-  // The welcome order the owner asked for: hero, what YO Voice is, features,
-  // Servers as a welcome, then the way in. Inside YO Voice, the scroll
-  // cinema's tour of the app's four places, follows the hero (2026-09-26).
-  const order = [
-    "<HeroSection />",
-    "<AppStory />",
-    "<WelcomeIntro />",
-    "<WelcomeFeatures />",
-    "<ServersWelcome />",
-    "<PremiumSection />",
-    "<DownloadSection finale />",
-  ];
+  // Sketch A "Scena" (owner, 2026-12-06): the headline and the phone, three
+  // steps, the live band to Servers, the trust strip, the closing call.
+  const order = ["<HeroSection />", "<HowItWorks />", "<LiveBand />", "<TrustStrip />", "<ClosingCall />"];
   let cursor = -1;
   for (const element of order) {
     const at = home.indexOf(element);
@@ -198,7 +198,7 @@ test("the hero's in-page links point at sections the homepage actually renders",
   }
 });
 
-test("only the homepage ends on the \"Be You.\" finale", async () => {
+test("only the homepage ends on the \"Be You.\" finale", { skip: RETIRED }, async () => {
   const [section, servers] = await Promise.all([
     readFile("src/components/sections/download-section.tsx", "utf8"),
     readFile("src/app/(marketing)/servers/page.tsx", "utf8"),
@@ -212,7 +212,7 @@ test("only the homepage ends on the \"Be You.\" finale", async () => {
   assert.doesNotMatch(servers, /finale/);
 });
 
-test("the hero keeps self-advancing tabs, which is what the owner asked to have back", async () => {
+test("the hero keeps self-advancing tabs, which is what the owner asked to have back", { skip: RETIRED }, async () => {
   const tour = await readFile(TOUR, "utf8");
 
   // A real interval, not a static list: the tabs change by themselves.
@@ -224,7 +224,7 @@ test("the hero keeps self-advancing tabs, which is what the owner asked to have 
   assert.match(tour, /return \(\) => window\.clearInterval\(timer\);/);
 });
 
-test("W27: one clock and one Pause control drive both hero carousels", async () => {
+test("W27: one clock and one Pause control drive both hero carousels", { skip: RETIRED }, async () => {
   const [tour, prompts, screens, hero] = await Promise.all([
     readFile(TOUR, "utf8"),
     readFile(ROTATOR, "utf8"),
@@ -258,7 +258,7 @@ test("W27: one clock and one Pause control drive both hero carousels", async () 
   assert.match(screens, /appScreens\.find\(\(screen\) => screen\.id === screenId\)/);
 });
 
-test("WCAG 2.2.2: the rotation stops for reduced motion, hover, focus and a visible control", async () => {
+test("WCAG 2.2.2: the rotation stops for reduced motion, hover, focus and a visible control", { skip: RETIRED }, async () => {
   const [tour, rotator] = await Promise.all([readFile(TOUR, "utf8"), readFile(ROTATOR, "utf8")]);
 
   // prefers-reduced-motion: no auto-rotation at all.
@@ -314,7 +314,7 @@ test("WCAG 2.2.2: the rotation stops for reduced motion, hover, focus and a visi
   assert.match(rotator, /min-h-11/);
 });
 
-test("the rotating sentence is announced once, not re-read on every rotation", async () => {
+test("the rotating sentence is announced once, not re-read on every rotation", { skip: RETIRED }, async () => {
   const rotator = await readFile(ROTATOR, "utf8");
 
   // The moving text is decorative; a stable summary carries the meaning.
@@ -323,7 +323,7 @@ test("the rotating sentence is announced once, not re-read on every rotation", a
   assert.doesNotMatch(rotator, /aria-live/);
 });
 
-test("the hero's rotating copy is true today", async () => {
+test("the hero's rotating copy is true today", { skip: RETIRED }, async () => {
   const tour = await readFile(TOUR, "utf8");
   const prompts = withoutComments(tour).slice(
     withoutComments(tour).indexOf("export const heroPrompts"),
@@ -366,7 +366,7 @@ test("the hero's rotating copy is true today", async () => {
 
 const ROTATOR_SCREENS = "src/components/hero/app-screen-rotator.tsx";
 
-test("the hero shows real captures, and the hand-drawn app mockup is gone", async () => {
+test("the hero shows real captures, and the hand-drawn app mockup is gone", { skip: RETIRED }, async () => {
   const components = await homepageComponentSources();
   assert.ok(components.has(ROTATOR_SCREENS), "the hero renders the screen rotator");
 
@@ -382,7 +382,7 @@ test("the hero shows real captures, and the hand-drawn app mockup is gone", asyn
   assert.doesNotMatch(rotator, /Open conversation|People here/);
 });
 
-test("the hero references only current captures, and every one of them exists", async () => {
+test("the hero references only current captures, and every one of them exists", { skip: RETIRED }, async () => {
   const components = await homepageComponentSources();
 
   const referenced = new Set<string>();
@@ -405,7 +405,7 @@ test("the hero references only current captures, and every one of them exists", 
   }
 });
 
-test("the rotating tabs are the app's own destinations, with Servers among them", async () => {
+test("the rotating tabs are the app's own destinations, with Servers among them", { skip: RETIRED }, async () => {
   const rotator = await readFile(ROTATOR_SCREENS, "utf8");
 
   const labels = [...rotator.matchAll(/label: "([^"]+)"/g)].map((m) => m[1]);
@@ -432,7 +432,7 @@ test("the rotating tabs are the app's own destinations, with Servers among them"
   assert.doesNotMatch(rotator, /active\.desktop/);
 });
 
-test("the device frames advance with the hero's one clock", async () => {
+test("the device frames advance with the hero's one clock", { skip: RETIRED }, async () => {
   const [rotator, tour] = await Promise.all([
     readFile(ROTATOR_SCREENS, "utf8"),
     readFile(TOUR, "utf8"),
@@ -445,7 +445,7 @@ test("the device frames advance with the hero's one clock", async () => {
   assert.match(tour, /return \(\) => window\.clearInterval\(timer\);/);
 });
 
-test("WCAG 2.2.2: the device frames stop for reduced motion, hover, focus and by hand", async () => {
+test("WCAG 2.2.2: the device frames stop for reduced motion, hover, focus and by hand", { skip: RETIRED }, async () => {
   const [rotator, tour] = await Promise.all([
     readFile(ROTATOR_SCREENS, "utf8"),
     readFile(TOUR, "utf8"),
@@ -475,7 +475,7 @@ test("WCAG 2.2.2: the device frames stop for reduced motion, hover, focus and by
   assert.match(rotator, /min-h-11/);
 });
 
-test("the moving frames are not announced on every rotation", async () => {
+test("the moving frames are not announced on every rotation", { skip: RETIRED }, async () => {
   const rotator = await readFile(ROTATOR_SCREENS, "utf8");
 
   // One stable description of the visible screen, and no live region that
@@ -491,7 +491,7 @@ test("the moving frames are not announced on every rotation", async () => {
   assert.doesNotMatch(rotator, /aria-label=\{`\$\{active\.label\}: \$\{active\.alt\}`\}/);
 });
 
-test("the hero controls keep their own type size through the button reset", async () => {
+test("the hero controls keep their own type size through the button reset", { skip: RETIRED }, async () => {
   const rotator = await readFile(ROTATOR_SCREENS, "utf8");
 
   // globals.css resets buttons with an unlayered `button { font: inherit }`,
@@ -525,7 +525,7 @@ test("the hero controls keep their own type size through the button reset", asyn
   }
 });
 
-test("the hero CTAs are one Tab stop each, not an unnamed wrapper and a link", async () => {
+test("the hero CTAs are one Tab stop each, not an unnamed wrapper and a link", { skip: RETIRED }, async () => {
   const cta = await readFile("src/components/hero/hero-cta.tsx", "utf8");
   // framer-motion gives a non-focusable element with whileTap tabindex="0"
   // unless it already has one, so every whileTap wrapper opts out of the

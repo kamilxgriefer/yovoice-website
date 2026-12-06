@@ -1,30 +1,21 @@
 import type { Metadata } from "next";
 
-import { CinemaScrollAnchor } from "@/components/animations/cinema-scroll-anchor";
-import { ScrollProgress } from "@/components/animations/scroll-progress";
-import { VoiceLine } from "@/components/animations/voice-line";
 import { HeroSection } from "@/components/hero/hero-section";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
-import { DownloadSection } from "@/components/sections/download-section";
-import { PremiumSection } from "@/components/sections/premium-section";
-import { WelcomeFeatures } from "@/components/sections/welcome-features";
-import { WelcomeIntro } from "@/components/sections/welcome-intro";
-import { ServersWelcome } from "@/components/servers/servers-welcome";
-import { AppStory } from "@/components/story/app-story";
+import { ClosingCall, HowItWorks, LiveBand, TrustStrip } from "@/components/sections/home-scene";
 
 /**
- * The homepage welcomes; it does not report a build.
+ * The homepage tells the story of version 1.0 (app ADR-268): a voice
+ * messenger for small groups. Its layout is sketch A "Scena", which the owner
+ * chose on 2026-12-06 so the site looks like the app's new Start (app
+ * ADR-270): the headline and a phone with Start, three steps, the red live
+ * band to Servers, a short trust strip and the closing call.
  *
- * The rotating hero returns to the top, and the page reads in the order a
- * newcomer needs: a look inside the app's four places (Inside YO Voice,
- * 2026-09-26), what YO Voice is, what it gives you, what a Server is, and
- * how to join. Every section moves with the scroll — the scroll cinema,
- * docs/design/design-system.md — over a static layout that reads the same
- * without it. The tester-build walkthrough and the release spotlight moved
- * to /updates, where a release ledger belongs, and availability copy lives on
- * /download. Nothing that was corrected for truthfulness was softened in the
- * move — it was relocated, not rewritten.
+ * Pages and posts, Reels, Creator tools, Achievements and Premium left the
+ * app's navigation in 1.0, so they are not sold here either. The scroll
+ * cinema that carried the previous homepage is no longer rendered; its files
+ * stay in the repository until the owner decides what happens to them.
  */
 /**
  * The homepage's own canonical. It lives here, not in the root layout, so the
@@ -32,6 +23,9 @@ import { AppStory } from "@/components/story/app-story";
  * on) do not inherit a canonical that calls them copies of the homepage.
  */
 export const metadata: Metadata = {
+  title: { absolute: "YO Voice — Say it with your voice" },
+  description:
+    "A voice messenger for small groups. Record a voice message, send it to someone you know, and meet your group on a Server. On the web at app.yovoice.app; phone apps are in testing.",
   alternates: { canonical: "/" },
 };
 
@@ -39,17 +33,12 @@ export default function HomePage() {
   return (
     <div>
       <SiteHeader />
-      <ScrollProgress />
-      <CinemaScrollAnchor />
       <main id="main-content">
         <HeroSection />
-        <AppStory />
-        <WelcomeIntro />
-        <WelcomeFeatures />
-        <ServersWelcome />
-        <PremiumSection />
-        <DownloadSection finale />
-        <VoiceLine />
+        <HowItWorks />
+        <LiveBand />
+        <TrustStrip />
+        <ClosingCall />
       </main>
       <SiteFooter />
     </div>

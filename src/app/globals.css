@@ -889,3 +889,371 @@ img { user-select: none; -webkit-user-drag: none; }
   html { scroll-behavior: auto; }
   *,*::before,*::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+/* ── Scene homepage (sketch A "Scena", owner's choice 2026-12-06) ──────────
+   The homepage looks like the app's new Start (app ADR-270): a cyan kicker,
+   a large headline whose last words carry the violet→magenta gradient, a
+   gradient primary action, a phone with Start, three steps, the red live
+   band, a trust strip and the closing call. Every colour is a token or a mix
+   of tokens. The gradient fills are darkened with black where white text sits
+   on them, so that text keeps at least 4.5:1. Three layouts: narrow (one
+   column), medium from 48rem (text beside a small phone, steps in three
+   columns) and wide from 64rem (the sketch's proportions). */
+.scene-hero {
+  position: relative;
+  isolation: isolate;
+  overflow-x: clip;
+  padding-top: calc(var(--header-height) + clamp(1.75rem, 4.5vw, 3.5rem));
+  padding-bottom: clamp(1rem, 2vw, 1.5rem);
+}
+.scene-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(70% 55% at 0% 0%, color-mix(in srgb, var(--primary) 24%, transparent), transparent 70%);
+}
+.scene-hero-grid {
+  display: grid;
+  gap: 2.75rem;
+  align-items: center;
+}
+.scene-kicker {
+  font-size: .75rem;
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: var(--brand-cyan);
+}
+.scene-headline {
+  margin-top: 1rem;
+  font-size: clamp(2.75rem, 1.1rem + 9vw, 3.75rem);
+  font-weight: 900;
+  line-height: .98;
+  letter-spacing: -.035em;
+  color: var(--foreground);
+}
+.scene-gradient {
+  background: linear-gradient(90deg, var(--accent), var(--secondary));
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+.scene-lead {
+  margin-top: 1.25rem;
+  max-width: 34rem;
+  font-size: 1.0625rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
+  text-wrap: pretty;
+}
+.scene-actions {
+  display: flex;
+  flex-direction: column;
+  gap: .75rem;
+  margin-top: 1.75rem;
+}
+.scene-cta,
+.scene-cta-secondary {
+  min-height: 3.25rem;
+  padding: .75rem 1.5rem;
+  border-radius: var(--radius-card);
+  font-size: 1rem;
+  white-space: nowrap;
+}
+.scene-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .6rem;
+  background: linear-gradient(90deg, var(--primary), color-mix(in srgb, var(--secondary) 85%, #000));
+  box-shadow: 0 10px 30px color-mix(in srgb, var(--secondary) 28%, transparent);
+  color: #fff;
+  font-weight: 800;
+  line-height: 1.2;
+  transition: filter .2s ease, transform .15s ease;
+}
+.scene-cta:hover { filter: brightness(1.1); }
+.scene-cta:active { transform: scale(.98); }
+.scene-cta-secondary { font-weight: 700; }
+.scene-note {
+  margin-top: 1rem;
+  font-size: .875rem;
+  line-height: 1.5;
+  color: var(--text-tertiary);
+}
+
+/* The phone: every size inside it follows the figure's width (cqw), so one
+   drawing serves all three layouts. */
+.scene-phone-figure {
+  justify-self: center;
+  width: min(100%, 20rem);
+  margin: 0;
+  container-type: inline-size;
+}
+.scene-phone {
+  position: relative;
+  aspect-ratio: 390 / 770;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--primary) 30%, var(--border));
+  border-radius: 11cqw;
+  background: radial-gradient(120% 50% at 0% 0%, color-mix(in srgb, var(--primary) 30%, var(--background)) 0%, var(--background-top) 45%, var(--background) 100%);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, .6), 0 0 90px color-mix(in srgb, var(--primary) 26%, transparent);
+}
+.scene-phone-screen { position: absolute; inset: 0; color: var(--foreground); }
+.scene-phone-status {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 5cqw 8cqw 0;
+  font-size: 3.8cqw;
+  font-weight: 700;
+}
+.scene-phone-status-dots { display: flex; align-items: center; gap: 1.4cqw; }
+.scene-phone-status-dots i { width: 1.8cqw; height: 1.8cqw; border-radius: 50%; background: var(--foreground); }
+.scene-phone-status-dots b { width: 2.2cqw; height: 3.4cqw; border-radius: .5cqw; background: var(--foreground); }
+.scene-phone-body { padding: 7cqw 6cqw 0; }
+.scene-phone-kicker { font-size: 3.2cqw; }
+.scene-phone-title {
+  margin-top: 2cqw;
+  font-size: 15cqw;
+  font-weight: 900;
+  line-height: 1.05;
+  letter-spacing: -.03em;
+}
+.scene-phone-line { margin-top: 1.5cqw; font-size: 4.2cqw; color: var(--text-secondary); }
+.scene-phone-cta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2.4cqw;
+  margin-top: 6cqw;
+  padding: 4.2cqw;
+  border-radius: 5.5cqw;
+  background: linear-gradient(90deg, var(--primary), var(--secondary));
+  box-shadow: 0 0 7cqw color-mix(in srgb, var(--primary) 45%, transparent);
+  font-size: 4.6cqw;
+  font-weight: 900;
+  color: #fff;
+}
+.scene-phone-servers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2cqw; margin-top: 5cqw; }
+.scene-phone-server-new {
+  display: flex;
+  align-items: center;
+  gap: 1.2cqw;
+  padding: 3.2cqw 3cqw;
+  border: 1px solid var(--border);
+  border-radius: 4cqw;
+  background: var(--surface);
+  font-size: 3.4cqw;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.scene-phone-section { margin-top: 6.5cqw; font-size: 3.8cqw; font-weight: 800; color: var(--text-secondary); }
+.scene-phone-rows { margin-top: 1.5cqw; }
+.scene-phone-rows li {
+  display: flex;
+  align-items: center;
+  gap: 3.6cqw;
+  padding: 3.2cqw 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+}
+.scene-phone-avatar { flex: none; width: 12cqw; height: 12cqw; border-radius: 50%; background: var(--surface-raised); }
+.scene-phone-bar { display: block; width: 46cqw; height: 2.4cqw; border-radius: 2cqw; background: var(--surface-raised); }
+.scene-phone-bar-name { width: 26cqw; margin-bottom: 2.4cqw; background: color-mix(in srgb, var(--border-strong) 45%, var(--surface-raised)); }
+.scene-phone-dock {
+  position: absolute;
+  left: 4.5cqw;
+  right: 4.5cqw;
+  bottom: 5cqw;
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  height: 17cqw;
+  border: 1px solid rgba(255, 255, 255, .08);
+  border-radius: 6.5cqw;
+  background: color-mix(in srgb, var(--surface) 94%, transparent);
+  color: var(--text-tertiary);
+}
+.scene-phone-dock svg { width: 6cqw; height: 6cqw; }
+.scene-phone-dock-on {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 15cqw;
+  height: 15cqw;
+  margin-top: -9cqw;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--primary), var(--secondary));
+  box-shadow: 0 0 6cqw color-mix(in srgb, var(--primary) 70%, transparent);
+  color: #fff;
+}
+.scene-phone-caption {
+  margin-top: 1.25rem;
+  font-size: .8125rem;
+  line-height: 1.45;
+  text-align: center;
+  color: var(--text-tertiary);
+}
+
+/* Sections below the hero. */
+.scene-section { padding-top: clamp(3rem, 2rem + 4vw, 5rem); }
+.scene-section-tight { padding-top: clamp(1rem, .75rem + 1vw, 1.5rem); }
+.scene-section-last { padding-bottom: clamp(4rem, 3rem + 4vw, 6.5rem); }
+.scene-section-title {
+  font-size: clamp(1.875rem, 1.2rem + 2.2vw, 2.5rem);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -.025em;
+  color: var(--foreground);
+}
+.scene-steps { display: grid; gap: 1rem; margin-top: 1.5rem; }
+.scene-step {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 1.5rem;
+  border: 1px solid var(--border);
+  border-radius: 1.5rem;
+  background: var(--surface);
+}
+.scene-step-number { font-size: .8125rem; letter-spacing: .14em; }
+.scene-step-title {
+  margin-top: .5rem;
+  font-size: clamp(1.625rem, 1.3rem + .8vw, 1.875rem);
+  font-weight: 900;
+  line-height: 1.1;
+  letter-spacing: -.02em;
+  color: var(--foreground);
+}
+.scene-step-body { flex: 1; margin-top: .5rem; font-size: 1rem; line-height: 1.5; color: var(--text-secondary); }
+.scene-wave { display: flex; align-items: center; gap: 3px; height: 2.125rem; margin-top: 1.25rem; color: var(--accent); }
+.scene-wave i { display: block; flex: none; width: 4px; border-radius: 2px; background: currentColor; }
+
+.scene-live {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 1.25rem 1.125rem;
+  align-items: center;
+  padding: 1.5rem;
+  border-radius: 1.5rem;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--live) 82%, #000), color-mix(in srgb, var(--secondary) 85%, #000));
+  color: #fff;
+}
+.scene-live-dot {
+  align-self: start;
+  width: .875rem;
+  height: .875rem;
+  margin: .55rem .3rem 0;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0 6px rgba(255, 255, 255, .25);
+}
+.scene-live-title {
+  font-size: clamp(1.375rem, 1rem + 1.5vw, 2.125rem);
+  font-weight: 900;
+  line-height: 1.15;
+  letter-spacing: -.015em;
+  text-wrap: balance;
+}
+.scene-live-body { margin-top: .4rem; font-size: 1rem; font-weight: 600; line-height: 1.45; }
+.scene-live-action {
+  grid-column: 1 / -1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  min-height: 3rem;
+  padding: .75rem 1.375rem;
+  border-radius: 1rem;
+  background: var(--on-live);
+  color: #fff;
+  font-weight: 800;
+  white-space: nowrap;
+  transition: background-color .2s ease;
+}
+.scene-live-action:hover { background: #000; }
+.scene-live .focus-ring:focus-visible { outline-color: #fff; }
+
+.scene-trust { display: grid; gap: .75rem; }
+.scene-trust-item {
+  display: flex;
+  gap: .875rem;
+  min-width: 0;
+  padding: 1.125rem 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+}
+.scene-trust-icon { flex: none; width: 1.25rem; height: 1.25rem; margin-top: .15rem; color: var(--brand-cyan); }
+.scene-trust-title { font-size: 1.0625rem; font-weight: 700; line-height: 1.3; color: var(--foreground); }
+.scene-trust-body { margin-top: .25rem; font-size: .9375rem; line-height: 1.5; color: var(--text-secondary); }
+
+.scene-end {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  padding: 2rem 1.5rem;
+  border: 1px solid color-mix(in srgb, var(--border-strong) 55%, transparent);
+  border-radius: 1.75rem;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--primary) 35%, var(--background)), color-mix(in srgb, var(--secondary) 20%, var(--background)));
+}
+.scene-end-title {
+  font-size: clamp(1.875rem, 1.1rem + 2.4vw, 2.5rem);
+  font-weight: 900;
+  line-height: 1.1;
+  letter-spacing: -.015em;
+  color: var(--foreground);
+  text-wrap: balance;
+}
+.scene-end-actions { margin-top: 0; }
+
+/* Medium: text beside a small phone; steps and trust in three columns. */
+@media (min-width: 30rem) {
+  .scene-actions { flex-direction: row; flex-wrap: wrap; }
+}
+@media (min-width: 48rem) {
+  .scene-hero-grid { grid-template-columns: minmax(0, 1fr) 16.5rem; gap: 2rem; }
+  .scene-headline { font-size: 4rem; }
+  .scene-phone-figure { width: 100%; }
+  .scene-steps, .scene-trust { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .scene-step { padding: 1.375rem; }
+  .scene-live { grid-template-columns: auto minmax(0, 1fr) auto; padding: 1.75rem 2rem; }
+  .scene-live-action { grid-column: auto; }
+  .scene-trust-item { flex-direction: column; gap: .625rem; }
+  .scene-end { padding: 2.25rem 2rem; }
+}
+/* Wide: the sketch's proportions. */
+@media (min-width: 64rem) {
+  .scene-hero-grid { grid-template-columns: minmax(0, 1fr) 21rem; gap: 3rem; }
+  .scene-kicker { font-size: .875rem; }
+  .scene-phone-kicker { font-size: 3.2cqw; }
+  .scene-step-number { font-size: .875rem; }
+  .scene-headline { font-size: 5.25rem; }
+  .scene-lead { font-size: 1.25rem; }
+  .scene-actions { margin-top: 2rem; }
+  .scene-steps { gap: 1.25rem; }
+  .scene-step { padding: 1.75rem; }
+  .scene-step-body { font-size: 1.0625rem; }
+  .scene-live { padding: 2rem 2.25rem; }
+  .scene-live-body { font-size: 1.125rem; }
+  .scene-trust-item { flex-direction: row; gap: .875rem; }
+  .scene-end { flex-direction: row; align-items: center; justify-content: space-between; padding: 2.25rem 2.5rem; }
+}
+@media (min-width: 80rem) {
+  .scene-hero-grid { grid-template-columns: minmax(0, 1fr) 23rem; gap: 4rem; }
+  .scene-headline { font-size: 7rem; }
+}
+@media (min-width: 90rem) {
+  .scene-headline { font-size: 7.5rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scene-cta, .scene-live-action { transition: none; }
+  .scene-cta:active { transform: none; }
+}
+@media (forced-colors: active) {
+  .scene-gradient { background: none; color: CanvasText; }
+  .scene-cta, .scene-live-action { border: 1px solid ButtonText; }
+}

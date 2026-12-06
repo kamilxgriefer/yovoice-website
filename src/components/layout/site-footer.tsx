@@ -5,8 +5,10 @@ import { BrandLockup } from "@/components/layout/brand-lockup";
 import { siteConfig } from "@/config/site";
 
 const columns = [
-  { title: "Product", links: [["Features","/features"],["Community","/community"],["Servers","/servers"],["Achievements","/achievements"]] },
-  { title: "Company", links: [["About","/about"],["Updates","/updates"],["Roadmap","/roadmap"],["Careers","/careers"],["Contact","/contact"]] },
+  // The 1.0 story (app ADR-268): no Features, Community (creators and Yeels)
+  // or Achievements links. Those pages still exist until the owner decides.
+  { title: "Product", links: [["How it works","/#how-it-works"],["Servers","/servers"],["Download","/download"],["Updates","/updates"]] },
+  { title: "Company", links: [["About","/about"],["Roadmap","/roadmap"],["Careers","/careers"],["Contact","/contact"]] },
   { title: "Support", links: [["Help Center","/help-center"],["Safety","/safety"],["Status","/status"],["FAQ","/faq"]] },
   { title: "Legal", links: [["Privacy","/privacy"],["Terms","/terms"],["Cookies","/cookies"],["Delete account","/delete-account"]] },
 ];
@@ -31,8 +33,8 @@ export function SiteFooter() {
     <footer id="footer" className="border-t border-[var(--border)] bg-[var(--background)]">
       <div className="frame grid gap-12 py-14 lg:grid-cols-[minmax(0,1fr)_1.5fr] lg:gap-16">
         <div className="max-w-sm">
-          <p className="text-sm leading-6 text-[var(--text-secondary)]">Your people. Your space. Your voice. A place for the conversations, communities and little moments that bring us closer.</p>
-          <p className="eyebrow mt-5">Voice first. Community always.</p>
+          <p className="text-sm leading-6 text-[var(--text-secondary)]">A voice messenger for small groups. Say it with your voice; your people listen when they have a moment.</p>
+          <p className="eyebrow mt-5">Voice first.</p>
         </div>
 
         {/* Below sm the columns size to their words: two side by side where

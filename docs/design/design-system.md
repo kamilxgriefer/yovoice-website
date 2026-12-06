@@ -1,6 +1,6 @@
 # YO Voice website design system
 
-Last reviewed: 2026-09-27 (homepage scroll cinema: frame, openers, 3D phone)
+Last reviewed: 2026-12-06 (homepage rebuilt as sketch A "Scena" for the 1.0 story)
 
 ## Source of truth
 
@@ -108,7 +108,8 @@ homepage's scene lighting and short focus pulls (see "Scroll cinema").
   primary action ("Open YO Voice"). Pages pad their top by the header height
   rather than by a hard-coded 80 px.
 - One accent. Highlighted words in section headings use solid `--accent`.
-  Gradient text exists only on the hero headline ("Start talking."), with
+  Gradient text exists only on the hero headline ("your voice.", see "Scene
+  homepage"; before 2026-12-06 "Start talking."), with
   `.text-gradient-descender-safe`; the lockup tagline and every other
   highlight are solid `--accent`, and the scroll cinema's giant words are
   solid or outlined. The premium ring keeps its conic gradient as its one
@@ -227,7 +228,45 @@ mail-action and recovery pages keep the accounts panel with its three rings.
   ("Back", "Back to password") returns focus to the button or the password
   field that led there.
 
-## Scroll cinema (homepage)
+## Scene homepage (2026-12-06)
+
+The owner chose sketch A "Scena" from three sketches
+(`C:/Users/mfvon/dev/yovoice-setup/koncepcja-2026-12-06/strona-3-szkice.*`)
+so the homepage tells the 1.0 story of app ADR-268 and looks like the app's
+new Start (app ADR-270). It replaces the scroll cinema below on the homepage;
+the cinema's files stay until the owner decides their fate.
+
+- Order: hero (cyan kicker, `<h1>` "Say it with / your voice." with the last
+  words in `.scene-gradient`, `--accent`→`--secondary`; one sentence; "Get the
+  app" → /download and "Open in your browser" → /app; a one-line availability
+  note) beside a phone; How it works (three steps); the red live band to
+  /servers; the trust strip; the closing call. Styles are the `.scene-*`
+  block at the end of `globals.css`.
+- Owner-approved exceptions to the slim rules, on the homepage only: the
+  primary action `.scene-cta` is a `--primary`→darkened `--secondary`
+  gradient with a soft shadow, the live band is a darkened `--live`→`--secondary`
+  gradient, and the closing panel a faint violet gradient. Fills under white
+  text are darkened with black so the text keeps at least 4.5:1; the focus
+  ring on the live band is white.
+- The phone is a labelled illustration of Start in the quiet state every new
+  account sees ("Quiet.", "Record something for your friends", Record,
+  "+ New server", empty placeholder rows, the 1.0 dock). It shows no names,
+  counts, durations, live card or play-all queue. Its sizes follow its own
+  width (`cqw`), so one drawing serves every layout.
+- Three layouts: one column below 48rem; from 48rem text beside a 16.5rem
+  phone with steps and trust in three columns; from 64rem the sketch's
+  proportions (21rem phone, 23rem from 80rem). No motion of its own: hover and
+  focus transitions only, off under reduced motion; forced colours drop the
+  gradient text.
+- The header and footer carry no Premium, Achievements, Community or Features
+  link (ADR-268); "How it works" points at `/#how-it-works`.
+- Pinned by `tests/homepage-scene.test.ts`.
+
+## Scroll cinema (homepage, retired 2026-12-06)
+
+Not rendered since the Scene homepage above. Kept for reference until the
+owner decides; `tests/homepage-cinema.test.ts` skips its homepage checks.
+
 
 The owner-approved exception to "no decoration behind content", "motion is
 reserved" and the section type scale (owner request, 2026-09-26: the whole
