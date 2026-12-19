@@ -1,14 +1,8 @@
 import type { Metadata } from "next";
 
-import { CinemaScrollAnchor } from "@/components/animations/cinema-scroll-anchor";
-import { ScrollProgress } from "@/components/animations/scroll-progress";
-import { HeroSection } from "@/components/hero/hero-section";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
-import { ClosingCall, TrustStrip } from "@/components/sections/home-scene";
-import { HowItWorks } from "@/components/sections/how-it-works";
-import { LiveBand } from "@/components/sections/live-band";
-import { RealScreens } from "@/components/sections/real-screens";
+import { SpatialHome } from "@/components/spatial/spatial-home";
 
 /**
  * The homepage tells the story of version 1.0 (app ADR-268): a voice
@@ -45,15 +39,8 @@ export default function HomePage() {
   return (
     <div>
       <SiteHeader />
-      <ScrollProgress />
-      <CinemaScrollAnchor />
       <main id="main-content">
-        <HeroSection />
-        <RealScreens />
-        <HowItWorks />
-        <LiveBand />
-        <TrustStrip />
-        <ClosingCall />
+        <SpatialHome />
       </main>
       <SiteFooter />
     </div>
