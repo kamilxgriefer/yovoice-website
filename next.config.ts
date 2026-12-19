@@ -56,7 +56,7 @@ const globalSecurityHeaders = [
   {
     key: "Permissions-Policy",
     value:
-      'accelerometer=(), browsing-topics=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(self "https://checkout.stripe.com"), usb=()',
+      'accelerometer=(), browsing-topics=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(self), payment=(self "https://checkout.stripe.com"), usb=()',
   },
   {
     key: "Content-Security-Policy-Report-Only",
