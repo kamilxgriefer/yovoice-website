@@ -109,3 +109,57 @@ test("the headline is lit once", async () => {
   assert.doesNotMatch(word, /infinite/);
   assert.match(block, /@media \(prefers-reduced-motion: reduce\)\s*\{[^}]*\.orb-word[^}]*animation: none/);
 });
+
+test("a release before the microphone answers never leaves a stream behind", async () => {
+  const orb = await source(ORB);
+  // Every request gets a number; a stream that arrives for an old one is closed.
+  assert.match(orb, /const request = \+\+requestRef\.current;/);
+  assert.match(orb, /request !== requestRef\.current/);
+  // A failure after the stream arrived (AudioContext) still closes it.
+  assert.match(orb, /catch \{[\s\S]{0,160}stream\?\.getTracks\(\)\.forEach/);
+});
+
+test("focus leaving the orb stops listening", async () => {
+  const orb = await source(ORB);
+  assert.match(orb, /onBlur=\{stopTalking\}/);
+});
+
+test("on a phone a swipe over the orb scrolls and never asks for the microphone", async () => {
+  const orb = await source(ORB);
+  const all = await source("src/app/globals.css");
+  const css = all.slice(all.indexOf("Living voice homepage"));
+  assert.match(css, /\.orb-talk \{[^}]*touch-action: pan-y;/);
+  assert.doesNotMatch(css, /\.orb-talk \{[^}]*touch-action: none;/);
+  // Touch waits for a short still hold before asking; a scroll cancels it first.
+  assert.match(orb, /pointerType === "touch"/);
+  assert.match(orb, /HOLD_DELAY_MS/);
+  // The words and buttons sit above the orb's button, so they stay tappable.
+  assert.match(css, /\.orb-copy \{[^}]*z-index: 3;/);
+});
+
+test("screen readers hear the orb's state and can start it with a click", async () => {
+  const orb = await source(ORB);
+  assert.doesNotMatch(orb, /aria-label="Hold to talk/);
+  assert.match(orb, /aria-live="polite"/);
+  assert.match(orb, /onClick=\{/);
+  assert.match(orb, /event\.detail === 0/);
+  assert.match(orb, /or sent/);
+});
+
+test("every way home loads the homepage document, so its microphone policy applies", async () => {
+  // Permissions-Policy belongs to the document a visit started on; a client-side
+  // <Link> to "/" from another page would keep microphone=() there.
+  const files = [
+    "src/components/layout/brand-lockup.tsx",
+    "src/app/(auth)/forgot-password/page.tsx",
+    "src/app/(auth)/login/page.tsx",
+    "src/app/(auth)/register/page.tsx",
+    "src/app/(auth)/verify-email/page.tsx",
+    "src/app/not-found.tsx",
+  ];
+  for (const file of files) {
+    const text = await source(file);
+    assert.doesNotMatch(text, /<Link\s+href="\/"/, `${file} soft-navigates home`);
+    assert.match(text, /<a\s+href="\/"/, `${file} lost its link home`);
+  }
+});

@@ -1,4 +1,3 @@
-import Link from "next/link";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
@@ -34,12 +33,14 @@ export default async function RegisterPage({ searchParams }: RegisterPageProps) 
           itself, so it can hold the redirect off while its own sign-up is
           still running. */}
       <RegisterForm />
-      <Link
+      {/* A full load, so the homepage's own Permissions-Policy (microphone for the voice orb) applies. */}
+      {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+      <a
         href="/"
         className="mt-6 block text-center text-sm link-accent"
       >
         Return to homepage
-      </Link>
+      </a>
     </>
   );
 }

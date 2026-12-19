@@ -1,5 +1,4 @@
 import Image from "next/image";
-import Link from "next/link";
 
 import { cn } from "@/lib/utils/cn";
 
@@ -49,7 +48,9 @@ export function BrandLockup({
   const compact = variant === "compact";
 
   return (
-    <Link
+    // A full load, so the homepage's own Permissions-Policy (microphone for the voice orb) applies.
+    // eslint-disable-next-line @next/next/no-html-link-for-pages
+    <a
       href="/"
       aria-label="YO Voice home"
       onClick={onClick}
@@ -87,6 +88,6 @@ export function BrandLockup({
           </span>
         </span>
       )}
-    </Link>
+    </a>
   );
 }

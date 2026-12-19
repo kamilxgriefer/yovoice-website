@@ -1659,7 +1659,8 @@ img { user-select: none; -webkit-user-drag: none; }
   background: transparent;
   color: #fff;
   cursor: pointer;
-  touch-action: none;
+  touch-action: pan-y;
+  -webkit-touch-callout: none;
   user-select: none;
   -webkit-user-select: none;
 }
@@ -1714,7 +1715,7 @@ img { user-select: none; -webkit-user-drag: none; }
 .orb-kicker { position: relative; z-index: 1; margin-top: clamp(1.25rem, 4svh, 2.75rem); }
 .orb-copy {
   position: relative;
-  z-index: 1;
+  z-index: 3;
   margin-top: auto;
   padding-bottom: clamp(4.5rem, 9svh, 6rem);
   pointer-events: none;

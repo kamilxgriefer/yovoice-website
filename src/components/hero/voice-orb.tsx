@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from "react";
 import { Mic, Pause, Play } from "lucide-react";
 
 import { ORB_FRAGMENT, ORB_VERTEX } from "@/components/hero/voice-orb-shader";
@@ -24,6 +24,11 @@ import { ORB_FRAGMENT, ORB_VERTEX } from "@/components/hero/voice-orb-shader";
 
 type MicState = "idle" | "on" | "off";
 
+/** A finger has to rest this long before the orb asks for the microphone, so a swipe scrolls instead. */
+const HOLD_DELAY_MS = 180;
+/** A screen reader's click (no pointer, no held key) listens for this long. */
+const CLICK_LISTEN_MS = 5000;
+
 function speech(t: number) {
   const phrase = Math.max(0, Math.sin(t * 0.55)) ** 0.6;
   const syllable = 0.5 + 0.5 * Math.sin(t * 9 + Math.sin(t * 2.3) * 3);
@@ -37,6 +42,8 @@ export function VoiceOrb() {
   const talkingRef = useRef(false);
   const scheduleRef = useRef<() => void>(() => {});
   const micRef = useRef<{ stream: MediaStream; context: AudioContext; frame: number } | null>(null);
+  const requestRef = useRef(0);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [failed, setFailed] = useState(false);
   const [ready, setReady] = useState(false);
   const [paused, setPaused] = useState(false);
@@ -167,6 +174,10 @@ export function VoiceOrb() {
   }, []);
 
   const stopTalking = useCallback(() => {
+    // A newer number makes any request still waiting for the microphone stale.
+    requestRef.current += 1;
+    if (timerRef.current) clearTimeout(timerRef.current);
+    timerRef.current = null;
     const open = micRef.current;
     micRef.current = null;
     if (open) {
@@ -186,10 +197,12 @@ export function VoiceOrb() {
       setMic("off");
       return;
     }
+    const request = ++requestRef.current;
     talkingRef.current = true;
+    let stream: MediaStream | undefined;
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      if (!talkingRef.current) {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      if (request !== requestRef.current) {
         stream.getTracks().forEach((track) => track.stop());
         return;
       }
@@ -211,8 +224,11 @@ export function VoiceOrb() {
       };
       listen();
     } catch {
-      talkingRef.current = false;
-      setMic("off");
+      stream?.getTracks().forEach((track) => track.stop());
+      if (request === requestRef.current) {
+        talkingRef.current = false;
+        setMic("off");
+      }
     }
   }, []);
 
@@ -236,10 +252,33 @@ export function VoiceOrb() {
     }
   };
   const onKeyUp = (event: KeyboardEvent<HTMLButtonElement>) => {
-    if (event.key === " " || event.key === "Enter") stopTalking();
+    if (event.key === " " || event.key === "Enter") {
+      event.preventDefault();
+      stopTalking();
+    }
+  };
+  const onPointerDown = (event: ReactPointerEvent<HTMLButtonElement>) => {
+    if (event.pointerType === "touch") {
+      // No preventDefault: a swipe stays a scroll and ends in pointercancel.
+      timerRef.current = setTimeout(() => {
+        timerRef.current = null;
+        void startTalking();
+      }, HOLD_DELAY_MS);
+      return;
+    }
+    event.preventDefault();
+    void startTalking();
+  };
+  const onClick = (event: ReactMouseEvent<HTMLButtonElement>) => {
+    // detail 0: a click with no pointer and no held key, as a screen reader sends.
+    if (event.detail === 0 && !talkingRef.current) {
+      void startTalking();
+      timerRef.current = setTimeout(stopTalking, CLICK_LISTEN_MS);
+    }
   };
 
   const chip = mic === "off" ? "Microphone is off" : mic === "on" ? "Listening" : "Hold to talk";
+  const status = mic === "off" ? "Microphone is off" : mic === "on" ? "Listening" : "";
 
   return (
     <div className="orb-stage" data-ready={(ready && !failed) || undefined}>
@@ -249,11 +288,9 @@ export function VoiceOrb() {
         type="button"
         className="orb-talk"
         data-mic={mic}
-        aria-label="Hold to talk to the orb. Nothing is recorded or sent."
-        onPointerDown={(event) => {
-          event.preventDefault();
-          void startTalking();
-        }}
+        onPointerDown={onPointerDown}
+        onClick={onClick}
+        onBlur={stopTalking}
         onPointerUp={stopTalking}
         onPointerCancel={stopTalking}
         onPointerLeave={stopTalking}
@@ -265,8 +302,13 @@ export function VoiceOrb() {
           <Mic className="size-4" strokeWidth={2.4} aria-hidden="true" />
           {chip}
         </span>
-        <span className="orb-talk-note">Nothing is recorded</span>
+        <span className="orb-talk-note">
+          Nothing is recorded<span className="sr-only"> or sent</span>
+        </span>
       </button>
+      <span className="sr-only" aria-live="polite">
+        {status}
+      </span>
       {reduced ? null : (
         <button type="button" className="orb-pause" aria-pressed={paused} onClick={togglePause}>
           {paused ? <Play className="size-4" aria-hidden="true" /> : <Pause className="size-4" aria-hidden="true" />}
