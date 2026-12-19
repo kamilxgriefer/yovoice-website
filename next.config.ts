@@ -45,6 +45,15 @@ const contentSecurityPolicyReportOnly = [
   "upgrade-insecure-requests",
 ].join("; ");
 
+/**
+ * Every route keeps the microphone off, except the homepage: its voice orb
+ * (owner's choice 2026-12-19) listens while the visitor holds it, in the
+ * browser only. There the policy allows our own origin and nothing else.
+ */
+function permissionsPolicy(microphone: "()" | "(self)") {
+  return `accelerometer=(), browsing-topics=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=${microphone}, payment=(self "https://checkout.stripe.com"), usb=()`;
+}
+
 const globalSecurityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "X-Frame-Options", value: "DENY" },
@@ -55,8 +64,7 @@ const globalSecurityHeaders = [
   },
   {
     key: "Permissions-Policy",
-    value:
-      'accelerometer=(), browsing-topics=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(self), payment=(self "https://checkout.stripe.com"), usb=()',
+    value: permissionsPolicy("()"),
   },
   {
     key: "Content-Security-Policy-Report-Only",
@@ -71,6 +79,11 @@ const nextConfig: NextConfig = {
       {
         source: "/:path*",
         headers: globalSecurityHeaders,
+      },
+      // After the global entry, so this value wins on the homepage only.
+      {
+        source: "/",
+        headers: [{ key: "Permissions-Policy", value: permissionsPolicy("(self)") }],
       },
       ...authActionPaths.map((source) => ({
         source,

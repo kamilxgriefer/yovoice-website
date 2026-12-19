@@ -25,11 +25,23 @@ test("the real screens exist, are English captures and are captioned", async () 
   assert.match(screens, /Real screens from YO Voice · sample people/);
 });
 
-test("the site allows the microphone for itself only", async () => {
-  const config = await source("next.config.ts");
-  assert.match(config, /microphone=\(self\)/);
-  assert.doesNotMatch(config, /microphone=\(\)/);
-  assert.doesNotMatch(config, /microphone=\*/);
+test("only the homepage may use the microphone, and only for itself", async () => {
+  const { default: config } = await import("../next.config.ts");
+  const entries = await config.headers!();
+  const policy = (source: string) =>
+    entries
+      .filter((entry) => entry.source === source)
+      .flatMap((entry) => entry.headers)
+      .filter(({ key }) => key.toLowerCase() === "permissions-policy")
+      .at(-1)?.value ?? "";
+  // Every other route keeps the microphone off (tests/auth-action-headers.test.ts).
+  assert.match(policy("/:path*"), /microphone=\(\)/);
+  // The homepage entry comes after the global one, so its value wins there.
+  const home = policy("/");
+  assert.match(home, /microphone=\(self\)/);
+  assert.ok(entries.findIndex((e) => e.source === "/") > entries.findIndex((e) => e.source === "/:path*"));
+  // Everything else in the homepage policy is the global one, unchanged.
+  assert.equal(home.replace("microphone=(self)", "microphone=()"), policy("/:path*"));
 });
 
 test("the orb respects reduced motion, visibility and the pause button", async () => {
