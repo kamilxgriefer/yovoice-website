@@ -59,7 +59,7 @@ function Panel({
     <section id={id} data-chapter data-phone={entry.phone} className={s.chapter} aria-labelledby={titleId}>
       <div className={s.inner}>
         <Shot id={id} alt={alt} />
-        <div className={s.panel}>
+        <div className={s.panel} data-panel>
           <p className={s.tab}>
             <Icon className="size-4" strokeWidth={2.4} aria-hidden="true" />
             {tab}

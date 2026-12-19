@@ -39,6 +39,8 @@ export type SpatialFrame = {
   fan: number;
   /** Orbit rings' strength, 0 → 1. */
   rings: number;
+  /** 0 → 1: how fast the visitor is flying (scroll speed). */
+  speed: number;
   pointerX: number;
   pointerY: number;
 };
@@ -72,6 +74,7 @@ const ORIGIN_Y = CAMERA_Z * Math.tan(PITCH);
 const DEG = Math.PI / 180;
 
 const FLOOR_DEPTH = 44;
+const FLOOR_Y = -1.0;
 
 type Ring = [x: number, y: number, nx: number, ny: number][];
 
@@ -171,10 +174,11 @@ function screenGeometry(gl: OGLRenderingContext, w: number, h: number, r: number
 const VERTEX = /* glsl */ `#version 300 es
   in vec3 position; in vec3 normal; in vec2 uv;
   uniform mat4 modelMatrix; uniform mat4 viewMatrix; uniform mat4 projectionMatrix; uniform vec3 cameraPosition;
-  out vec3 vN; out vec3 vV; out vec2 vUv; out vec3 vP;
+  out vec3 vN; out vec3 vV; out vec2 vUv; out vec3 vP; out float vW;
   void main() {
     vP = position;
     vec4 world = modelMatrix * vec4(position, 1.0);
+    vW = world.y;
     vN = normalize(mat3(modelMatrix) * normal);
     vV = normalize(cameraPosition - world.xyz);
     vUv = uv;
@@ -194,22 +198,34 @@ const STUDIO = /* glsl */ `
   }
   vec3 finish(vec3 c) { c = c / (1.0 + c); return pow(c, vec3(1.0 / 2.2)); }`;
 
+// The phone's reflection in the floor is the same device drawn mirrored:
+// only under the floor's plane, dimmer, and fading with depth.
+const MIRROR = /* glsl */ `
+  uniform float uMirror; in float vW;
+  vec4 mirrored(vec3 c) {
+    float depth = ${FLOOR_Y.toFixed(2)} - vW;
+    if (uMirror > 0.5 && depth < 0.0) discard;
+    return vec4(c, mix(1.0, 0.5 * exp(-depth * 2.4), uMirror));
+  }`;
+
 const FRAME_FRAGMENT = /* glsl */ `#version 300 es
   precision highp float;
-  in vec3 vN; in vec3 vV; in vec2 vUv; out vec4 color;
+  in vec3 vN; in vec3 vV; in vec2 vUv; in vec3 vP; out vec4 color;
   uniform vec3 uBase;
   ${STUDIO}
+  ${MIRROR}
   void main() {
     vec3 n = normalize(vN); vec3 v = normalize(vV);
     vec3 r = reflect(-v, n);
     float f = 0.55 + 0.45 * pow(1.0 - max(dot(n, v), 0.0), 2.0);
-    color = vec4(finish(uBase * studio(r) * f), 1.0);
+    color = mirrored(finish(uBase * studio(r) * f));
   }`;
 
 const GLASS_FRAGMENT = /* glsl */ `#version 300 es
   precision highp float;
   in vec3 vN; in vec3 vV; in vec2 vUv; in vec3 vP; out vec4 color;
   ${STUDIO}
+  ${MIRROR}
   void main() {
     vec3 n = normalize(vN); vec3 v = normalize(vV);
     vec3 r = reflect(-v, n);
@@ -218,13 +234,29 @@ const GLASS_FRAGMENT = /* glsl */ `#version 300 es
     float streak = 1.0 - smoothstep(0.0, 0.12, abs(s - 0.5));
     float sheen = 1.0 - smoothstep(0.0, 0.7, abs(s - 0.5));
     vec3 env = studio(r) * 0.2 + vec3(streak) * 1.2 + vec3(sheen) * 0.35 + uTint * sheen * 0.4;
-    color = vec4(finish(vec3(0.0035, 0.0025, 0.007) + env * max(fr, 0.07)), 1.0);
+    // The back carries a lit voice mark (a ring around five bars) and a lens.
+    vec3 mark = vec3(0.0);
+    if (vP.z < 0.0) {
+      vec2 q = vP.xy - vec2(0.0, 0.08);
+      float lit = 1.0 - smoothstep(0.006, 0.013, abs(length(q) - 0.21));
+      for (int i = -2; i <= 2; i++) {
+        float h = 0.105 - abs(float(i)) * 0.034;
+        vec2 b = q - vec2(float(i) * 0.056, 0.0);
+        lit += (1.0 - smoothstep(0.011, 0.016, abs(b.x))) * (1.0 - smoothstep(h, h + 0.008, abs(b.y)));
+      }
+      float halo = exp(-dot(q, q) * 9.0) * 0.1;
+      vec2 l = vP.xy - vec2(0.25, 0.72);
+      float lens = (1.0 - smoothstep(0.004, 0.01, abs(length(l) - 0.085))) * 0.5 + (1.0 - smoothstep(0.0, 0.05, length(l - vec2(0.02, 0.02)))) * 0.25;
+      mark = mix(uTint, vec3(1.0), 0.35) * (lit * 0.9 + halo) + vec3(lens) * 0.35;
+    }
+    color = mirrored(finish(vec3(0.0035, 0.0025, 0.007) + env * max(fr, 0.07) + mark));
   }`;
 
 const SCREEN_FRAGMENT = /* glsl */ `#version 300 es
   precision highp float;
-  in vec3 vN; in vec3 vV; in vec2 vUv; out vec4 color;
+  in vec3 vN; in vec3 vV; in vec2 vUv; in vec3 vP; out vec4 color;
   uniform sampler2D uA; uniform sampler2D uB; uniform float uWipe; uniform vec3 uEdge;
+  ${MIRROR}
   vec3 capture(sampler2D t, vec2 uv) { uv = clamp(uv, 0.0, 1.0); return texture(t, vec2(uv.x, 1.0 - uv.y)).rgb; }
   void main() {
     float w = uWipe;
@@ -236,7 +268,7 @@ const SCREEN_FRAGMENT = /* glsl */ `#version 300 es
     vec3 n = normalize(vN); vec3 v = normalize(vV); vec3 r = reflect(-v, n);
     float band = (1.0 - smoothstep(0.0, 0.2, abs(r.x * 0.85 + r.y * 0.5 - 0.18))) * 0.06;
     float fres = pow(1.0 - max(dot(n, v), 0.0), 3.0) * 0.35;
-    color = vec4(col + band + fres, 1.0);
+    color = mirrored(col + band + fres);
   }`;
 
 // The sky: deep violet-black, a band of light on the horizon and a glow
@@ -248,7 +280,7 @@ const SKY_VERTEX = /* glsl */ `#version 300 es
 const SKY_FRAGMENT = /* glsl */ `#version 300 es
   precision highp float;
   in vec2 vUv; out vec4 color;
-  uniform vec3 uTint; uniform vec2 uPhone; uniform float uAspect; uniform float uHorizon; uniform float uReveal; uniform float uGlow; uniform float uTime; uniform float uEnergy;
+  uniform vec3 uTint; uniform vec2 uPhone; uniform float uAspect; uniform float uHorizon; uniform float uReveal; uniform float uGlow; uniform float uTime; uniform float uEnergy; uniform float uSpeed;
   float line(float dy) { return exp(-abs(dy) * 520.0) * 0.9 + exp(-abs(dy) * 46.0) * 0.16; }
   void main() {
     vec3 base = vec3(0.031, 0.027, 0.067);
@@ -270,6 +302,13 @@ const SKY_FRAGMENT = /* glsl */ `#version 300 es
     vec2 q = (vUv - uPhone) * vec2(uAspect, 1.0);
     col += uTint * exp(-dot(q, q) * 5.5) * 0.34 * uGlow;
     col += vec3(1.0, 0.86, 1.0) * exp(-dot(q, q) * 30.0) * 0.05 * uGlow;
+    // Arrival: light runs along the horizon and a ring opens around the phone.
+    float flash = exp(-pow((uReveal - 0.5) / 0.2, 2.0));
+    col += vec3(0.85, 0.75, 1.0) * exp(-abs(d) * 26.0) * flash * 0.7;
+    float ring = exp(-pow((length(q) - uReveal * 1.25) * 9.0, 2.0)) * (1.0 - uReveal) * 1.4;
+    col += mix(uTint, vec3(1.0), 0.3) * ring;
+    // Speed: the sky brightens ahead while the visitor flies.
+    col += uTint * uSpeed * exp(-dot(q * vec2(0.5, 1.2), q * vec2(0.5, 1.2)) * 1.4) * 0.22;
     vec2 c = vUv - 0.5;
     col *= 1.0 - dot(c, c) * 0.75;
     color = vec4(col, 1.0);
@@ -281,27 +320,29 @@ const SKY_FRAGMENT = /* glsl */ `#version 300 es
 const FLOOR_VERTEX = /* glsl */ `#version 300 es
   in vec3 position;
   uniform mat4 viewMatrix; uniform mat4 projectionMatrix;
-  uniform float uTime; uniform float uTravel; uniform float uEnergy; uniform float uPx; uniform float uReveal; uniform vec3 uTint;
+  uniform float uTime; uniform float uTravel; uniform float uEnergy; uniform float uPx; uniform float uReveal; uniform vec3 uTint; uniform vec2 uPool;
   out vec4 vColor;
   const float DEPTH = ${FLOOR_DEPTH.toFixed(1)};
   void main() {
     float d = mod(position.z - uTravel, DEPTH);
     vec3 p = vec3(position.x, 0.0, 1.5 - d);
-    float r = length(p.xz);
+    float r = length(p.xz - uPool);
     float voice = sin(r * 2.1 - uTime * 2.6) * exp(-r * 0.075) * (0.06 + 0.32 * uEnergy);
     float swell = sin(p.x * 0.33 + uTime * 0.5) * 0.09 + sin(p.z * 0.27 - uTime * 0.7 + p.x * 0.11) * 0.11;
     float h = voice + swell;
-    p.y = -1.05 + h;
+    p.y = ${FLOOR_Y.toFixed(2)} + h;
     vec4 mv = viewMatrix * vec4(p, 1.0);
     gl_Position = projectionMatrix * mv;
     float dist = -mv.z;
     float crest = smoothstep(0.03, 0.27, h);
-    gl_PointSize = uPx * (1.0 + crest * 1.6) * 21.0 / dist;
+    float pool = exp(-r * r * 0.4);
+    gl_PointSize = uPx * (1.0 + crest * 1.6 + pool * 0.9) * 21.0 / dist;
     float fog = exp(-dist * 0.04);
     float edge = smoothstep(0.0, 3.0, d) * (1.0 - smoothstep(DEPTH - 12.0, DEPTH, d));
     float arrive = smoothstep(0.0, 1.0, uReveal * 1.6 - r * 0.03);
     vec3 c = mix(uTint * 0.85 + vec3(0.10, 0.04, 0.2), vec3(0.36, 0.88, 0.90), crest * 0.75);
-    vColor = vec4(c * (0.62 + crest * 1.5) * fog * edge * arrive, 1.0);
+    c += mix(uTint, vec3(1.0, 0.92, 1.0), 0.45) * pool * 1.1;
+    vColor = vec4(c * (0.62 + crest * 1.5 + pool * 0.8) * fog * edge * arrive, 1.0);
   }`;
 
 const POINT_FRAGMENT = /* glsl */ `#version 300 es
@@ -312,16 +353,21 @@ const POINT_FRAGMENT = /* glsl */ `#version 300 es
     color = vec4(vColor.rgb * a, 1.0);
   }`;
 
+const LINE_FRAGMENT = /* glsl */ `#version 300 es
+  precision highp float;
+  in vec4 vColor; out vec4 color;
+  void main() { color = vec4(vColor.rgb, 1.0); }`;
+
 // Dust in the air: it streams past as the visitor flies.
 const DUST_VERTEX = /* glsl */ `#version 300 es
-  in vec3 position; in float seed;
+  in vec3 position; in float seed; in float tail;
   uniform mat4 viewMatrix; uniform mat4 projectionMatrix;
-  uniform float uTime; uniform float uTravel; uniform float uPx; uniform float uReveal; uniform vec3 uTint;
+  uniform float uTime; uniform float uTravel; uniform float uPx; uniform float uReveal; uniform vec3 uTint; uniform float uStreak;
   out vec4 vColor;
   const float DEPTH = ${FLOOR_DEPTH.toFixed(1)};
   void main() {
     float d = mod(position.z - uTravel * 1.5 - uTime * (0.15 + seed * 0.3), DEPTH);
-    vec3 p = vec3(position.x + sin(uTime * 0.2 + seed * 40.0) * 0.3, position.y + sin(uTime * 0.31 + seed * 17.0) * 0.2, 4.0 - d);
+    vec3 p = vec3(position.x + sin(uTime * 0.2 + seed * 40.0) * 0.3, position.y + sin(uTime * 0.31 + seed * 17.0) * 0.2, 4.0 - d - tail * uStreak * (0.6 + seed));
     vec4 mv = viewMatrix * vec4(p, 1.0);
     gl_Position = projectionMatrix * mv;
     float dist = -mv.z;
@@ -329,7 +375,7 @@ const DUST_VERTEX = /* glsl */ `#version 300 es
     float tw = 0.55 + 0.45 * sin(uTime * (1.0 + seed * 2.0) + seed * 90.0);
     float edge = smoothstep(0.0, 4.0, d) * (1.0 - smoothstep(DEPTH - 14.0, DEPTH, d));
     vec3 c = mix(uTint, vec3(0.85, 0.75, 1.0), seed);
-    vColor = vec4(c * tw * edge * exp(-dist * 0.03) * 1.25 * uReveal, 1.0);
+    vColor = vec4(c * tw * edge * exp(-dist * 0.03) * 1.25 * uReveal * (1.0 - tail) * (1.0 + uStreak * 0.2), 1.0);
   }`;
 
 // Orbit rings: a faint full circle with a bright head and a fading tail.
@@ -416,6 +462,10 @@ export async function createSpatialEngine(
   const uReveal = { value: 0 };
   const uPx = { value: 1 };
   const uEnergy = { value: 0 };
+  const uSpeed = { value: 0 };
+  const uPool = { value: [0, 0] };
+  const solid = { value: 0 };
+  const mirror = { value: 1 };
 
   const programs: Program[] = [];
   const geometries: Geometry[] = [];
@@ -435,6 +485,7 @@ export async function createSpatialEngine(
     uGlow: { value: 1 },
     uTime,
     uEnergy,
+    uSpeed,
   };
   const skyGeometry = new Triangle(gl);
   geometries.push(skyGeometry);
@@ -442,6 +493,13 @@ export async function createSpatialEngine(
   programs.push(skyProgram);
   new Mesh(gl, { geometry: skyGeometry, program: skyProgram }).setParent(scene);
   await nextFrame();
+
+  // The phone's reflection: a mirrored copy under the floor's plane, drawn
+  // before the floor so the points lie over it.
+  const mirrorRoot = new Transform();
+  mirrorRoot.position.y = 2 * FLOOR_Y;
+  mirrorRoot.scale.y = -1;
+  mirrorRoot.setParent(scene);
 
   // Sound floor.
   const { columns, rows } = options.floor;
@@ -459,7 +517,7 @@ export async function createSpatialEngine(
     new Program(gl, {
       vertex: FLOOR_VERTEX,
       fragment: POINT_FRAGMENT,
-      uniforms: { uTime, uTravel, uEnergy, uPx, uReveal, uTint: glowTint },
+      uniforms: { uTime, uTravel, uEnergy, uPx, uReveal, uTint: glowTint, uPool },
       transparent: true,
       depthTest: false,
       depthWrite: false,
@@ -479,11 +537,20 @@ export async function createSpatialEngine(
     vertex: VERTEX_SOLID,
     fragment: FRAME_FRAGMENT,
     cullFace: false,
-    uniforms: { uTint: tint, uBase: { value: linear(LILAC_TITANIUM) } },
+    uniforms: { uTint: tint, uBase: { value: linear(LILAC_TITANIUM) }, uMirror: solid },
   });
   await nextFrame();
-  const glassProgram = new Program(gl, { vertex: VERTEX_SOLID, fragment: GLASS_FRAGMENT, cullFace: false, uniforms: { uTint: tint } });
-  programs.push(frameProgram, glassProgram);
+  const glassProgram = new Program(gl, { vertex: VERTEX_SOLID, fragment: GLASS_FRAGMENT, cullFace: false, uniforms: { uTint: tint, uMirror: solid } });
+  // The same materials for the reflection in the floor: blended, fading out.
+  const frameMirror = new Program(gl, {
+    vertex: VERTEX_SOLID,
+    fragment: FRAME_FRAGMENT,
+    cullFace: false,
+    transparent: true,
+    uniforms: { uTint: tint, uBase: { value: linear(LILAC_TITANIUM) }, uMirror: mirror },
+  });
+  const glassMirror = new Program(gl, { vertex: VERTEX_SOLID, fragment: GLASS_FRAGMENT, cullFace: false, transparent: true, uniforms: { uTint: tint, uMirror: mirror } });
+  programs.push(frameProgram, glassProgram, frameMirror, glassMirror);
 
   const anisotropy = Math.min(8, renderer.parameters.maxAnisotropy ?? 0);
   const textures: Texture[] = [];
@@ -508,23 +575,34 @@ export async function createSpatialEngine(
   geometries.push(body.walls, body.lids, ...keys.flatMap(([key]) => [key.walls, key.lids]), screen);
 
   type ScreenState = { a: Texture; b: Texture; wipe: number; edge: number[] };
-  const screenUniforms = { uA: { value: textures[0] }, uB: { value: textures[0] }, uWipe: { value: 0 }, uEdge: { value: [0, 0, 0] } };
+  const screenUniforms = { uA: { value: textures[0] }, uB: { value: textures[0] }, uWipe: { value: 0 }, uEdge: { value: [0, 0, 0] }, uMirror: solid };
   const screenProgram = new Program(gl, { vertex: VERTEX, fragment: SCREEN_FRAGMENT, cullFace: false, uniforms: screenUniforms });
-  programs.push(screenProgram);
+  const screenMirror = new Program(gl, {
+    vertex: VERTEX,
+    fragment: SCREEN_FRAGMENT,
+    cullFace: false,
+    transparent: true,
+    uniforms: { ...screenUniforms, uMirror: mirror },
+  });
+  programs.push(screenProgram, screenMirror);
 
-  function device(state: ScreenState) {
+  function device(state: ScreenState, reflected = false) {
     const group = new Transform();
-    new Mesh(gl, { geometry: body.walls, program: frameProgram }).setParent(group);
-    new Mesh(gl, { geometry: body.lids, program: glassProgram }).setParent(group);
+    const part = (mesh: Mesh) => {
+      mesh.setParent(group);
+      return mesh;
+    };
+    const frame = reflected ? frameMirror : frameProgram;
+    part(new Mesh(gl, { geometry: body.walls, program: frame }));
+    part(new Mesh(gl, { geometry: body.lids, program: reflected ? glassMirror : glassProgram }));
     for (const [key, y] of keys) {
       for (const geometry of [key.walls, key.lids]) {
-        const mesh = new Mesh(gl, { geometry, program: frameProgram });
+        const mesh = part(new Mesh(gl, { geometry, program: frame }));
         mesh.rotation.y = Math.PI / 2;
         mesh.position.set(W / 2 - 0.012, y, 0);
-        mesh.setParent(group);
       }
     }
-    const glass = new Mesh(gl, { geometry: screen, program: screenProgram });
+    const glass = part(new Mesh(gl, { geometry: screen, program: reflected ? screenMirror : screenProgram }));
     glass.onBeforeRender(() => {
       screenUniforms.uA.value = state.a;
       screenUniforms.uB.value = state.b;
@@ -532,12 +610,13 @@ export async function createSpatialEngine(
       screenUniforms.uEdge.value = state.edge;
     });
     glass.position.z = THICKNESS / 2 + 0.0015;
-    glass.setParent(group);
     return group;
   }
 
   const main: ScreenState = { a: textures[0], b: textures[0], wipe: 0, edge: [0, 0, 0] };
   device(main).setParent(phone);
+  const reflection = device(main, true);
+  reflection.setParent(mirrorRoot);
   const others = FAN_CAPTURES.map((capture) => {
     const texture = textures[capture] ?? textures[0];
     const group = device({ a: texture, b: texture, wipe: 0, edge: [0, 0, 0] });
@@ -589,19 +668,51 @@ export async function createSpatialEngine(
     dustPosition.set([(next() - 0.5) * 30, -0.9 + next() * 7, next() * FLOOR_DEPTH], i * 3);
     dustSeed[i] = next();
   }
-  const dustGeometry = new Geometry(gl, { position: { size: 3, data: dustPosition }, seed: { size: 1, data: dustSeed } });
-  geometries.push(dustGeometry);
+  const dustGeometry = new Geometry(gl, {
+    position: { size: 3, data: dustPosition },
+    seed: { size: 1, data: dustSeed },
+    tail: { size: 1, data: new Float32Array(options.dust) },
+  });
+  // The same dust as line segments: at speed each mote draws a streak behind it.
+  const streakPosition = new Float32Array(options.dust * 6);
+  const streakSeed = new Float32Array(options.dust * 2);
+  const streakTail = new Float32Array(options.dust * 2);
+  for (let i = 0; i < options.dust; i++) {
+    streakPosition.set(dustPosition.subarray(i * 3, i * 3 + 3), i * 6);
+    streakPosition.set(dustPosition.subarray(i * 3, i * 3 + 3), i * 6 + 3);
+    streakSeed[i * 2] = streakSeed[i * 2 + 1] = dustSeed[i];
+    streakTail[i * 2 + 1] = 1;
+  }
+  const streakGeometry = new Geometry(gl, {
+    position: { size: 3, data: streakPosition },
+    seed: { size: 1, data: streakSeed },
+    tail: { size: 1, data: streakTail },
+  });
+  const uStreak = { value: 0 };
+  geometries.push(dustGeometry, streakGeometry);
   const dustProgram = additive(
     new Program(gl, {
       vertex: DUST_VERTEX,
       fragment: POINT_FRAGMENT,
-      uniforms: { uTime, uTravel, uPx, uReveal, uTint: glowTint },
+      uniforms: { uTime, uTravel, uPx, uReveal, uTint: glowTint, uStreak },
       transparent: true,
       depthTest: true,
       depthWrite: false,
     }),
   );
   new Mesh(gl, { mode: gl.POINTS, geometry: dustGeometry, program: dustProgram }).setParent(scene);
+  const streakProgram = additive(
+    new Program(gl, {
+      vertex: DUST_VERTEX,
+      fragment: LINE_FRAGMENT,
+      uniforms: { uTime, uTravel, uPx, uReveal, uTint: glowTint, uStreak },
+      transparent: true,
+      depthTest: true,
+      depthWrite: false,
+    }),
+  );
+  const streaks = new Mesh(gl, { mode: gl.LINES, geometry: streakGeometry, program: streakProgram });
+  streaks.setParent(scene);
 
   let disposed = false;
   let width = 1;
@@ -642,6 +753,10 @@ export async function createSpatialEngine(
     uTravel.value = frame.travel;
     uReveal.value = frame.reveal;
     uEnergy.value = frame.energy;
+    uSpeed.value = frame.speed;
+    uStreak.value = frame.speed * 9;
+    streaks.visible = frame.speed > 0.02;
+    camera.perspective({ fov: FOV + frame.speed * 7, aspect: width / height });
     tint.value = linear(frame.tint);
     glowTint.value = [frame.tint[0], frame.tint[1], frame.tint[2]];
 
@@ -679,6 +794,12 @@ export async function createSpatialEngine(
       };
       place(group, slot, t, { x: lerp(at.x, centre.x, lead), y: lerp(at.y, centre.y, lead), z: lerp(at.z, centre.z, lead) - 0.3, ry: 0, rz: 0, s: lerp(at.s, centre.s, lead) * 0.96 });
     });
+
+    reflection.position.set(phone.position.x, phone.position.y + ORIGIN_Y, phone.position.z);
+    reflection.rotation.copy(phone.rotation);
+    reflection.scale.copy(phone.scale);
+    reflection.visible = k < 0.02;
+    uPool.value = [phone.position.x, phone.position.z];
 
     ringGroup.position.copy(phone.position);
     const ringScale = phone.scale.x * (0.4 + 0.6 * frame.reveal);

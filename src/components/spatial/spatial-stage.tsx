@@ -35,10 +35,10 @@ function poseOf(chapter: Chapter, halfWidth: number, narrow: boolean): Pose {
   const side = chapter.phone === "left" ? -1 : chapter.phone === "right" ? 1 : 0;
   const x = narrow ? 0 : side * Math.min(1.4, halfWidth * 0.45);
   const y = narrow ? 0.56 : 0;
-  const size = narrow ? 0.56 : 1;
+  const size = narrow ? 0.56 : 1.05;
   switch (chapter.attitude) {
     case "spin":
-      return { x: narrow ? 0 : side * Math.min(1.55, halfWidth * 0.52), y: narrow ? 0.6 : -0.05, rx: 7, ry: 0, rz: -5, scale: size * 1.14 };
+      return { x: narrow ? 0 : side * Math.min(1.55, halfWidth * 0.52), y: narrow ? 0.6 : -0.05, rx: 7, ry: 0, rz: -5, scale: size * 1.06 };
     case "lying":
       return { x, y: y - 0.05, rx: -34, ry: -side * 26 + (narrow ? 18 : 0), rz: side * 7, scale: size * 1.02 };
     case "row":
@@ -67,6 +67,9 @@ export function SpatialStage() {
     const sections = Array.from(root.querySelectorAll<HTMLElement>("[data-chapter]"));
     const railLinks = Array.from(stage.querySelectorAll<HTMLElement>("[data-rail]"));
     const callouts = Array.from(stage.querySelectorAll<HTMLElement>("[data-callout]"));
+    const panels = sections.map((section) => section.querySelector<HTMLElement>("[data-panel]"));
+    const beam = stage.querySelector<SVGPolygonElement>("[data-beam]");
+    const beamFill = stage.querySelector<SVGLinearGradientElement>("[data-beam-fill]");
     if (sections.length !== CHAPTERS.length) return;
 
     let engine: SpatialEngine | null = null;
@@ -76,7 +79,7 @@ export function SpatialStage() {
     let onScreen = true;
 
     const last = CHAPTERS.length - 1;
-    const now = { x: 0, y: 0, z: 0, rx: 0, ry: 0, rz: 0, scale: 1, energy: 0, r: 0.48, g: 0.18, b: 0.97, fan: 0, rings: 1, travel: 0, px: 0, py: 0 };
+    const now = { x: 0, y: 0, z: 0, rx: 0, ry: 0, rz: 0, scale: 1, energy: 0, r: 0.48, g: 0.18, b: 0.97, fan: 0, rings: 1, travel: 0, px: 0, py: 0, speed: 0 };
     let primed = false;
     let spin = 0;
     let time = 0;
@@ -87,6 +90,7 @@ export function SpatialStage() {
     let active = -1;
     let slow = 0;
     let frames = 0;
+    let scrolled = window.scrollY;
 
     function progress() {
       const middle = window.innerHeight / 2;
@@ -107,8 +111,14 @@ export function SpatialStage() {
       const dt = Math.min(0.05, (stamp - before) / 1000);
       before = stamp;
       if (!pausedRef.current) time += dt;
-      reveal = Math.min(1, reveal + dt / 2.1);
+      reveal = Math.min(1, reveal + dt / 2.6);
       const arrived = 1 - Math.pow(1 - reveal, 3);
+
+      // How fast the visitor flies: scroll speed in screens per second, and
+      // the arrival itself counts as flight.
+      const flown = Math.abs(window.scrollY - scrolled) / window.innerHeight / Math.max(dt, 0.001);
+      scrolled = window.scrollY;
+      const flight = pausedRef.current ? 0 : Math.max(Math.min(1, flown / 2.4), Math.sin(reveal * Math.PI) * 0.6);
 
       const narrow = window.innerWidth < 900 || window.innerWidth / window.innerHeight < 1.05;
       const p = progress();
@@ -129,7 +139,7 @@ export function SpatialStage() {
       const target = {
         x: mix(a.x, b.x, e),
         y: mix(a.y, b.y, e) + Math.sin(time * 0.8) * 0.03,
-        z: -15 * (1 - arrived) + Math.sin(e * Math.PI) * -0.6,
+        z: -24 * (1 - arrived) + Math.sin(e * Math.PI) * -0.6,
         rx: mix(a.rx, b.rx, e),
         ry: mix(a.ry, b.ry, e) + carried + turn - 420 * (1 - arrived),
         rz: mix(a.rz, b.rz, e),
@@ -143,6 +153,7 @@ export function SpatialStage() {
         travel: ((window.scrollY - root!.offsetTop) / window.innerHeight) * 7,
         px: aimX,
         py: aimY,
+        speed: flight,
       };
       const k = primed ? 1 - Math.exp(-dt * 7) : 1;
       primed = true;
@@ -160,6 +171,7 @@ export function SpatialStage() {
         wipe: smooth(0.42, 0.58, f),
         fan: now.fan,
         rings: now.rings,
+        speed: now.speed,
         pointerX: now.px,
         pointerY: now.py,
       });
@@ -188,6 +200,33 @@ export function SpatialStage() {
         label.style.transform = `translate3d(${at.x.toFixed(1)}px, ${at.y.toFixed(1)}px, 0)`;
       }
 
+      // Holograms: the chapter's panel leans toward the phone and follows the
+      // pointer, and a cone of light runs to it from the screen's near edge.
+      const panel = panels[nearest];
+      const side = CHAPTERS[nearest].phone;
+      let lit = 0;
+      if (panel && room && side !== "centre") {
+        const lean = side === "left" ? -5 : 5;
+        panel.style.transform = `perspective(1400px) rotateY(${(lean + now.px * 3.5).toFixed(2)}deg) rotateX(${(-now.py * 2.5).toFixed(2)}deg)`;
+        if (beam && beamFill && settled > 0.02 && sections[nearest].hasAttribute("data-in")) {
+          const u = side === "left" ? 0.985 : 0.015;
+          const top = engine.project(u, 0.1);
+          const bottom = engine.project(u, 0.9);
+          const box = panel.getBoundingClientRect();
+          const edge = side === "left" ? box.left : box.right;
+          lit = settled * smooth(0.5, 0.85, top.facing);
+          beam.setAttribute(
+            "points",
+            `${top.x.toFixed(1)},${top.y.toFixed(1)} ${edge.toFixed(1)},${(box.top + 14).toFixed(1)} ${edge.toFixed(1)},${(box.bottom - 14).toFixed(1)} ${bottom.x.toFixed(1)},${bottom.y.toFixed(1)}`,
+          );
+          beamFill.setAttribute("x1", top.x.toFixed(1));
+          beamFill.setAttribute("x2", edge.toFixed(1));
+        }
+      } else if (panel && panel.style.transform) {
+        panel.style.transform = "";
+      }
+      if (beam) beam.style.opacity = lit.toFixed(3);
+
       // A device that cannot keep up gets a lower resolution, once.
       if (arrived === 1 && frames < 90) {
         frames += 1;
@@ -215,9 +254,10 @@ export function SpatialStage() {
     watcher.observe(root);
     const arrivals = new IntersectionObserver(
       (entries) => {
-        for (const entry of entries) if (entry.isIntersecting) entry.target.setAttribute("data-in", "");
+        // A panel is projected each time its chapter comes up, and switched off behind it.
+        for (const entry of entries) entry.target.toggleAttribute("data-in", entry.isIntersecting);
       },
-      { threshold: 0.3 },
+      { threshold: 0.28 },
     );
     sections.forEach((section) => arrivals.observe(section));
 
@@ -301,6 +341,16 @@ export function SpatialStage() {
           )),
         )}
       </div>
+      <svg className={s.beam} aria-hidden="true">
+        <defs>
+          <linearGradient id="spatial-beam" data-beam-fill gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stopColor="#5ce1e6" stopOpacity="0.34" />
+            <stop offset="0.55" stopColor="#d986ff" stopOpacity="0.1" />
+            <stop offset="1" stopColor="#d986ff" stopOpacity="0.03" />
+          </linearGradient>
+        </defs>
+        <polygon data-beam fill="url(#spatial-beam)" style={{ opacity: 0 }} />
+      </svg>
       <nav className={s.rail} aria-label="On this page">
         <ol>
           {CHAPTERS.map((chapter) => (
