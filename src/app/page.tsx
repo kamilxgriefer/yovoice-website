@@ -5,9 +5,10 @@ import { ScrollProgress } from "@/components/animations/scroll-progress";
 import { HeroSection } from "@/components/hero/hero-section";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
-import { ChatsChapter, ClosingCall, HomeDock, TrustStrip } from "@/components/sections/home-scene";
+import { ClosingCall, TrustStrip } from "@/components/sections/home-scene";
 import { HowItWorks } from "@/components/sections/how-it-works";
 import { LiveBand } from "@/components/sections/live-band";
+import { RealScreens } from "@/components/sections/real-screens";
 
 /**
  * The homepage tells the story of version 1.0 (app ADR-268): a voice
@@ -48,8 +49,7 @@ export default function HomePage() {
       <CinemaScrollAnchor />
       <main id="main-content">
         <HeroSection />
-        <HomeDock />
-        <ChatsChapter />
+        <RealScreens />
         <HowItWorks />
         <LiveBand />
         <TrustStrip />

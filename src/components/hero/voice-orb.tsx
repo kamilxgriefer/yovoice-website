@@ -38,6 +38,7 @@ export function VoiceOrb() {
   const scheduleRef = useRef<() => void>(() => {});
   const micRef = useRef<{ stream: MediaStream; context: AudioContext; frame: number } | null>(null);
   const [failed, setFailed] = useState(false);
+  const [ready, setReady] = useState(false);
   const [paused, setPaused] = useState(false);
   const [reduced, setReduced] = useState(false);
   const [mic, setMic] = useState<MicState>("idle");
@@ -152,6 +153,7 @@ export function VoiceOrb() {
     canvas.addEventListener("webglcontextlost", onLost);
 
     draw(2);
+    setReady(true);
     schedule();
     return () => {
       running = false;
@@ -240,7 +242,7 @@ export function VoiceOrb() {
   const chip = mic === "off" ? "Microphone is off" : mic === "on" ? "Listening" : "Hold to talk";
 
   return (
-    <div className="orb-stage">
+    <div className="orb-stage" data-ready={(ready && !failed) || undefined}>
       <div className="orb-fallback" aria-hidden="true" />
       <canvas ref={canvasRef} className="orb-canvas" aria-hidden="true" hidden={failed} />
       <button
