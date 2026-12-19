@@ -383,7 +383,7 @@ const RING_VERTEX = /* glsl */ `#version 300 es
   in vec2 ring;
   uniform mat4 modelMatrix; uniform mat4 viewMatrix; uniform mat4 projectionMatrix;
   uniform float uRadius; uniform float uPhase; uniform float uWidth;
-  out float vHead; out float vAngle;
+  out float vHead; out float vAngle; out vec4 vClip;
   void main() {
     float turn = ring.x;
     float head = fract(turn - uPhase);
@@ -392,17 +392,23 @@ const RING_VERTEX = /* glsl */ `#version 300 es
     float w = uWidth * (0.5 + 2.2 * pow(head, 10.0));
     float r = uRadius + ring.y * w;
     gl_Position = projectionMatrix * viewMatrix * modelMatrix * vec4(cos(a) * r, 0.0, sin(a) * r, 1.0);
+    vClip = gl_Position;
   }`;
 
 const RING_FRAGMENT = /* glsl */ `#version 300 es
   precision highp float;
-  in float vHead; in float vAngle; out vec4 color;
-  uniform vec3 uTint; uniform float uStrength; uniform float uDash;
+  in float vHead; in float vAngle; in vec4 vClip; out vec4 color;
+  uniform vec3 uTint; uniform float uStrength; uniform float uDash; uniform vec4 uCover; uniform float uNear; uniform float uAspect;
   void main() {
+    // A ring never draws across the phone's screen: where it passes in front
+    // of the phone it fades out, so the app stays readable.
+    vec2 q = abs((vClip.xy / vClip.w * 0.5 + 0.5 - uCover.xy) * vec2(uAspect, 1.0));
+    float over = (1.0 - smoothstep(uCover.z, uCover.z * 1.35, q.x)) * (1.0 - smoothstep(uCover.w, uCover.w * 1.15, q.y));
+    float clear = 1.0 - over * step(vClip.w, uNear);
     float tail = pow(vHead, 5.0);
     float dash = mix(1.0, step(0.5, fract(vAngle * 90.0)), uDash);
     vec3 c = mix(uTint, vec3(0.36, 0.88, 0.90), 0.35) * (0.17 * dash + tail * 1.25) + vec3(1.0) * pow(vHead, 40.0) * 0.9;
-    color = vec4(c * uStrength, 1.0);
+    color = vec4(c * uStrength * clear, 1.0);
   }`;
 
 const linear = (color: Rgb): number[] => color.map((channel) => Math.pow(channel, 2.2));
@@ -650,6 +656,8 @@ async function build(
   const ringGroup = new Transform();
   ringGroup.setParent(origin);
   const uStrength = { value: 1 };
+  const uCover = { value: [0.5, 0.5, 0, 0] };
+  const uNear = { value: CAMERA_Z };
   const rings = (
     [
       { radius: 1.32, tiltX: 74, tiltZ: 12, speed: 0.11, width: 0.007, dash: 0 },
@@ -664,6 +672,9 @@ async function build(
       uTint: glowTint,
       uStrength,
       uDash: { value: ring.dash },
+      uCover,
+      uNear,
+      uAspect: skyUniforms.uAspect,
     };
     const program = additive(
       new Program(gl, { vertex: RING_VERTEX, fragment: RING_FRAGMENT, uniforms, transparent: true, cullFace: false, depthTest: true, depthWrite: false }),
@@ -834,6 +845,11 @@ async function build(
     camera.project(scratch);
     skyUniforms.uPhone.value = [scratch.x * 0.5 + 0.5, scratch.y * 0.5 + 0.5];
     skyUniforms.uGlow.value = frame.reveal * (1 - 0.35 * k);
+    // The phone's outline on screen, for the rings: half its size as a share of the view's height.
+    const depth = CAMERA_Z - phone.position.z;
+    const share = phone.scale.x / (2 * Math.tan((FOV * DEG) / 2) * depth);
+    uCover.value = [skyUniforms.uPhone.value[0], skyUniforms.uPhone.value[1], W * 0.5 * share, H * 0.5 * share];
+    uNear.value = depth;
 
     renderer.render({ scene, camera, sort: false, frustumCull: false });
   }

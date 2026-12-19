@@ -18,8 +18,12 @@ by scrolling) with every chapter of the story in hologram panels and six FAQ
 answers; a complete static page stays underneath for reduced motion and no
 WebGL. The orb and its microphone access are removed (`microphone=()` on
 every route again). No product promise or legal text changed. Details:
-`docs/design/design-system.md`, "Spatial homepage". Branch
-`feat/home-spatial`; not deployed until the owner says so.
+`docs/design/design-system.md`, "Spatial homepage". Deployed from `main`
+(`498fa05`). Owner's report after the deploy: the screens looked cut off in
+the phone and showed Polish sample names. The five captures were retaken with
+English sample people and Servers, a phone's safe areas, a status bar and a
+home indicator (`tools/capture-build45-en.md`), and the orbit rings now fade
+where they pass in front of the phone. Branch `fix/home-captures-en`.
 
 ## Homepage "Żywy głos" (December 19, 2026, evening; superseded)
 

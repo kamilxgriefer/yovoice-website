@@ -54,9 +54,9 @@ export const CHAPTERS: readonly Chapter[] = [
     phone: "left",
     attitude: "upright",
     callouts: [
-      { v: 0.3, text: "New voice messages" },
-      { v: 0.552, text: "Live right now" },
-      { v: 0.665, text: "Your Servers" },
+      { v: 0.378, text: "New voice messages" },
+      { v: 0.607, text: "Live right now" },
+      { v: 0.704, text: "Your Servers" },
     ],
   },
   {
@@ -68,12 +68,12 @@ export const CHAPTERS: readonly Chapter[] = [
     phone: "right",
     attitude: "upright",
     callouts: [
-      { v: 0.212, text: "Your people" },
-      { v: 0.345, text: "Text" },
-      { v: 0.512, text: "Voice message" },
+      { v: 0.256, text: "Your people" },
+      { v: 0.4, text: "Text" },
+      { v: 0.566, text: "Voice message" },
     ],
   },
-  { id: "how-it-works", label: "Record", capture: 2, tint: LILAC, energy: 1, phone: "left", attitude: "lying", callouts: [{ v: 0.255, text: "Press Record" }] },
+  { id: "how-it-works", label: "Record", capture: 2, tint: LILAC, energy: 1, phone: "left", attitude: "lying", callouts: [{ v: 0.311, text: "Press Record" }] },
   {
     id: "servers",
     label: "Servers",
@@ -83,9 +83,9 @@ export const CHAPTERS: readonly Chapter[] = [
     phone: "right",
     attitude: "upright",
     callouts: [
-      { v: 0.142, text: "Live now" },
-      { v: 0.3, text: "Your Servers" },
-      { v: 0.47, text: "New server" },
+      { v: 0.204, text: "Live now" },
+      { v: 0.363, text: "Your Servers" },
+      { v: 0.559, text: "New server" },
     ],
   },
   {
@@ -97,9 +97,9 @@ export const CHAPTERS: readonly Chapter[] = [
     phone: "left",
     attitude: "upright",
     callouts: [
-      { v: 0.14, text: "Add a friend" },
-      { v: 0.215, text: "Requests and blocked" },
-      { v: 0.36, text: "Who's online" },
+      { v: 0.196, text: "Add a friend" },
+      { v: 0.27, text: "Requests and blocked" },
+      { v: 0.416, text: "Who's online" },
     ],
   },
   { id: "get", label: "Get it", capture: 2, tint: VIOLET, energy: 0.45, phone: "centre", attitude: "row", callouts: [] },

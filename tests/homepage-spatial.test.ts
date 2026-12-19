@@ -196,3 +196,15 @@ test("Pause and the rail stay on top of the panels, and reachable", async () => 
   assert.match(css, /\.spatial\[data-gl\]\[data-live\] \.controls \{[^}]*pointer-events: none;/);
   assert.match(css, /\.controls > \* \{ pointer-events: auto; \}/);
 });
+
+test("nothing in the scene draws across the phone's screen", async () => {
+  const engine = withoutComments(await source(ENGINE));
+  const ring = engine.slice(engine.indexOf("const RING_FRAGMENT"), engine.indexOf("const linear"));
+  // The orbit rings fade where they pass in front of the phone (owner's
+  // report of 2026-12-19: a bright line ran over the app's heading).
+  assert.match(ring, /uniform vec4 uCover;/);
+  assert.match(ring, /step\(vClip\.w, uNear\)/);
+  assert.match(ring, /color = vec4\(c \* uStrength \* clear, 1\.0\);/);
+  assert.match(engine, /uCover\.value = \[/);
+  assert.match(engine, /uNear\.value = depth;/);
+});
