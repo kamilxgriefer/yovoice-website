@@ -1,6 +1,6 @@
 # YO Voice website design system
 
-Last reviewed: 2026-12-06 (homepage rebuilt as sketch A "Scena" for the 1.0 story)
+Last reviewed: 2026-12-19 (homepage hero and contents rebuilt as sketch B "Start na plakacie")
 
 ## Source of truth
 
@@ -227,6 +227,35 @@ mail-action and recovery pages keep the accounts panel with its three rings.
   form's alert like every other form error. Leaving the second-factor step
   ("Back", "Back to password") returns focus to the button or the password
   field that led there.
+
+## Start poster homepage (2026-12-19)
+
+The owner found the quiet phone of sketch A cheap ("tandetna") and chose
+sketch B "Start na plakacie" from three sketches
+(`C:/Users/mfvon/dev/yovoice-setup/strona-redesign-2026-12-19/szkice-strony-ABC.jpg`).
+It keeps the Scene sections below (How it works stage, live band, trust,
+closing call) and changes the top of the page:
+
+- Hero: the app's Start at poster size (`start-poster.tsx`: cyan clock
+  kicker, "3 new / voices.", four person tiles, the "Open · Mom" bar) beside
+  the `<h1>` "Say it with your voice.", the sentence, the two actions and the
+  availability note; under them a live Server card and three Server tiles.
+  One column below 64rem (headline first), two from 64rem.
+- Owner-approved change to "Product illustrations" for these pictures only:
+  they may show people, counts and a live Server because each is one
+  `role="img"` with an "Illustration of … with sample content:" label and a
+  visible "Sample content" caption, and the people are relationships (Mom,
+  Flatmate, Team), never personal names. They draw nothing the app does not
+  do (no play-all queue).
+- The dock: the five tabs of 1.0 as the page's contents (`HomeDock`), each a
+  link to its part of the page (Start → hero, Chats → the Chats chapter,
+  Record → How it works, Servers → the live band, Profile → the trust strip,
+  now titled "Your people, your rules."). Record is raised in the middle.
+- Chapters open with a cyan kicker naming their tab and a display title
+  (`.poster-chapter-title`, `--type-column`).
+- Styles are the `.poster-*` block at the end of `globals.css`; pinned by the
+  sketch B tests in `tests/homepage-scene.test.ts`. `start-phone.tsx` stays
+  in the repository, unused, until the owner decides its fate.
 
 ## Scene homepage (2026-12-06)
 

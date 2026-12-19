@@ -17,7 +17,7 @@ import { useCinema, useSceneProgress } from "@/components/animations/cinema";
 export function LiveBand() {
   const cinema = useCinema();
   return (
-    <section className="scene-section scene-section-tight" aria-labelledby="live-band-heading">
+    <section id="servers" className="scene-section" aria-labelledby="live-band-heading">
       <div className="frame">{cinema ? <LiveBandCinema /> : <div className="scene-live"><LiveBandContent /></div>}</div>
     </section>
   );

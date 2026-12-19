@@ -9,6 +9,15 @@ referenced from navigation or the footer exists, has real content, and
 every link/CTA resolves to something real. This document tracks what
 changed in this pass and what's intentionally deferred.
 
+## Homepage sketch B "Start na plakacie" (December 19, 2026)
+
+The owner found the homepage cheap and chose sketch B of three: the hero is
+the app's Start drawn at poster size (sample content, labelled), the app's
+dock of five tabs is the page's contents, and a Chats chapter joins How it
+works, the live band and the trust strip ("Your people, your rules."). No
+product promise or legal text changed. Details: `docs/design/design-system.md`,
+"Start poster homepage".
+
 ## Homepage scroll cinema (September 2026)
 
 At the owner's request (2026-09-26: the whole site should have the scroll

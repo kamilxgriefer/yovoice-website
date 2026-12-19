@@ -5,7 +5,7 @@ import { ScrollProgress } from "@/components/animations/scroll-progress";
 import { HeroSection } from "@/components/hero/hero-section";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
-import { ClosingCall, TrustStrip } from "@/components/sections/home-scene";
+import { ChatsChapter, ClosingCall, HomeDock, TrustStrip } from "@/components/sections/home-scene";
 import { HowItWorks } from "@/components/sections/how-it-works";
 import { LiveBand } from "@/components/sections/live-band";
 
@@ -48,6 +48,8 @@ export default function HomePage() {
       <CinemaScrollAnchor />
       <main id="main-content">
         <HeroSection />
+        <HomeDock />
+        <ChatsChapter />
         <HowItWorks />
         <LiveBand />
         <TrustStrip />

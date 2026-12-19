@@ -14,6 +14,7 @@ const HOME_FILES = [
   "src/app/page.tsx",
   "src/components/hero/hero-section.tsx",
   "src/components/hero/start-phone.tsx",
+  "src/components/hero/start-poster.tsx",
   "src/components/sections/home-scene.tsx",
   "src/components/sections/how-it-works.tsx",
   "src/components/sections/how-it-works-copy.ts",
@@ -63,6 +64,56 @@ test("the phone is a labelled illustration that invents no people, counts or liv
   // No unread count, durations, audience or live card.
   assert.doesNotMatch(phone, /\b\d+\s*(?:new|people|members|online|listening|voices?)\b/i);
   assert.doesNotMatch(phone, /\b0:\d\d\b|\blive\b|na żywo/i);
+});
+
+test("sketch B: the Start poster and the Chats list are labelled sample content with relationships, not invented people", async () => {
+  // Owner's choice 2026-12-19 (sketch B "Start na plakacie"): the hero shows
+  // the app's Start at poster size with people, counts and a live Server, so
+  // every such picture is one labelled image whose caption says it is sample
+  // content, and the people are relationships everyone has, never names.
+  const [poster, scene, hero] = await Promise.all([
+    readFile("src/components/hero/start-poster.tsx", "utf8").then(withoutComments),
+    readFile("src/components/sections/home-scene.tsx", "utf8").then(withoutComments),
+    readFile("src/components/hero/hero-section.tsx", "utf8").then(withoutComments),
+  ]);
+  assert.match(hero, /<StartPosterPeople \/>/);
+  assert.match(hero, /<StartPosterServers \/>/);
+  for (const [file, source] of [["start-poster.tsx", poster], ["home-scene.tsx", scene]] as const) {
+    for (const match of source.matchAll(/role="img"\s+aria-label="([^"]+)"/g)) {
+      assert.match(match[1], /^Illustration of .+ with sample content: /, `${file}: an unlabelled picture`);
+    }
+    for (const match of source.matchAll(/\bname: "([^"]+)"|<b>([A-Z][a-z]+)<\/b>/g)) {
+      const name = match[1] ?? match[2];
+      assert.ok(["Mom", "Flatmate", "Team"].includes(name), `${file}: ${name} is not one of the sample relationships`);
+    }
+  }
+  assert.match(poster, /<figcaption className="poster-caption">\s*Sample content: /);
+  assert.match(scene, /<figcaption className="poster-caption">Sample content\.<\/figcaption>/);
+  assert.equal(poster.match(/role="img"/g)?.length, 2);
+});
+
+test("sketch B: the dock is the page's contents, the five tabs of 1.0, each pointing at its part of the page", async () => {
+  const [scene, page, hero, steps, live] = await Promise.all(
+    [
+      "src/components/sections/home-scene.tsx",
+      "src/app/page.tsx",
+      "src/components/hero/hero-section.tsx",
+      "src/components/sections/how-it-works.tsx",
+      "src/components/sections/live-band.tsx",
+    ].map((file) => readFile(file, "utf8").then(withoutComments)),
+  );
+  const tabs = [...scene.matchAll(/\{ href: "#([a-z-]+)", Icon: \w+, label: "(\w+)"/g)].map((m) => [m[2], m[1]]);
+  assert.deepEqual(tabs, [
+    ["Start", "start"],
+    ["Chats", "chats"],
+    ["Record", "how-it-works"],
+    ["Servers", "servers"],
+    ["Profile", "your-rules"],
+  ]);
+  const all = scene + hero + steps + live;
+  for (const [, id] of tabs) assert.match(all, new RegExp(`id="${id}"`), `nothing on the page has id ${id}`);
+  assert.match(scene, /<nav className="frame poster-dock-frame" aria-label="Inside YO Voice">/);
+  assert.match(page, /<HeroSection \/>\s*<HomeDock \/>\s*<ChatsChapter \/>\s*<HowItWorks \/>/);
 });
 
 test("the two ways in go where they say", async () => {

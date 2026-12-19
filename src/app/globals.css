@@ -1425,3 +1425,189 @@ img { user-select: none; -webkit-user-drag: none; }
   .stage-step-body { font-size: 1.25rem; }
   .stage-phone-figure { width: min(23rem, calc((100svh - var(--header-height) - 6rem) * .5)); }
 }
+
+/* ── Start poster homepage (sketch B "Start na plakacie", owner's choice 2026-12-19) ──
+   The app's Start at poster size beside the headline, the app's dock as the
+   page's table of contents, and a Chats chapter. Sample-content pictures are
+   labelled images with a caption (`start-poster.tsx`). Fills under white text
+   are darkened with black so the text keeps at least 4.5:1, like the Scene
+   block above. Nothing here moves on its own. */
+.poster-grid {
+  display: grid;
+  grid-template-areas: "copy" "people" "servers";
+  gap: 2.5rem;
+  align-items: start;
+}
+.poster-copy { grid-area: copy; min-width: 0; }
+.poster-people-slot { grid-area: people; min-width: 0; }
+.poster-servers-slot { grid-area: servers; min-width: 0; }
+.poster-headline {
+  font-size: clamp(2.5rem, 1.2rem + 4vw, 4.25rem);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -.04em;
+  color: var(--foreground);
+  text-wrap: balance;
+}
+.poster-lead { margin-top: 1.25rem; }
+.poster-title {
+  margin-top: .75rem;
+  font-size: clamp(3.5rem, 1rem + 11vw, 8.75rem);
+  font-weight: 900;
+  line-height: .9;
+  letter-spacing: -.055em;
+  color: var(--foreground);
+}
+.poster-tiles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: .625rem;
+  margin-top: 2rem;
+}
+.poster-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .4rem;
+  min-width: 0;
+  padding: 1.1rem .4rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 1.5rem;
+  background: var(--surface);
+  text-align: center;
+}
+.poster-avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: clamp(3rem, 2rem + 3vw, 5.25rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--primary) 70%, #fff), color-mix(in srgb, var(--primary) 72%, #000));
+  color: #fff;
+  font-size: clamp(1.125rem, .8rem + 1.2vw, 2rem);
+  font-weight: 800;
+}
+.poster-tile .poster-avatar { box-shadow: 0 0 0 3px var(--surface), 0 0 0 6px var(--secondary); margin-bottom: .35rem; }
+.poster-tile-quiet .poster-avatar { box-shadow: none; background: var(--surface-raised); color: var(--text-secondary); }
+.poster-tile-name { max-width: 100%; font-size: clamp(.875rem, .75rem + .4vw, 1.1875rem); font-weight: 800; color: var(--foreground); overflow-wrap: anywhere; }
+.poster-tile-state { font-size: clamp(.75rem, .7rem + .2vw, .9375rem); font-weight: 700; line-height: 1.25; color: var(--accent); }
+.poster-tile-quiet .poster-tile-name, .poster-tile-quiet .poster-tile-state { color: var(--text-tertiary); }
+.poster-open {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .6rem;
+  min-height: 4rem;
+  margin-top: 1.25rem;
+  padding: .75rem 1.5rem;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(90deg, var(--primary), color-mix(in srgb, var(--secondary) 85%, #000));
+  box-shadow: 0 14px 36px color-mix(in srgb, var(--secondary) 26%, transparent);
+  color: #fff;
+  font-size: clamp(1.0625rem, .9rem + .5vw, 1.3125rem);
+  font-weight: 800;
+}
+.poster-servers-figure { margin: 0; }
+.poster-live {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.1rem 1.1rem 1.1rem 1.35rem;
+  border-radius: 1.5rem;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--live) 82%, #000), color-mix(in srgb, var(--secondary) 85%, #000));
+  color: #fff;
+}
+.poster-live-dot { flex: none; width: 1.1rem; height: 1.1rem; border-radius: 50%; background: #fff; box-shadow: 0 0 0 .35rem rgba(255, 255, 255, .28); }
+.poster-live-title { display: block; font-size: clamp(1.125rem, 1rem + .5vw, 1.5rem); font-weight: 900; line-height: 1.15; letter-spacing: -.02em; }
+.poster-live-line { display: block; margin-top: .15rem; font-size: .875rem; line-height: 1.35; }
+.poster-live-join { flex: none; margin-left: auto; padding: .7rem 1.25rem; border-radius: var(--radius-pill); background: var(--on-live); font-weight: 800; }
+.poster-server-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .625rem; margin-top: .75rem; }
+.poster-server-tiles li { min-width: 0; padding: .85rem; border: 1px solid var(--border); border-radius: 1rem; background: var(--surface); }
+.poster-server-tiles b { display: flex; align-items: center; gap: .25em; font-size: .9375rem; font-weight: 800; line-height: 1.25; color: var(--foreground); overflow-wrap: anywhere; }
+.poster-server-tiles span { display: block; margin-top: .2rem; font-size: .8125rem; line-height: 1.3; color: var(--text-secondary); }
+.poster-server-tiles .poster-server-new { border: 1.5px dashed var(--border-strong); background: transparent; }
+.poster-server-tiles .poster-server-new b { color: var(--accent); }
+.poster-caption { margin-top: .875rem; font-size: .8125rem; line-height: 1.45; color: var(--text-tertiary); }
+
+/* The dock: the five tabs of 1.0 as the page's table of contents. */
+.poster-dock-frame { display: block; margin-top: clamp(2.5rem, 1.5rem + 4vw, 5rem); }
+.poster-dock {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: .25rem;
+  padding: .4rem;
+  border: 1px solid var(--border);
+  border-radius: 2rem;
+  background: var(--surface-sunken);
+}
+.poster-dock-link {
+  display: grid;
+  justify-items: center;
+  gap: .4rem;
+  min-height: 2.75rem;
+  padding: .7rem .25rem;
+  border-radius: 1.6rem;
+  text-align: center;
+  transition: background-color .2s ease;
+}
+.poster-dock-link:hover { background: var(--surface-raised); }
+.poster-dock-icon {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--surface-raised);
+  color: var(--text-secondary);
+}
+.poster-dock-link[data-record] .poster-dock-icon {
+  border: 0;
+  background: linear-gradient(135deg, var(--primary), color-mix(in srgb, var(--secondary) 85%, #000));
+  box-shadow: 0 0 0 4px var(--surface-sunken), 0 10px 26px color-mix(in srgb, var(--secondary) 30%, transparent);
+  color: #fff;
+}
+.poster-dock-label { font-size: .8125rem; font-weight: 800; color: var(--foreground); }
+.poster-dock-line { display: none; font-size: .875rem; line-height: 1.4; color: var(--text-secondary); }
+
+/* Chapters under the dock: a cyan kicker naming the tab, then a display title. */
+.poster-chapter-title { margin-top: .75rem; font-size: var(--type-column); font-weight: 900; line-height: 1; letter-spacing: -.045em; text-wrap: balance; }
+.poster-chapter { display: grid; gap: 2rem; align-items: center; }
+.poster-chats-figure { margin: 0; min-width: 0; }
+.poster-chats { padding: .75rem; border: 1px solid var(--border); border-radius: 1.75rem; background: var(--surface); }
+.poster-chats ul { display: grid; gap: .25rem; }
+.poster-chat { display: flex; align-items: center; gap: .9rem; min-width: 0; padding: .75rem; }
+.poster-chat + .poster-chat { border-top: 1px solid var(--border); }
+.poster-chat .poster-avatar { width: 3.25rem; font-size: 1.25rem; }
+.poster-chat-body { display: grid; flex: 1; min-width: 0; }
+.poster-chat-body b { font-size: 1.0625rem; font-weight: 800; color: var(--foreground); }
+.poster-chat-text { margin-top: .2rem; overflow: hidden; color: var(--text-secondary); text-overflow: ellipsis; white-space: nowrap; }
+.poster-chat-wave { height: 1.5rem; margin-top: .35rem; overflow: hidden; }
+.poster-chat-time { flex: none; align-self: flex-start; font-size: .8125rem; font-weight: 700; color: var(--text-tertiary); }
+.poster-chat-time-new { color: var(--brand-cyan); }
+.poster-trust { margin-top: 1.75rem; }
+
+@media (min-width: 48rem) {
+  .poster-dock { padding: .5rem; }
+  .poster-dock-link { justify-items: start; padding: 1rem 1rem 1.1rem; text-align: left; }
+  .poster-dock-label { margin-top: .35rem; font-size: 1.0625rem; }
+  .poster-dock-line { display: block; }
+}
+@media (min-width: 64rem) {
+  .poster-grid {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    grid-template-areas: "people copy" "people servers";
+    grid-template-rows: auto 1fr;
+    column-gap: clamp(3rem, 5vw, 5rem);
+    row-gap: 2.25rem;
+  }
+  .poster-chapter { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 4rem; }
+  .poster-dock-line { font-size: .9375rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .poster-dock-link { transition: none; }
+}
+@media (forced-colors: active) {
+  .poster-open, .poster-live, .poster-dock-icon { border: 1px solid CanvasText; }
+}

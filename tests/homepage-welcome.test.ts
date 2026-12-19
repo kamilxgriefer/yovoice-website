@@ -87,7 +87,7 @@ test("the homepage tree is discovered through real imports, not a hand-written l
   for (const expected of [
     "src/app/page.tsx",
     "src/components/hero/hero-section.tsx",
-    "src/components/hero/start-phone.tsx",
+    "src/components/hero/start-poster.tsx",
     "src/components/sections/home-scene.tsx",
     "src/components/layout/site-header.tsx",
     "src/components/layout/site-footer.tsx",

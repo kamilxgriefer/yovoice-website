@@ -38,7 +38,8 @@ function HowItWorksStatic() {
   return (
     <section id="how-it-works" className="scene-section" aria-labelledby="how-it-works-heading">
       <div className="frame">
-        <h2 id="how-it-works-heading" className="scene-section-title">
+        <p className="scene-kicker">Record</p>
+        <h2 id="how-it-works-heading" className="scene-section-title poster-chapter-title">
           How it works
         </h2>
         <ol className="scene-steps">
@@ -78,7 +79,8 @@ function HowItWorksCinema() {
       <div className="stage-pin">
         <div className="frame stage-grid">
           <div className="stage-copy">
-            <h2 id="how-it-works-heading" className="scene-section-title">
+            <p className="scene-kicker">Record</p>
+            <h2 id="how-it-works-heading" className="scene-section-title poster-chapter-title">
               How it works
             </h2>
             <span className="stage-rail" aria-hidden="true">
