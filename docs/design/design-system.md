@@ -1,6 +1,6 @@
 # YO Voice website design system
 
-Last reviewed: 2026-12-19 (homepage hero and contents rebuilt as sketch B "Start na plakacie")
+Last reviewed: 2026-12-19 (homepage rebuilt as "Żywy głos", V1 · Kula: the living voice orb)
 
 ## Source of truth
 
@@ -228,9 +228,40 @@ mail-action and recovery pages keep the accounts panel with its three rings.
   ("Back", "Back to password") returns focus to the button or the password
   field that led there.
 
+## Living voice homepage (2026-12-19)
+
+The owner called sketch B unprofessional the same day and, from three
+working prototypes, chose **V1 · Kula** ("Żywy głos"): design
+`docs/superpowers/specs/2026-12-19-home-living-voice-design.md`, plan
+`docs/superpowers/plans/2026-12-19-home-living-voice.md`. It replaces sketch
+B's top of the page (below):
+
+- Hero (`hero-section.tsx`, `voice-orb.tsx`): a WebGL voice orb that breathes
+  and "speaks" with a speech-like envelope and leans toward the pointer; the
+  cyan kicker; the `<h1>` "Say it with your voice." over the orb's lower half,
+  whose words light up once on load; the sentence, the two actions and the
+  availability note. Styles: the `.orb-*` block at the end of `globals.css`.
+- Hold to talk: holding the orb (pointer, touch, Space or Enter) analyses the
+  microphone level in the browser and drives the orb. Nothing is recorded,
+  stored or sent; every way out closes the stream. `Permissions-Policy`
+  allows `microphone=(self)` on `/` only; every other route keeps
+  `microphone=()`.
+- Owner-approved motion exception: the orb runs by itself, so the hero has a
+  "Pause animation" button (WCAG 2.2.2); it stops off screen and in hidden
+  tabs, draws one still frame under reduced motion, caps the pixel ratio at
+  1.5, and falls back to a CSS orb without WebGL or after a lost context. The
+  headline's one-time word reveal is the homepage's only keyframes.
+- Real screens (`real-screens.tsx`): three English build 45 captures (Start,
+  Chats, Servers; the app's preview harness, dark, sample people; recipe in
+  `tools/capture-build45-en.md`) in phone frames, captioned "Real screens
+  from YO Voice · sample people". Product previews are real captures again;
+  the HTML-drawn poster, dock and Chats list of sketch B are gone from the
+  page (`start-poster.tsx` stays unused, like `start-phone.tsx`).
+- Pinned by `tests/homepage-living-voice.test.ts`.
+
 ## Start poster homepage (2026-12-19)
 
-The owner found the quiet phone of sketch A cheap ("tandetna") and chose
+Superseded the same day by "Living voice homepage" above. The owner found the quiet phone of sketch A cheap ("tandetna") and chose
 sketch B "Start na plakacie" from three sketches
 (`C:/Users/mfvon/dev/yovoice-setup/strona-redesign-2026-12-19/szkice-strony-ABC.jpg`).
 It keeps the Scene sections below (How it works stage, live band, trust,

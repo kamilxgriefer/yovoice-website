@@ -9,6 +9,16 @@ referenced from navigation or the footer exists, has real content, and
 every link/CTA resolves to something real. This document tracks what
 changed in this pass and what's intentionally deferred.
 
+## Homepage "Żywy głos" (December 19, 2026, evening)
+
+The owner found sketch B unprofessional and chose V1 · Kula of three working
+prototypes: the hero is a living WebGL voice orb you can hold and talk to
+(audio stays in the browser; the microphone is allowed on `/` only, with a
+Pause animation button and reduced-motion, visibility and no-WebGL gates),
+followed by three real English build 45 screens. No product promise or legal
+text changed. Details: `docs/design/design-system.md`, "Living voice
+homepage".
+
 ## Homepage sketch B "Start na plakacie" (December 19, 2026)
 
 The owner found the homepage cheap and chose sketch B of three: the hero is
