@@ -98,7 +98,7 @@ const QUESTIONS = [
       "Friends begins with close-group voice and text; Community is shaped for shared interests and events; Podcast brings hosts, guests and audience questions together; Family focuses on private plans and memories; Company points toward team channels, meetings and collaboration tools.",
   },
   {
-    question: "Can I use GIFs?",
+    question: "Can I use GIFs yet?",
     answer:
       "Yes. The composer offers 16 original YO Voice GIF animations that you can send in private Chats. They are a first-party catalogue; no third-party GIF provider is connected.",
   },
@@ -155,7 +155,7 @@ export function SpatialHome() {
           >
             <p className={s.body}>Start shows who left you a voice message, who&apos;s live, and your Servers.</p>
             <ul className={s.facts}>
-              <li>New voice messages wait at the top, one tap from playing.</li>
+              <li>New voice messages wait at the top; one tap opens the newest.</li>
               <li>A red band appears when your group is already talking.</li>
               <li>Your Servers sit right under it.</li>
             </ul>

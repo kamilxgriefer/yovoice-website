@@ -476,20 +476,26 @@ async function sourceFiles(dir: string): Promise<string[]> {
     .map((entry) => `${entry.parentPath}/${entry.name}`);
 }
 
-test("ogl loads only with the 3D phone, on demand", async () => {
+test("ogl loads only with a 3D phone, on demand", async () => {
+  // The story's phone and the spatial homepage's scene are the two engines.
+  const engines = ["src/components/story/story-phone-gl.ts", "src/components/spatial/spatial-engine.ts"];
   for (const file of await sourceFiles("src")) {
     const body = withoutComments(await readFile(file, "utf8"));
     // Windows lists the folders with backslashes.
-    if (file.replaceAll("\\", "/") !== "src/components/story/story-phone-gl.ts") {
+    if (!engines.includes(file.replaceAll("\\", "/"))) {
       assert.doesNotMatch(body, /from\s+["']ogl["']/, `${file} imports ogl`);
     }
-    // The engine is reached only through a dynamic import; other files may import its types.
-    for (const match of body.matchAll(/import\s+([^;]*?)\s+from\s+["']@\/components\/story\/story-phone-gl["']/g)) {
-      assert.match(match[1], /^type\b/, `${file} imports the 3D engine statically`);
+    // An engine is reached only through a dynamic import; other files may import its types.
+    for (const match of body.matchAll(
+      /import\s+([^;]*?)\s+from\s+["']@\/components\/(?:story\/story-phone-gl|spatial\/spatial-engine)["']/g,
+    )) {
+      assert.match(match[1], /^type\b/, `${file} imports a 3D engine statically`);
     }
   }
   const canvas = await readFile("src/components/story/story-phone-canvas.tsx", "utf8");
   assert.match(canvas, /await import\("@\/components\/story\/story-phone-gl"\)/);
+  const stage = await readFile("src/components/spatial/spatial-stage.tsx", "utf8");
+  assert.match(stage, /await import\("@\/components\/spatial\/spatial-engine"\)/);
 });
 
 test("the 3D phone shows only the story's captures and hands back to the CSS phone", async () => {

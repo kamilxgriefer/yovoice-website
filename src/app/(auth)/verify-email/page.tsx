@@ -306,11 +306,9 @@ function VerifyEmailPrompt() {
         {checking ? "Checking…" : "I have verified my email"}
       </button>
 
-      {/* A full load, so the homepage's own Permissions-Policy (microphone for the voice orb) applies. */}
-      {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-      <a href="/" className="mt-6 block text-center text-sm link-accent">
+      <Link href="/" className="mt-6 block text-center text-sm link-accent">
         Return to homepage
-      </a>
+      </Link>
     </>
   );
 }

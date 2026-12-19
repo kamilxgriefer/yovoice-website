@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import { CinemaScrollAnchor } from "@/components/animations/cinema-scroll-anchor";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { SpatialHome } from "@/components/spatial/spatial-home";
@@ -38,6 +39,7 @@ export const metadata: Metadata = {
 export default function HomePage() {
   return (
     <div>
+      <CinemaScrollAnchor />
       <SiteHeader />
       <main id="main-content">
         <SpatialHome />

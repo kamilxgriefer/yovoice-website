@@ -86,10 +86,10 @@ test("the homepage tree is discovered through real imports, not a hand-written l
   assert.ok(components.size >= 6, `only ${components.size} homepage components found`);
   for (const expected of [
     "src/app/page.tsx",
-    "src/components/hero/hero-section.tsx",
-    "src/components/hero/voice-orb.tsx",
-    "src/components/sections/real-screens.tsx",
-    "src/components/sections/home-scene.tsx",
+    "src/components/spatial/spatial-home.tsx",
+    "src/components/spatial/spatial-stage.tsx",
+    "src/components/spatial/spatial-chapters.ts",
+    "src/components/sections/how-it-works-copy.ts",
     "src/components/layout/site-header.tsx",
     "src/components/layout/site-footer.tsx",
   ]) {
@@ -188,12 +188,14 @@ test("in-page links to the homepage point at sections it actually renders", asyn
     assert.ok(ids.has(anchor), `the navigation links to /#${anchor}, which the homepage does not render`);
   }
 
-  // Sketch A "Scena" (owner, 2026-12-06): the headline and the phone, three
-  // steps, the live band to Servers, the trust strip, the closing call.
-  const order = ["<HeroSection />", "<HowItWorks />", "<LiveBand />", "<TrustStrip />", "<ClosingCall />"];
+  // The spatial homepage (owner, 2026-12-19): one component holds every
+  // chapter, in the order of the app's own tabs and then the way in.
+  assert.match(home, /<main id="main-content">\s*<SpatialHome \/>\s*<\/main>/);
+  const spatial = components.get("src/components/spatial/spatial-home.tsx")!;
+  const order = ['id="start"', 'id="inside"', 'id="chats"', 'id="how-it-works"', 'id="servers"', 'id="your-rules"', 'id="get"'];
   let cursor = -1;
   for (const element of order) {
-    const at = home.indexOf(element);
+    const at = spatial.indexOf(element);
     assert.ok(at > cursor, `${element} is missing or out of order on the homepage`);
     cursor = at;
   }

@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import Link from "next/link";
 import type { Metadata } from "next";
 
 import { ForgotPasswordForm } from "@/components/auth/forgot-password-form";
@@ -19,14 +20,12 @@ export default function ForgotPasswordPage() {
         <RedirectIfAuthenticated />
       </Suspense>
       <ForgotPasswordForm />
-      {/* A full load, so the homepage's own Permissions-Policy (microphone for the voice orb) applies. */}
-      {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-      <a
+      <Link
         href="/"
         className="mt-6 block text-center text-sm link-accent"
       >
         Return to homepage
-      </a>
+      </Link>
     </>
   );
 }

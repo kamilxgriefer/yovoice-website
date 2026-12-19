@@ -31,6 +31,11 @@
 }
 .spatial[data-gl] .canvas { opacity: 1; }
 
+/* Labels and the beam exist only while the scene runs. */
+.callouts,
+.beam { display: none; }
+.spatial[data-gl] .callouts,
+.spatial[data-gl] .beam { display: block; }
 .callouts { position: absolute; inset: 0; pointer-events: none; }
 .beam { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; mix-blend-mode: screen; }
 .beam polygon { transition: opacity .25s linear; }
@@ -406,6 +411,7 @@
 .spatial[data-gl] .chapter[data-phone="left"]:not([data-in]) .panel { clip-path: inset(-3rem 100% -3rem -3rem); }
 .spatial[data-gl] .chapter[data-phone="right"]:not([data-in]) .panel { clip-path: inset(-3rem -3rem -3rem 100%); }
 .spatial[data-gl] .chapter[data-in] .panel > * { animation: settle .9s .15s both; }
+.spatial[data-paused] .panel { animation-play-state: paused; }
 @keyframes scan {
   from { background-position: 0 100%, 0 0, 0 0; }
   to { background-position: 0 0, 0 0, 0 0; }
@@ -420,7 +426,7 @@
 /* Narrow screens: the phone floats above, the words sit below it on a veil,
    and Pause moves up out of the way of the actions. */
 @media (max-width: 55.99rem) {
-  .spatial[data-gl] .pause { top: calc(var(--header-height) + .75rem); bottom: auto; right: var(--gutter); min-height: 2.5rem; }
+  .spatial[data-gl] .pause { top: calc(var(--header-height) + .75rem); bottom: auto; right: var(--gutter); }
   .spatial[data-gl] .hero,
   .spatial[data-gl] .finale {
     background: linear-gradient(180deg, transparent 38%, color-mix(in srgb, var(--background) 82%, transparent) 62%, var(--background) 100%);
@@ -430,6 +436,10 @@
 }
 @media (min-width: 56rem) {
   .inner { grid-template-columns: repeat(12, minmax(0, 1fr)); align-items: center; column-gap: 1.5rem; }
+  /* The same height with and without the scene, so the page never changes
+     length under the visitor when the scene switches on. */
+  .chapter { min-height: 112svh; }
+  .hero { min-height: 100svh; }
   .chapter[data-phone="left"] .shot { grid-column: 2 / span 4; grid-row: 1; }
   .chapter[data-phone="left"] .panel { grid-column: 7 / -1; grid-row: 1; }
   .chapter[data-phone="right"] .shot { grid-column: 8 / span 4; grid-row: 1; }
@@ -440,8 +450,7 @@
   .where { grid-template-columns: repeat(3, minmax(0, 1fr)); text-align: left; }
   .answers { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
 
-  .spatial[data-gl] .chapter { align-items: center; min-height: 112svh; padding-bottom: 2rem; }
-  .spatial[data-gl] .hero { min-height: 100svh; }
+  .spatial[data-gl] .chapter { align-items: center; padding-bottom: 2rem; }
   .spatial[data-gl] .chapter[data-phone="left"] .panel { grid-column: 7 / span 5; }
   .spatial[data-gl] .chapter[data-phone="right"] .panel { grid-column: 1 / span 6; }
   .spatial[data-gl] .finale { align-items: start; padding-top: calc(var(--header-height) + clamp(2rem, 9svh, 6rem)); }

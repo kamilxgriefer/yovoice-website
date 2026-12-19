@@ -48,6 +48,8 @@ function poseOf(chapter: Chapter, halfWidth: number, narrow: boolean): Pose {
   }
 }
 
+const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
+
 export function SpatialStage() {
   const stageRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -59,7 +61,8 @@ export function SpatialStage() {
     const canvas = canvasRef.current;
     const root = stage?.closest<HTMLElement>("[data-spatial]");
     if (!stage || !canvas || !root) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const motion = window.matchMedia(REDUCED_MOTION);
+    if (motion.matches) return;
     const probe = document.createElement("canvas").getContext("webgl2");
     if (!probe) return;
     probe.getExtension("WEBGL_lose_context")?.loseContext();
@@ -267,17 +270,27 @@ export function SpatialStage() {
       aimX = (event.clientX / window.innerWidth - 0.5) * 2;
       aimY = -(event.clientY / window.innerHeight - 0.5) * 2;
     };
-    const onLost = (event: Event) => {
-      event.preventDefault();
+    // Back to the static page: the scene stops and the words stand as written.
+    function handBack() {
       running = false;
       cancelAnimationFrame(frame);
+      engine?.dispose();
       engine = null;
-      delete root.dataset.gl;
+      delete root!.dataset.gl;
+      for (const panel of panels) if (panel) panel.style.transform = "";
+    }
+    const onLost = (event: Event) => {
+      event.preventDefault();
+      handBack();
+    };
+    const onMotion = () => {
+      if (motion.matches) handBack();
     };
     window.addEventListener("resize", onResize);
     window.addEventListener("pointermove", onPointer, { passive: true });
     document.addEventListener("visibilitychange", schedule);
     canvas.addEventListener("webglcontextlost", onLost);
+    motion.addEventListener("change", onMotion);
 
     (async () => {
       const { createSpatialEngine } = await import("@/components/spatial/spatial-engine");
@@ -290,16 +303,15 @@ export function SpatialStage() {
         floor: small ? { columns: 120, rows: 84 } : { columns: 220, rows: 124 },
         dust: small ? 280 : 640,
       });
-      if (cancelled) {
+      if (cancelled || motion.matches) {
         made.dispose();
         return;
       }
       engine = made;
       root.dataset.gl = "on";
       schedule();
-    })().catch((error) => {
+    })().catch(() => {
       // The static page stays.
-      root.dataset.glError = String(error?.message ?? error).slice(0, 400);
     });
 
     return () => {
@@ -312,15 +324,17 @@ export function SpatialStage() {
       window.removeEventListener("pointermove", onPointer);
       document.removeEventListener("visibilitychange", schedule);
       canvas.removeEventListener("webglcontextlost", onLost);
-      engine?.dispose();
-      engine = null;
-      delete root.dataset.gl;
+      motion.removeEventListener("change", onMotion);
+      handBack();
+      root.removeAttribute("data-paused");
     };
   }, []);
 
   const togglePause = () => {
     pausedRef.current = !pausedRef.current;
     setPaused(pausedRef.current);
+    const root = stageRef.current?.closest<HTMLElement>("[data-spatial]");
+    root?.toggleAttribute("data-paused", pausedRef.current);
   };
 
   return (

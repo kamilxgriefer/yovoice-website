@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { ArrowRight, Compass } from "lucide-react";
 
 import { SiteFooter } from "@/components/layout/site-footer";
@@ -21,11 +22,9 @@ export default function NotFound() {
           The page you&apos;re looking for isn&apos;t here — it may have moved,
           or the link might be wrong.
         </p>
-        {/* A full load, so the homepage's own Permissions-Policy (microphone for the voice orb) applies. */}
-        {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-        <a href="/" className="premium-button focus-ring mt-8">
+        <Link href="/" className="premium-button focus-ring mt-8">
           Back to homepage <ArrowRight className="size-4" aria-hidden="true" />
-        </a>
+        </Link>
       </main>
       <SiteFooter />
     </div>

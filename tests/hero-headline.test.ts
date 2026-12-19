@@ -3,12 +3,15 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 
 test("the gradient hero line reserves paint space for letter descenders", async () => {
-  const [hero, css] = await Promise.all([
-    readFile("src/components/hero/hero-section.tsx", "utf8"),
+  const [hero, lit, css] = await Promise.all([
+    readFile("src/components/spatial/spatial-home.tsx", "utf8"),
+    readFile("src/components/spatial/spatial.module.css", "utf8"),
     readFile("src/app/globals.css", "utf8"),
   ]);
 
-  assert.match(hero, /text-gradient-descender-safe/);
+  // The homepage headline's gradient line carries its own room for descenders.
+  assert.match(hero, /<h1 id="hero-heading"[^>]*>[\s\S]*?<span className=\{s\.lit\}>your voice\.<\/span>/);
+  assert.match(lit, /\.lit\s*\{[^}]*padding-bottom:\s*\.12em;/);
   assert.match(
     css,
     /\.text-gradient-descender-safe\s*\{[^}]*overflow:\s*visible;[^}]*margin-bottom:\s*-\.12em;[^}]*padding-bottom:\s*\.12em;/s,

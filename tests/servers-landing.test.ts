@@ -85,10 +85,11 @@ test("the welcome homepage, the server route and the updates ledger each keep th
     readFile("src/app/(marketing)/updates/page.tsx", "utf8"),
     readFile("src/components/servers/servers-landing.tsx", "utf8"),
   ]);
-  // A welcome: the headline and the phone first, then the live band that
-  // hands Servers to their own route (sketch A, 2026-12-06).
-  assert.match(home, /<HeroSection\s*\/>/);
-  assert.match(home, /<LiveBand\s*\/>/);
+  // A welcome: the headline and the phone first, then a Servers chapter that
+  // hands Servers to their own route (spatial homepage, 2026-12-19).
+  assert.match(home, /<SpatialHome\s*\/>/);
+  const spatial = await readFile("src/components/spatial/spatial-home.tsx", "utf8");
+  assert.match(spatial, /id="servers"[\s\S]*?<Link href="\/servers"/);
   // Release-ledger content belongs on /updates, not on the welcome.
   assert.doesNotMatch(home, /<TesterBuildExperience\s*\/>/);
   assert.doesNotMatch(home, /<LatestReleaseSpotlight\s*\/>/);
