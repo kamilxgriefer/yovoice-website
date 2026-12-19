@@ -75,8 +75,12 @@ test("without the scene every chapter still shows its screen and its words", asy
   assert.equal(home.match(/\balt="[A-Z][^"]{30,}"/g)?.length, 6);
   assert.match(css, /\.spatial\[data-gl\] \.shot \{ display: none; \}/);
   // Panels wait for their chapter only while the scene runs.
-  for (const rule of css.matchAll(/([^{}]*):not\(\[data-in\]\)[^{]*\{/g)) {
+  const hidden = [...css.matchAll(/([^{}]*):not\(\[data-in\]\)([^{]*)\{/g)];
+  assert.ok(hidden.length >= 4, "the rules that hold a panel back are gone");
+  for (const rule of hidden) {
     assert.match(rule[1], /\.spatial\[data-gl\]/, "a panel hides without the scene");
+    // A link that has the keyboard's focus is never invisible.
+    assert.match(rule[2], /^:not\(:focus-within\)/, `${rule[0].trim()} can hide the focused link`);
   }
   // The page keeps one length whether or not the scene starts.
   assert.doesNotMatch(css, /\[data-gl\] \.(?:chapter|hero|finale)[^{]*\{[^}]*min-height/);
@@ -98,7 +102,11 @@ test("the scene starts only where it may", async () => {
 test("the scene hands back to the static page when it has to", async () => {
   const stage = await source(STAGE);
   const off = stage.slice(stage.indexOf("function handBack("), stage.indexOf("function handBack(") + 700);
-  assert.ok(off.length > 100, "the stage has one way back to the static page");
+  assert.ok(stage.includes("function handBack("), "the stage has one way back to the static page");
+  assert.match(off, /engine\?\.dispose\(\);/);
+  // A context lost while the engine was still loading never switches the scene on.
+  assert.match(stage, /const onLost = [\s\S]{0,120}lost = true;/);
+  assert.match(stage, /if \(cancelled \|\| lost \|\| motion\.matches\) \{\s*made\.dispose\(\);/);
   assert.match(off, /delete root!\.dataset\.gl;/);
   // Its labels and beam go with it, and a leaning panel is set straight again.
   assert.match(await source(CSS), /\.callouts,\s*\.beam \{ display: none; \}/);
@@ -123,7 +131,9 @@ test("Pause stops everything that moves by itself", async () => {
   assert.match(stage, /root\?\.toggleAttribute\("data-paused", pausedRef\.current\)/);
   assert.match(css, /\.spatial\[data-paused\] \.panel \{ animation-play-state: paused; \}/);
   // Every animation in the stylesheet belongs to the running scene.
-  for (const rule of css.matchAll(/([^{}]+)\{[^}]*\banimation:/g)) {
+  const animated = [...css.matchAll(/([^{}]+)\{[^}]*\banimation:/g)];
+  assert.ok(animated.length >= 1);
+  for (const rule of animated) {
     assert.match(rule[1], /\.spatial\[data-gl\]/, `${rule[1].trim()} animates without the scene`);
   }
 });
@@ -136,6 +146,9 @@ test("decoration stays out of the accessibility tree, and the rail is real navig
     assert.ok(stage.slice(at, at + 90).includes('aria-hidden="true"'), `${layer} is exposed`);
   }
   assert.match(stage, /<nav className=\{s\.rail\} aria-label="On this page">/);
+  // In forced colours the rail still shows which chapter is the current one.
+  const forced = (await source(CSS)).split("@media (forced-colors: active)")[1] ?? "";
+  assert.match(forced, /\.rail a\[aria-current\]/);
   assert.match(stage, /<a href=\{`#\$\{chapter\.id\}`\} data-rail className="focus-ring">/);
 });
 
@@ -165,4 +178,21 @@ test("the trust chapter links to the documents it names", async () => {
   for (const [href, action] of [["/terms", "Terms"], ["/delete-account", "How to delete an account"], ["/privacy", "Privacy Policy"]]) {
     assert.ok(home.includes(`href: "${href}", action: "${action}"`), `${action} does not lead to ${href}`);
   }
+});
+
+test("Pause and the rail stay on top of the panels, and reachable", async () => {
+  const [stage, css] = await Promise.all([source(STAGE), source(CSS)]);
+  // They are not inside the sticky stage, which the chapters paint over.
+  const stageBlock = stage.slice(stage.indexOf("<div ref={stageRef} className={s.stage}>"), stage.indexOf("<div className={s.controls}>"));
+  assert.ok(stageBlock.length > 0, "the controls follow the stage");
+  assert.doesNotMatch(stageBlock, /s\.rail|s\.pause/);
+  const layer = Number(css.match(/\.spatial\[data-gl\]\[data-live\] \.controls \{[^}]*position: fixed;[^}]*z-index: (\d+);/)?.[1]);
+  const chapters = Number(css.match(/\.chapters \{[^}]*z-index: (\d+);/)?.[1]);
+  assert.ok(layer > chapters, "the controls are below the chapters");
+  // Shown only while the scene is on screen, so they never sit over the rest of the page.
+  assert.match(css, /\.controls \{ display: none; \}/);
+  assert.match(stage, /root\.toggleAttribute\("data-live", onScreen\)/);
+  // The layer itself lets clicks through to the panels.
+  assert.match(css, /\.spatial\[data-gl\]\[data-live\] \.controls \{[^}]*pointer-events: none;/);
+  assert.match(css, /\.controls > \* \{ pointer-events: auto; \}/);
 });

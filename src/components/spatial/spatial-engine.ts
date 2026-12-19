@@ -435,6 +435,21 @@ export async function createSpatialEngine(
     }),
   );
 
+  try {
+    return await build(canvas, options, sources);
+  } catch (error) {
+    // Nothing half-made is left behind: the pictures are released and so is the context.
+    for (const source of sources) if ("close" in source) source.close();
+    (canvas.getContext("webgl2") as WebGL2RenderingContext | null)?.getExtension("WEBGL_lose_context")?.loseContext();
+    throw error;
+  }
+}
+
+async function build(
+  canvas: HTMLCanvasElement,
+  options: { captures: readonly string[]; dpr: number; floor: { columns: number; rows: number }; dust: number },
+  sources: (ImageBitmap | HTMLImageElement)[],
+): Promise<SpatialEngine> {
   let dpr = options.dpr;
   const renderer = new Renderer({
     canvas,
@@ -721,9 +736,13 @@ export async function createSpatialEngine(
 
   function resize(nextDpr?: number) {
     if (disposed) return;
+    const w = canvas.clientWidth || 1;
+    const h = canvas.clientHeight || 1;
+    // A resize event that changes nothing (a phone's address bar) keeps the buffer.
+    if (!nextDpr && w === width && h === height) return;
     if (nextDpr) dpr = nextDpr;
-    width = canvas.clientWidth || 1;
-    height = canvas.clientHeight || 1;
+    width = w;
+    height = h;
     renderer.dpr = dpr;
     renderer.setSize(width, height);
     canvas.style.width = "";

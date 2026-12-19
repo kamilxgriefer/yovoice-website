@@ -68,7 +68,7 @@ export function SpatialStage() {
     probe.getExtension("WEBGL_lose_context")?.loseContext();
 
     const sections = Array.from(root.querySelectorAll<HTMLElement>("[data-chapter]"));
-    const railLinks = Array.from(stage.querySelectorAll<HTMLElement>("[data-rail]"));
+    const railLinks = Array.from(root.querySelectorAll<HTMLElement>("[data-rail]"));
     const callouts = Array.from(stage.querySelectorAll<HTMLElement>("[data-callout]"));
     const panels = sections.map((section) => section.querySelector<HTMLElement>("[data-panel]"));
     const beam = stage.querySelector<SVGPolygonElement>("[data-beam]");
@@ -77,6 +77,7 @@ export function SpatialStage() {
 
     let engine: SpatialEngine | null = null;
     let cancelled = false;
+    let lost = false;
     let frame = 0;
     let running = false;
     let onScreen = true;
@@ -190,10 +191,15 @@ export function SpatialStage() {
       // the visitor and there is room beside it.
       const settled = (1 - smooth(0.06, 0.2, Math.abs(p - nearest))) * arrived;
       const room = !narrow && window.innerWidth >= 1180 && window.innerWidth / window.innerHeight >= 1.45;
+      // Read layout first: nothing below may be measured after a style is written.
+      const panel = panels[nearest];
+      const side = CHAPTERS[nearest].phone;
+      const leaning = !!panel && room && side !== "centre";
+      const box = leaning && settled > 0.02 ? panel.getBoundingClientRect() : null;
       for (const label of callouts) {
         const owner = Number(label.dataset.callout);
         if (!room || owner !== nearest || settled < 0.02) {
-          label.style.opacity = "0";
+          if (label.style.opacity !== "0") label.style.opacity = "0";
           continue;
         }
         const left = label.dataset.dir === "left";
@@ -205,17 +211,14 @@ export function SpatialStage() {
 
       // Holograms: the chapter's panel leans toward the phone and follows the
       // pointer, and a cone of light runs to it from the screen's near edge.
-      const panel = panels[nearest];
-      const side = CHAPTERS[nearest].phone;
       let lit = 0;
-      if (panel && room && side !== "centre") {
+      if (panel && leaning) {
         const lean = side === "left" ? -5 : 5;
         panel.style.transform = `perspective(1400px) rotateY(${(lean + now.px * 3.5).toFixed(2)}deg) rotateX(${(-now.py * 2.5).toFixed(2)}deg)`;
-        if (beam && beamFill && settled > 0.02 && sections[nearest].hasAttribute("data-in")) {
+        if (box && beam && beamFill && sections[nearest].hasAttribute("data-in")) {
           const u = side === "left" ? 0.985 : 0.015;
           const top = engine.project(u, 0.1);
           const bottom = engine.project(u, 0.9);
-          const box = panel.getBoundingClientRect();
           const edge = side === "left" ? box.left : box.right;
           lit = settled * smooth(0.5, 0.85, top.facing);
           beam.setAttribute(
@@ -228,7 +231,8 @@ export function SpatialStage() {
       } else if (panel && panel.style.transform) {
         panel.style.transform = "";
       }
-      if (beam) beam.style.opacity = lit.toFixed(3);
+      const glow = lit.toFixed(3);
+      if (beam && beam.style.opacity !== glow) beam.style.opacity = glow;
 
       // A device that cannot keep up gets a lower resolution, once.
       if (arrived === 1 && frames < 90) {
@@ -252,6 +256,7 @@ export function SpatialStage() {
 
     const watcher = new IntersectionObserver(([entry]) => {
       onScreen = entry.isIntersecting;
+      root.toggleAttribute("data-live", onScreen);
       schedule();
     });
     watcher.observe(root);
@@ -281,6 +286,7 @@ export function SpatialStage() {
     }
     const onLost = (event: Event) => {
       event.preventDefault();
+      lost = true;
       handBack();
     };
     const onMotion = () => {
@@ -303,7 +309,7 @@ export function SpatialStage() {
         floor: small ? { columns: 120, rows: 84 } : { columns: 220, rows: 124 },
         dust: small ? 280 : 640,
       });
-      if (cancelled || motion.matches) {
+      if (cancelled || lost || motion.matches) {
         made.dispose();
         return;
       }
@@ -327,6 +333,7 @@ export function SpatialStage() {
       motion.removeEventListener("change", onMotion);
       handBack();
       root.removeAttribute("data-paused");
+      root.removeAttribute("data-live");
     };
   }, []);
 
@@ -338,48 +345,52 @@ export function SpatialStage() {
   };
 
   return (
-    <div ref={stageRef} className={s.stage}>
-      <canvas ref={canvasRef} className={s.canvas} aria-hidden="true" />
-      <div className={s.callouts} aria-hidden="true">
-        {CHAPTERS.flatMap((chapter, index) =>
-          chapter.callouts.map((callout) => (
-            <div
-              key={`${chapter.id}-${callout.v}`}
-              className={s.callout}
-              data-callout={index}
-              data-v={callout.v}
-              data-dir={chapter.phone === "left" ? "left" : "right"}
-            >
-              <span className={s.calloutLabel}>{callout.text}</span>
-            </div>
-          )),
-        )}
+    <>
+      <div ref={stageRef} className={s.stage}>
+        <canvas ref={canvasRef} className={s.canvas} aria-hidden="true" />
+        <div className={s.callouts} aria-hidden="true">
+          {CHAPTERS.flatMap((chapter, index) =>
+            chapter.callouts.map((callout) => (
+              <div
+                key={`${chapter.id}-${callout.v}`}
+                className={s.callout}
+                data-callout={index}
+                data-v={callout.v}
+                data-dir={chapter.phone === "left" ? "left" : "right"}
+              >
+                <span className={s.calloutLabel}>{callout.text}</span>
+              </div>
+            )),
+          )}
+        </div>
+        <svg className={s.beam} aria-hidden="true">
+          <defs>
+            <linearGradient id="spatial-beam" data-beam-fill gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stopColor="#5ce1e6" stopOpacity="0.34" />
+              <stop offset="0.55" stopColor="#d986ff" stopOpacity="0.1" />
+              <stop offset="1" stopColor="#d986ff" stopOpacity="0.03" />
+            </linearGradient>
+          </defs>
+          <polygon data-beam fill="url(#spatial-beam)" style={{ opacity: 0 }} />
+        </svg>
       </div>
-      <svg className={s.beam} aria-hidden="true">
-        <defs>
-          <linearGradient id="spatial-beam" data-beam-fill gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0" stopColor="#5ce1e6" stopOpacity="0.34" />
-            <stop offset="0.55" stopColor="#d986ff" stopOpacity="0.1" />
-            <stop offset="1" stopColor="#d986ff" stopOpacity="0.03" />
-          </linearGradient>
-        </defs>
-        <polygon data-beam fill="url(#spatial-beam)" style={{ opacity: 0 }} />
-      </svg>
-      <nav className={s.rail} aria-label="On this page">
-        <ol>
-          {CHAPTERS.map((chapter) => (
-            <li key={chapter.id}>
-              <a href={`#${chapter.id}`} data-rail className="focus-ring">
-                {chapter.label}
-              </a>
-            </li>
-          ))}
-        </ol>
-      </nav>
-      <button type="button" className={`${s.pause} focus-ring`} onClick={togglePause}>
-        {paused ? <Play className="size-4" aria-hidden="true" /> : <Pause className="size-4" aria-hidden="true" />}
-        {paused ? "Play motion" : "Pause motion"}
-      </button>
-    </div>
+      <div className={s.controls}>
+        <nav className={s.rail} aria-label="On this page">
+          <ol>
+            {CHAPTERS.map((chapter) => (
+              <li key={chapter.id}>
+                <a href={`#${chapter.id}`} data-rail className="focus-ring">
+                  {chapter.label}
+                </a>
+              </li>
+            ))}
+          </ol>
+        </nav>
+        <button type="button" className={`${s.pause} focus-ring`} onClick={togglePause}>
+          {paused ? <Play className="size-4" aria-hidden="true" /> : <Pause className="size-4" aria-hidden="true" />}
+          {paused ? "Play motion" : "Pause motion"}
+        </button>
+      </div>
+    </>
   );
 }

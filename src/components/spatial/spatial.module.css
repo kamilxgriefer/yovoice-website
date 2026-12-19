@@ -83,14 +83,17 @@
 .callout[data-dir="left"] .calloutLabel { right: 3.6rem; }
 .callout[data-dir="right"] .calloutLabel { left: 3.6rem; }
 
-.rail,
-.pause { display: none; }
-.spatial[data-gl] .pause { display: inline-flex; }
+/* Pause and the rail sit in their own fixed layer above the chapters, so a
+   passing panel never covers them; only while the scene is on screen. */
+.controls { display: none; }
+.spatial[data-gl][data-live] .controls { display: block; position: fixed; inset: 0; z-index: 4; pointer-events: none; }
+.controls > * { pointer-events: auto; }
+.rail { display: none; }
 .pause {
+  display: inline-flex;
   position: absolute;
   right: var(--gutter);
-  bottom: 1.25rem;
-  z-index: 3;
+  bottom: 1.1rem;
   align-items: center;
   gap: .5rem;
   min-height: 2.75rem;
@@ -108,8 +111,12 @@
 .rail {
   position: absolute;
   left: 50%;
-  bottom: 1.1rem;
-  z-index: 3;
+  bottom: .85rem;
+  padding: 0 .6rem;
+  border: 1px solid color-mix(in srgb, #fff 8%, transparent);
+  border-radius: var(--radius-pill);
+  background: rgba(9, 7, 18, .55);
+  backdrop-filter: blur(12px);
   transform: translateX(-50%);
 }
 .rail ol { display: flex; gap: .35rem; margin: 0; padding: 0; list-style: none; }
@@ -385,7 +392,7 @@
 .spatial[data-gl] .finaleCopy {
   transition: opacity .9s cubic-bezier(.2, .7, .2, 1), translate .9s cubic-bezier(.2, .7, .2, 1), filter .9s ease;
 }
-.spatial[data-gl] .chapter:not([data-in]) .finaleCopy { opacity: 0; translate: 0 2.5rem; filter: blur(10px); }
+.spatial[data-gl] .chapter:not([data-in]):not(:focus-within) .finaleCopy { opacity: 0; translate: 0 2.5rem; filter: blur(10px); }
 
 /* Panels are holograms: drawn in scan lines, lit on the edge that faces the
    phone, and projected from that edge each time the chapter comes up. */
@@ -407,9 +414,9 @@
 }
 .spatial[data-gl] .chapter[data-phone="left"] .panel { border-left-color: color-mix(in srgb, var(--brand-cyan) 75%, transparent); }
 .spatial[data-gl] .chapter[data-phone="right"] .panel { border-right-color: color-mix(in srgb, var(--brand-cyan) 75%, transparent); }
-.spatial[data-gl] .chapter:not([data-in]) .panel { opacity: 0; filter: blur(6px) brightness(1.8); }
-.spatial[data-gl] .chapter[data-phone="left"]:not([data-in]) .panel { clip-path: inset(-3rem 100% -3rem -3rem); }
-.spatial[data-gl] .chapter[data-phone="right"]:not([data-in]) .panel { clip-path: inset(-3rem -3rem -3rem 100%); }
+.spatial[data-gl] .chapter:not([data-in]):not(:focus-within) .panel { opacity: 0; filter: blur(6px) brightness(1.8); }
+.spatial[data-gl] .chapter[data-phone="left"]:not([data-in]):not(:focus-within) .panel { clip-path: inset(-3rem 100% -3rem -3rem); }
+.spatial[data-gl] .chapter[data-phone="right"]:not([data-in]):not(:focus-within) .panel { clip-path: inset(-3rem -3rem -3rem 100%); }
 .spatial[data-gl] .chapter[data-in] .panel > * { animation: settle .9s .15s both; }
 .spatial[data-paused] .panel { animation-play-state: paused; }
 @keyframes scan {
@@ -426,7 +433,7 @@
 /* Narrow screens: the phone floats above, the words sit below it on a veil,
    and Pause moves up out of the way of the actions. */
 @media (max-width: 55.99rem) {
-  .spatial[data-gl] .pause { top: calc(var(--header-height) + .75rem); bottom: auto; right: var(--gutter); }
+  .pause { top: calc(var(--header-height) + .75rem); bottom: auto; }
   .spatial[data-gl] .hero,
   .spatial[data-gl] .finale {
     background: linear-gradient(180deg, transparent 38%, color-mix(in srgb, var(--background) 82%, transparent) 62%, var(--background) 100%);
@@ -478,10 +485,11 @@
   .spatial[data-gl] .scrollHint::after { transform: scaleX(-1); }
 }
 @media (min-width: 72rem) {
-  .spatial[data-gl] .rail { display: block; }
+  .rail { display: block; }
 }
 
 @media (forced-colors: active) {
   .lit { background: none; color: CanvasText; }
   .panel, .answer, .pause, .calloutLabel { border: 1px solid CanvasText; }
+  .rail a[aria-current] { outline: 2px solid Highlight; outline-offset: -2px; }
 }
