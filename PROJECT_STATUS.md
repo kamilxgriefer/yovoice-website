@@ -9,7 +9,19 @@ referenced from navigation or the footer exists, has real content, and
 every link/CTA resolves to something real. This document tracks what
 changed in this pass and what's intentionally deferred.
 
-## Homepage "Żywy głos" (December 19, 2026, evening)
+## Spatial homepage (December 19, 2026, night)
+
+The owner rejected the voice orb and asked for a futuristic 3D homepage with
+the turning phone and all the information on one page. The homepage is now
+one WebGL scene (a 3D phone with real English build 45 screens, flown through
+by scrolling) with every chapter of the story in hologram panels and six FAQ
+answers; a complete static page stays underneath for reduced motion and no
+WebGL. The orb and its microphone access are removed (`microphone=()` on
+every route again). No product promise or legal text changed. Details:
+`docs/design/design-system.md`, "Spatial homepage". Branch
+`feat/home-spatial`; not deployed until the owner says so.
+
+## Homepage "Żywy głos" (December 19, 2026, evening; superseded)
 
 The owner found sketch B unprofessional and chose V1 · Kula of three working
 prototypes: the hero is a living WebGL voice orb you can hold and talk to

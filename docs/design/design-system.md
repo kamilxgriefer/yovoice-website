@@ -1,6 +1,6 @@
 # YO Voice website design system
 
-Last reviewed: 2026-12-19 (homepage rebuilt as "Żywy głos", V1 · Kula: the living voice orb)
+Last reviewed: 2026-12-19 (homepage rebuilt as the spatial homepage: one 3D scene with the turning phone)
 
 ## Source of truth
 
@@ -228,7 +228,55 @@ mail-action and recovery pages keep the accounts panel with its three rings.
   ("Back", "Back to password") returns focus to the button or the password
   field that led there.
 
-## Living voice homepage (2026-12-19)
+## Spatial homepage (2026-12-19)
+
+The owner rejected the living voice orb the evening it shipped ("słabo to
+wygląda") and asked for "a futuristic version of the internet", with the
+turning 3D phone the site once had and all the information on the one page.
+He saw a working prototype, chose three improvements (arrival and speed, a
+more real phone, hologram panels) and asked for it to be finished. It
+replaces the whole homepage body (`src/components/spatial/`):
+
+- One sticky stage (`spatial-stage.tsx`, engine `spatial-engine.ts`, ogl,
+  WebGL 2) behind the whole page: a lit 3D phone with the real English build
+  45 captures on its glass (recipe in `tools/capture-build45-en.md`), its
+  reflection in the floor, a sea of points that carries voice rings, a
+  waveform on the horizon, orbit rings and dust. Scrolling flies through it:
+  the phone makes a full turn between chapters and changes its screen, each
+  chapter has its own light, and fast scrolling stretches the dust into
+  streaks. On arrival the phone flies in from the depth, once.
+- Chapters (`spatial-chapters.ts`, `spatial-home.tsx`), in the order of the
+  app's tabs: Hello (the `<h1>` "Say it with your voice." and the two ways
+  in), Start, Chats, Record ("How it works", the three steps of
+  `how-it-works-copy.ts`), Servers, Your rules, Get it (five phones in a
+  row), then six questions from `/faq` in `<details>`. Each chapter's words
+  sit in a hologram panel that leans toward the phone, follows the pointer
+  and is lit by a cone from the screen's edge; on wide screens labels are
+  pinned to places on the phone's screen. A rail at the bottom is real
+  in-page navigation.
+- Copy: the sentences repeat what the previous homepage and `/faq` already
+  said; the FAQ answers are verbatim. No product promise or legal text
+  changed. Nothing listens: the orb's hold-to-talk is gone and
+  `Permissions-Policy` is `microphone=()` on every route again.
+- The static page is complete by itself: the server sends every chapter with
+  its capture as an image in a drawn phone frame. The scene is added on top
+  only without reduced motion and with WebGL 2, through a dynamic import, and
+  hands back to the static page on a lost context or when reduced motion is
+  switched on. The page has the same length either way.
+- Owner-approved motion exception: the scene moves by itself (the idle turn,
+  the floor, the scan lines), so the stage has a "Pause motion" button (WCAG
+  2.2.2) that stops all of it; it draws only on screen and in a visible tab,
+  caps the pixel ratio (1.5, 2 on small screens) and drops to 1 on a device
+  that cannot keep up. Canvas, labels and beam are hidden from assistive
+  technology.
+- Styles live in `spatial.module.css`, not in `globals.css`.
+- Pinned by `tests/homepage-spatial.test.ts`.
+
+## Living voice homepage (2026-12-19, superseded)
+
+Superseded the same evening by "Spatial homepage" above; the orb, its
+hold-to-talk, its styles and the homepage's `microphone=(self)` policy were
+removed. Kept here as history.
 
 The owner called sketch B unprofessional the same day and, from three
 working prototypes, chose **V1 · Kula** ("Żywy głos"): design
