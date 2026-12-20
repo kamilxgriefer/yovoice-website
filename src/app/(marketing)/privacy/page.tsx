@@ -246,6 +246,16 @@ const sections: LegalSection[] = [
           calls, except what is visible in a screenshot you choose to attach.
         </p>
         <p>
+          <strong>Weather on Start.</strong> The headline on Start can mention
+          the weather in a city you choose. This is off until you turn it on
+          under Settings → Appearance → Weather on Start (in app build 51 and
+          later), and it never uses your device&apos;s location: you type the
+          name of a city yourself. The city you pick and the latest weather
+          reading are stored on your device only, not on our servers, and
+          turning the weather off erases both. Section 5 says which outside
+          services the app contacts for this, and what each receives.
+        </p>
+        <p>
           <strong>What we do not collect.</strong> YO Voice contains no
           advertising and no ads SDK, and does not use the Android advertising
           identifier — the permission needed to read it is not in the app. There
@@ -330,6 +340,29 @@ const sections: LegalSection[] = [
           hosted by an external provider; opening such a message loads the image
           from that provider, which sees your IP address. You can stop that by
           turning GIF auto-loading off in settings.
+        </p>
+        <p>
+          <strong>Weather on Start</strong>, if you turn it on, makes the app
+          contact two outside services directly from your device. They do not
+          work on our instructions; each handles what it receives under its
+          own privacy policy. To find your city, the text you typed and your
+          app language are sent to Nominatim, the search service of the{" "}
+          <a href="https://osmfoundation.org/wiki/Privacy_Policy">
+            OpenStreetMap Foundation
+          </a>{" "}
+          (nominatim.openstreetmap.org), only when you press Search. For the
+          forecast, the coordinates of the city you picked, rounded to two
+          decimal places (about one kilometre), are sent to{" "}
+          <a href="https://www.met.no/en/About-us/privacy">MET Norway</a>, the
+          Norwegian Meteorological Institute (api.met.no), no more than once an
+          hour, while you use the app. Both services see your IP address. The
+          installed apps identify themselves to them as &quot;YOVoice/1
+          support@yovoice.app&quot;; in the web app your browser identifies
+          itself instead. Neither receives your account identifier or anything
+          from your profile. Before a city search the app also reads a small
+          settings file from yovoice.app, which lets us switch the search off
+          for everyone. Weather data comes from MET Norway; place names are ©
+          OpenStreetMap contributors.
         </p>
         <p>
           We may also disclose information where we are required to by law, or
@@ -699,7 +732,7 @@ export default function PrivacyPage() {
         description="What we collect, why we collect it, and how you stay in control."
       />
       <LegalDocument
-        updatedOn="December 6, 2026"
+        updatedOn="December 20, 2026"
         intro="This policy covers yovoice.app and the YO Voice apps for iOS, Android, desktop and web."
         sections={sections}
       />

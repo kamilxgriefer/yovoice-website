@@ -64,6 +64,16 @@ const globalSecurityHeaders = [
   },
 ];
 
+// Small public settings files the YO Voice apps read (today:
+// /app-config/start-weather.json, the switch for the city search of "Weather
+// on Start"). The web app reads them from another origin, so any origin may;
+// they hold no secrets. Five minutes of caching: the apps read a file at most
+// once an hour, and a switch flipped here has to reach them quickly.
+const appConfigHeaders = [
+  { key: "Access-Control-Allow-Origin", value: "*" },
+  { key: "Cache-Control", value: "public, max-age=300, s-maxage=300" },
+];
+
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   async headers() {
@@ -76,6 +86,10 @@ const nextConfig: NextConfig = {
         source,
         headers: authActionHeaders,
       })),
+      {
+        source: "/app-config/:path*",
+        headers: appConfigHeaders,
+      },
     ];
   },
   // www.yovoice.app served a byte-identical copy of the site. Send it to the

@@ -9,6 +9,28 @@ referenced from navigation or the footer exists, has real content, and
 every link/CTA resolves to something real. This document tracks what
 changed in this pass and what's intentionally deferred.
 
+## Weather on Start: policy and the search switch (December 20, 2026)
+
+App build 51 (3.9.5) has "Weather on Start" (off by default; the person types
+a city, no device location). The privacy policy now says so in sections 3 and
+5: the typed text and app language go to OpenStreetMap's Nominatim, the
+picked city's coordinates rounded to two decimals go to MET Norway, both see
+the IP address, neither gets an account identifier, and the city stays on the
+device. Facts were checked against `lib/features/home/data/start_weather.dart`
+in the app repo; `tests/start-weather.test.ts` pins them.
+
+The apps read `https://yovoice.app/app-config/start-weather.json` before a
+city search (`public/app-config/start-weather.json`, served with
+`Access-Control-Allow-Origin: *` and five minutes of caching, set in
+`next.config.ts`). To switch the city search off in every installed app,
+change the file to `{"citySearch": false}` and deploy; to move it to another
+server that speaks Nominatim's API, add `"citySearchHost": "host.example.org"`
+(a bare lower-case host name). Nominatim's usage policy requires this switch:
+https://operations.osmfoundation.org/policies/nominatim/
+
+Not part of this change: the data declarations in App Store Connect and
+Google Play (the owner's consoles).
+
 ## Spatial homepage (December 19, 2026, night)
 
 The owner rejected the voice orb and asked for a futuristic 3D homepage with
