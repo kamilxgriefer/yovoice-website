@@ -18,6 +18,7 @@ import {
   Flag,
   LayoutGrid,
   LogOut,
+  Plug,
   RefreshCw,
   ScrollText,
   TrendingUp,
@@ -62,6 +63,7 @@ const ICONS: Record<ConsoleSectionId, LucideIcon> = {
   reports: Flag,
   users: Users,
   growth: TrendingUp,
+  integrations: Plug,
   audit: ScrollText,
   tools: Wrench,
 };
@@ -78,7 +80,7 @@ function sectionIdForPath(pathname: string): ConsoleSectionId | null {
   const path = pathname.replace(/\/+$/, "") || "/";
   if (path === "/admin") return "overview";
   const segment = path.split("/")[2] ?? "";
-  const known: ConsoleSectionId[] = ["reports", "users", "growth", "audit", "tools"];
+  const known: ConsoleSectionId[] = ["reports", "users", "growth", "integrations", "audit", "tools"];
   return (known as string[]).includes(segment) ? (segment as ConsoleSectionId) : null;
 }
 

@@ -34,6 +34,14 @@ export type StaffCapabilities = {
   readAuditLogs: boolean;
   supportLookup: boolean;
   guideMode: boolean;
+  /** Growth numbers, channels, the team's queue (owner or `marketing`). */
+  viewGrowth: boolean;
+  /** May create a DRAFT in Postiz; never schedules or publishes. */
+  draftSocialPosts: boolean;
+  /** Approve / revise / reject and schedule: the owner only. */
+  approveMarketing: boolean;
+  /** Connect and disconnect outside programs: the owner only. */
+  manageIntegrations: boolean;
 };
 
 export type ConsoleSectionId =
@@ -42,6 +50,7 @@ export type ConsoleSectionId =
   | "users"
   | "audit"
   | "growth"
+  | "integrations"
   | "tools";
 
 /**
@@ -66,6 +75,7 @@ export const ROLE_LABELS: Record<string, string> = {
   guideMaster: "Przewodnik",
   support: "Support",
   auditor: "Audytor",
+  marketing: "Marketing",
   moderator: "Moderator",
   superModerator: "superModerator",
   superAdmin: "superAdmin",
@@ -77,6 +87,7 @@ export const ASSIGNABLE_ROLES = [
   "guideMaster",
   "support",
   "auditor",
+  "marketing",
   "moderator",
   "superModerator",
 ] as const;
@@ -107,6 +118,7 @@ const SECTION_ORDER: ConsoleSectionId[] = [
   "reports",
   "users",
   "growth",
+  "integrations",
   "audit",
   "tools",
 ];
@@ -160,7 +172,27 @@ export function consoleSections(
     });
   }
 
-  if (owner) {
+  // The server says who sees growth (the owner and the `marketing` role).
+  // An owner whose server does not send the flag yet is on Cloud Functions
+  // from before the growth workspace: say so instead of failing every call.
+  if (capabilities.viewGrowth) {
+    sections.push(
+      {
+        id: "growth",
+        href: "/admin/growth",
+        label: "Wzrost i marketing",
+        group: "growth",
+        access: "open",
+      },
+      {
+        id: "integrations",
+        href: "/admin/integrations",
+        label: "Integracje",
+        group: "growth",
+        access: "open",
+      },
+    );
+  } else if (owner) {
     sections.push({
       id: "growth",
       href: "/admin/growth",
@@ -168,7 +200,7 @@ export function consoleSections(
       group: "growth",
       access: "soon",
       soonReason:
-        "Liczby wzrostu, kolejka i kalendarz marketingu potrzebują nowej roli marketing i funkcji z sumami w Cloud Functions.",
+        "Funkcje wzrostu i marketingu są gotowe w kodzie, ale nie są jeszcze wdrożone w Cloud Functions. Sekcja otworzy się po wdrożeniu.",
     });
   }
 
@@ -244,5 +276,9 @@ export function parseCapabilities(value: unknown): StaffCapabilities | null {
     readAuditLogs: flag("readAuditLogs"),
     supportLookup: flag("supportLookup"),
     guideMode: flag("guideMode"),
+    viewGrowth: flag("viewGrowth"),
+    draftSocialPosts: flag("draftSocialPosts"),
+    approveMarketing: flag("approveMarketing"),
+    manageIntegrations: flag("manageIntegrations"),
   };
 }

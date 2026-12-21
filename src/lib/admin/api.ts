@@ -15,7 +15,7 @@ import {
  * repo (functions/staff, functions/admin, functions/moderation).
  */
 
-async function call<Req, Res>(name: string, data: Req): Promise<Res> {
+export async function call<Req, Res>(name: string, data: Req): Promise<Res> {
   const fn = httpsCallable<Req, Res>(getFirebaseFunctions(), name);
   const result = await fn(data);
   return result.data;

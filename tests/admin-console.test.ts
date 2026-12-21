@@ -46,6 +46,10 @@ function caps(overrides: Partial<StaffCapabilities>): StaffCapabilities {
     readAuditLogs: false,
     supportLookup: false,
     guideMode: false,
+    viewGrowth: false,
+    draftSocialPosts: false,
+    approveMarketing: false,
+    manageIntegrations: false,
     ...overrides,
   };
 }
@@ -65,7 +69,14 @@ const OWNER = caps({
   liftSuspensions: true,
   readAuditLogs: true,
   supportLookup: true,
+  viewGrowth: true,
+  draftSocialPosts: true,
+  approveMarketing: true,
+  manageIntegrations: true,
 });
+/** The owner as Cloud Functions from before the growth workspace describe them. */
+const OWNER_BEFORE_GROWTH = { ...OWNER, viewGrowth: false, draftSocialPosts: false, approveMarketing: false, manageIntegrations: false };
+const MARKETER = caps({ staffRole: "marketing", viewGrowth: true, draftSocialPosts: true });
 const MODERATOR = caps({
   staffRole: "moderator",
   handleAssignedReports: true,
@@ -80,8 +91,20 @@ const SUPPORT = caps({ staffRole: "support", supportLookup: true });
 const ids = (c: StaffCapabilities) => consoleSections(c).map((s) => `${s.id}:${s.access}`);
 
 describe("console sections follow the server's capabilities", () => {
-  test("the owner gets every section; growth is honestly not ready", () => {
+  test("the owner gets every section, growth and integrations included", () => {
     assert.deepEqual(ids(OWNER), [
+      "overview:open",
+      "reports:open",
+      "users:open",
+      "growth:open",
+      "integrations:open",
+      "audit:open",
+      "tools:open",
+    ]);
+  });
+
+  test("until the growth functions are deployed the owner is told so, not shown a failing page", () => {
+    assert.deepEqual(ids(OWNER_BEFORE_GROWTH), [
       "overview:open",
       "reports:open",
       "users:open",
@@ -89,6 +112,24 @@ describe("console sections follow the server's capabilities", () => {
       "audit:open",
       "tools:open",
     ]);
+    const growth = consoleSections(OWNER_BEFORE_GROWTH).find((section) => section.id === "growth");
+    assert.match(growth?.soonReason ?? "", /nie są jeszcze wdrożone/);
+  });
+
+  test("the marketing role sees growth and the integration status, and nothing else", () => {
+    assert.deepEqual(ids(MARKETER), ["growth:open", "integrations:open"]);
+    assert.equal(homeSection(consoleSections(MARKETER))?.href, "/admin/growth");
+    assert.equal(accountRoleLabel(MARKETER), "Marketing");
+    assert.ok((ASSIGNABLE_ROLES as readonly string[]).includes("marketing"));
+  });
+
+  test("a growth flag the server did not send is never assumed", () => {
+    const parsed = parseCapabilities({ capabilities: { staffRole: "marketing", viewGrowth: "true", draftSocialPosts: 1 } });
+    assert.equal(parsed?.viewGrowth, false);
+    assert.equal(parsed?.draftSocialPosts, false);
+    assert.equal(parsed?.approveMarketing, false);
+    assert.equal(parsed?.manageIntegrations, false);
+    assert.equal(parseCapabilities({ capabilities: { viewGrowth: true } })?.viewGrowth, true);
   });
 
   test("a moderator sees the reports queue and nothing owner-only", () => {
@@ -241,7 +282,7 @@ describe("console wiring", () => {
   });
 
   test("narrow screens get card lists instead of sideways-scrolling tables", () => {
-    for (const view of ["reports-view", "users-view", "audit-view", "overview-view"]) {
+    for (const view of ["reports-view", "users-view", "audit-view", "overview-view", "growth-view", "growth-team"]) {
       const source = read(`src/components/admin/${view}.tsx`);
       assert.match(source, /sm:hidden/, view);
       assert.match(source, /wideOnly/, view);
