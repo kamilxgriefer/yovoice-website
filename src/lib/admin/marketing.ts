@@ -47,6 +47,8 @@ const REASON_MESSAGES: Record<string, string> = {
     "Ta zmiana wymaga logowania z ostatnich 5 minut. Zaloguj się ponownie i powtórz ją.",
   "marketing-vault-not-configured":
     "Serwer nie ma jeszcze sekretu MARKETING_VAULT_KEY, więc nie może bezpiecznie zapisać klucza. Ustaw go przed wdrożeniem funkcji (docs/DEPLOYMENT.md).",
+  "item-changed":
+    "Zespół przysłał nowszą wersję tego elementu. Kolejka została odświeżona: przeczytaj ją jeszcze raz i zdecyduj ponownie.",
   "marketing-vault-unreadable":
     "Zapisanego klucza nie da się odczytać (sekret serwera się zmienił). Zapisz klucz ponownie w Integracjach.",
 };
@@ -454,6 +456,12 @@ export type QueueItem = {
   publishedUrl: string | null;
   preview: string | null;
   teamUpdatedAt: string | null;
+  /**
+   * The team's mark for this exact version of the item (text, title, channel,
+   * date, files). It goes back with the decision, so an approval can never land
+   * on a version the owner did not have on screen. `null` from an older team.
+   */
+  version: string | null;
   panelDecision: { decision: string; note: string | null; at: string | null } | null;
 };
 
@@ -504,6 +512,7 @@ export function parseWorkspace(value: unknown): Workspace {
           publishedUrl: safeHttpsHref(row.publishedUrl),
           preview: textOrNull(row.preview),
           teamUpdatedAt: textOrNull(row.teamUpdatedAt),
+          version: textOrNull(row.version),
           panelDecision: decision
             ? { decision: text(decision.decision), note: textOrNull(decision.note), at: textOrNull(decision.at) }
             : null,

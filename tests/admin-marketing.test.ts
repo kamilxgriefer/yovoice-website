@@ -112,6 +112,7 @@ describe("integrations", () => {
     assert.equal(failureReason(error), "recent-authentication-required");
     assert.match(reasonMessage("recent-authentication-required") ?? "", /Zaloguj się ponownie/);
     assert.equal(reasonMessage("something-new"), null);
+    assert.match(reasonMessage("item-changed") ?? "", /nowszą wersję/);
     assert.equal(failureReason(new Error("plain")), null);
     assert.equal(failureReason(null), null);
     assert.equal(needsFreshSignIn({ message: "", reason: "recent-authentication-required" }), true);
@@ -218,6 +219,7 @@ describe("the team's queue", () => {
     publishedUrl: null,
     preview: null,
     teamUpdatedAt: null,
+    version: null,
     panelDecision: null,
     ...overrides,
   });
@@ -231,14 +233,16 @@ describe("the team's queue", () => {
     const parsed = parseWorkspace({
       syncedAt: "2026-12-21T17:00:00.000Z",
       items: [
-        { itemId: 12, type: "video", status: "pending", title: "Demo", publishedUrl: "http://insecure.example" },
+        { itemId: 12, type: "video", status: "pending", title: "Demo", publishedUrl: "http://insecure.example", version: "abc123" },
+        { itemId: 14, type: "post", status: "pending", title: "Od starszego zespołu" },
         { itemId: "13", title: "id is not a number" },
       ],
       creators: { byStage: { found: 2, bad: "x" }, list: [{ name: "A", stage: "found", url: "javascript:1" }] },
       interrupts: [{ id: 3, summary: "Brak klucza", blocking: true }],
     });
-    assert.equal(parsed.items.length, 1);
+    assert.equal(parsed.items.length, 2);
     assert.equal(parsed.items[0].publishedUrl, null);
+    assert.deepEqual(parsed.items.map((entry) => entry.version), ["abc123", null]);
     assert.deepEqual(parsed.creators.byStage, { found: 2 });
     assert.equal(parsed.creators.list[0].url, null);
     assert.equal(parsed.interrupts[0].blocking, true);

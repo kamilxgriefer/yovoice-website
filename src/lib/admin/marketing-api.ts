@@ -147,6 +147,8 @@ export function decideQueueItem(input: {
   itemId: number;
   decision: Decision;
   note: string;
+  /** The version the owner had on screen; the server refuses if a newer one arrived. */
+  version: string | null;
 }): Promise<{ ok: boolean; decisionId?: string }> {
   const note = input.note.trim().slice(0, MAX_DECISION_NOTE_LENGTH);
   return call("marketingWorkspaceV1", {
@@ -154,5 +156,6 @@ export function decideQueueItem(input: {
     itemId: input.itemId,
     decision: input.decision,
     ...(note ? { note } : {}),
+    ...(input.version ? { version: input.version } : {}),
   });
 }

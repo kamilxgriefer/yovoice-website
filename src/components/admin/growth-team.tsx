@@ -198,12 +198,20 @@ function QueueRow({ item, canDecide, onDecided }: { item: QueueItem; canDecide: 
     setSending(decision);
     setError(null);
     try {
-      await decideQueueItem({ itemId: item.itemId, decision, note: decision === "approve" ? "" : note });
+      await decideQueueItem({
+        itemId: item.itemId,
+        decision,
+        note: decision === "approve" ? "" : note,
+        version: item.version,
+      });
       setChoice(null);
       setNote("");
       onDecided();
     } catch (failure) {
-      setError(marketingFailure(failure).message);
+      const refusal = marketingFailure(failure);
+      setError(refusal.message);
+      // A newer version is waiting on the server: show it before the owner decides again.
+      if (refusal.reason === "item-changed") onDecided();
     } finally {
       setSending(null);
     }
