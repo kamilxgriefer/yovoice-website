@@ -82,7 +82,7 @@ export function BrandLockup({
           {/* One solid accent: gradient text belongs to the hero headline
               alone. Tracking eases off below `sm` so it stays readable rather
               than stretching past the symbol on a narrow phone. */}
-          <span className="mt-[7px] block font-[family-name:var(--font-display)] text-[11.5px] font-semibold leading-none tracking-[0.11em] text-[var(--accent)] sm:text-[12.5px] sm:tracking-[0.15em]">
+          <span className="brand-lockup__tagline mt-[7px] block font-[family-name:var(--font-display)] text-[11.5px] font-semibold leading-none tracking-[0.11em] text-[var(--accent)] sm:text-[12.5px] sm:tracking-[0.15em]">
             Speak and create
           </span>
         </span>

@@ -944,6 +944,13 @@ img { user-select: none; -webkit-user-drag: none; }
   .auth-ribbon--wide { display: block; }
   .auth-ribbon--band { display: none; }
 }
+/* Below the wide layout the band passes behind the brand. The strands step
+   back there, and the pink tagline they would cross is left to the wide
+   layout (the app's own sign-in shows the mark and the name only). */
+@media (max-width: 1023.98px) {
+  .auth-ribbon--band { opacity: .7; }
+  .auth-kinetic .brand-lockup__tagline { display: none; }
+}
 /* Drawn in once on load, a little staggered; static with reduced motion. */
 .auth-strand { stroke-dasharray: 1; stroke-dashoffset: 0; }
 @media (prefers-reduced-motion: no-preference) {
