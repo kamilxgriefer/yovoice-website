@@ -9,6 +9,34 @@ referenced from navigation or the footer exists, has real content, and
 every link/CTA resolves to something real. This document tracks what
 changed in this pass and what's intentionally deferred.
 
+## Sign-in pages in the app's look, and one sign-in for both (December 21, 2026) — branch `feat/one-login-wstega`, NOT merged, NOT deployed
+
+Owner's choices of 2026-12-21: look "C · Wstęga" and a one-time code for the
+sign-in (app repo ADR-286).
+
+- **Look.** The seven pages under `src/app/(auth)/` use the app's Kinetyka
+  palette and Bricolage Grotesque (`src/app/(auth)/fonts/`), scoped to the
+  auth layout by the `.auth-kinetic` block in `globals.css`: one left-aligned
+  column and a ribbon of eleven strands (`src/components/auth/auth-ribbon.tsx`),
+  no card and no split stage. Sign-in logic, redirects and TOTP are unchanged.
+  Looked at in a browser at 375, 768, 1280 and 1920 px for `/login`,
+  `/register` and `/forgot-password`; `/verify-email`, the TOTP step and the
+  error states need an account and were not looked at.
+- **One sign-in.** `/app` (`src/app/app/page.tsx`) calls `resolveAppLaunchUrl`
+  (`src/lib/auth/session-handoff-client.ts`): when the visitor signed in
+  within the last five minutes it asks `createSessionHandoffV1` for a code,
+  stores the verifier in the cookie `yo_handoff_v` (60 seconds,
+  `Domain=yovoice.app`, `SameSite=Lax`, `Secure`) and opens the app with
+  `#yo_handoff=<code>`. Any failure, a wait over four seconds, an older
+  session or a preview domain gives the plain launch. Pure helpers and their
+  tests: `src/lib/auth/session-handoff.ts`, `tests/session-handoff.test.ts`.
+- **Before this ships.** The backend and the app from the app repo go first
+  (order in the app repo's `docs/DEPLOYMENT.md`, "Sign-in hand-off"); until
+  then the call fails and the launch is the plain one. `/cookies` describes
+  sign-in storage in general terms and does not mention carrying the sign-in
+  to `app.yovoice.app`; the owner decides whether to add a sentence. Not
+  tested end to end in a browser against emulators or production.
+
 ## Weather on Start: policy and the search switch (December 20, 2026)
 
 App build 51 (3.9.5) has "Weather on Start" (off by default; the person types
