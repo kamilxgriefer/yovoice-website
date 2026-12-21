@@ -643,12 +643,12 @@ img { user-select: none; -webkit-user-drag: none; }
      both forms taller than the brand panel's 640 px minimum, the card's
      height follows the form, and a centred card would drift by half the
      difference while the rows unfold. The offset centres the taller form
-     (Create account with its field labels, about 53.25rem at rest); if that
+     (Create account with its field labels, about 58rem at rest); if that
      estimate drifts, the pair only sits a little off-centre, it never moves
      during a switch. */
   .auth-shell:has([data-auth-switch]) {
     align-items: flex-start;
-    padding-top: max(4rem, calc((100svh - 53.25rem) / 2));
+    padding-top: max(4rem, calc((100svh - 58rem) / 2));
   }
 }
 
@@ -888,6 +888,127 @@ img { user-select: none; -webkit-user-drag: none; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *,*::before,*::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+
+/* ---------- Auth surface: "Wstęga" in the app's Kinetyka palette ----------
+   Scoped to the (auth) layout: the wrapper re-points the colour tokens and
+   the display family, so every component inside (fields, provider buttons,
+   links, the brand lockup) picks the palette up without a TSX edit. The rest
+   of the site keeps its own tokens. Values come from the Flutter app's
+   lib/core/theme/app_palette.dart and app_gradients.dart. */
+.auth-kinetic {
+  --font-display: var(--font-bricolage);
+  --background: #0b0420;
+  --background-top: #170a33;
+  --foreground: #f7f3ff;
+  --surface: #160c2e;
+  --surface-muted: #100726;
+  --surface-raised: #21143f;
+  --surface-sunken: #08031a;
+  --border: #33275a;
+  --border-strong: #7a6ba8;
+  --text-secondary: #bcb3d6;
+  --text-tertiary: #9a90b8;
+  --primary: #ff3d9a;
+  --accent: #ff7ab8;
+  --focus: #3de0ff;
+  --auth-ink: #211629;
+  --auth-kinetic: linear-gradient(90deg, #ff3d9a, #ff9a3d, #3de0ff);
+  --auth-action: linear-gradient(90deg, #ff3d9a, #ff9a3d);
+  --auth-fill: rgba(11, 4, 32, .72);
+  background: linear-gradient(180deg, var(--background-top), var(--background) 34%), var(--background);
+  color: var(--foreground);
+  font-family: var(--font-bricolage), var(--font-inter), Arial, sans-serif;
+}
+.auth-kinetic .auth-pane { position: relative; }
+/* Desktop: a soft dark halo behind the column keeps links and labels legible
+   where a strand passes under them. */
+@media (min-width: 1024px) {
+  .auth-kinetic .auth-pane::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: -1.5rem -2.5rem;
+    border-radius: 2rem;
+    background: rgba(11, 4, 32, .6);
+    filter: blur(22px);
+    pointer-events: none;
+  }
+}
+
+/* The ribbon: behind everything, never in the way. */
+.auth-ribbon { position: absolute; pointer-events: none; }
+.auth-ribbon--wide { display: none; inset: 0; width: 100%; height: 100%; }
+.auth-ribbon--band { display: block; top: 0; left: 0; width: 100%; height: 220px; }
+@media (min-width: 1024px) {
+  .auth-ribbon--wide { display: block; }
+  .auth-ribbon--band { display: none; }
+}
+/* Drawn in once on load, a little staggered; static with reduced motion. */
+.auth-strand { stroke-dasharray: 1; stroke-dashoffset: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .auth-strand {
+    stroke-dashoffset: 1;
+    animation: auth-strand-draw .9s cubic-bezier(.2,.8,.2,1) calc(var(--i) * 40ms) forwards;
+  }
+}
+@keyframes auth-strand-draw { to { stroke-dashoffset: 0; } }
+
+/* Headline: narrow, heavy, plain text colour (no gradient on text). */
+.auth-spoken--wstega {
+  font-family: var(--font-bricolage), sans-serif;
+  font-stretch: 75%;
+  font-weight: 800;
+  line-height: .95;
+  letter-spacing: -.01em;
+  font-size: min(2.75rem, 19cqi);
+}
+@media (min-width: 1024px) {
+  .auth-spoken--wstega { font-size: min(4.125rem, 19cqi); }
+}
+/* The headline of the mail-action and recovery pages, same voice. */
+.auth-kinetic h1:not(.sr-only) {
+  font-family: var(--font-bricolage), sans-serif;
+  font-stretch: 75%;
+  font-weight: 800;
+  line-height: .95;
+  letter-spacing: -.01em;
+  font-size: clamp(2.25rem, 9vw, 3rem);
+  overflow-wrap: break-word;
+}
+@media (min-width: 1024px) { .auth-kinetic h1:not(.sr-only) { font-size: 3.25rem; } }
+
+/* One left-aligned column: the pages centre their text with utilities, so
+   the surface turns that off in one place instead of in every page. */
+.auth-kinetic .text-center:not(input) { text-align: left; }
+.auth-kinetic .mx-auto { margin-inline: 0; }
+.auth-kinetic .justify-center.flex-col { align-items: flex-start; }
+.auth-kinetic .auth-switch { margin-top: 1.25rem; background: var(--auth-fill); }
+
+/* Fields and provider buttons stay readable over the strands. */
+.auth-kinetic .glass-field,
+.auth-kinetic .premium-button-secondary { background: var(--auth-fill); }
+.auth-kinetic .glass-field { border-color: var(--border); }
+.auth-kinetic .glass-field:focus-within { border-color: var(--focus); }
+.auth-kinetic .glass-field:hover:not(:focus-within) { border-color: var(--border-strong); }
+.auth-kinetic .premium-button-secondary { border-color: var(--border); }
+.auth-kinetic .premium-button-secondary:hover { background: var(--surface-raised); border-color: var(--border-strong); }
+.auth-kinetic .auth-switch__pill { background: var(--surface-raised); }
+
+/* Primary action: the kinetic pill, ink label. */
+.auth-kinetic .premium-button {
+  background: var(--auth-action);
+  color: var(--auth-ink);
+  font-weight: 800;
+  border-radius: var(--radius-pill);
+}
+.auth-kinetic .premium-button:hover { background: var(--auth-action); filter: brightness(1.08); }
+.auth-kinetic .premium-button:disabled,
+.auth-kinetic .premium-button[aria-disabled="true"] { filter: saturate(.55); }
+.auth-kinetic .premium-button:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+
+@media (forced-colors: active) {
+  .auth-ribbon { display: none; }
 }
 
 /* ── Scene homepage (sketch A "Scena", owner's choice 2026-12-06) ──────────

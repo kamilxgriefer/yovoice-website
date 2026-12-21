@@ -39,14 +39,14 @@ test("field slots stop growing at their 16 px size and never exceed a quarter of
   assert.equal(input.match(/size-\[min\(1\.25rem,20px\)\]/g)?.length, 2);
 });
 
-test("the phone auth and account grids use a shrinkable single track below lg", async () => {
+test("the auth column and the account grid shrink instead of overflowing", async () => {
   const [auth, account] = await Promise.all([
     read("src/app/(auth)/layout.tsx"),
     read("src/app/(account)/account/layout.tsx"),
   ]);
-  assert.match(auth, /className="grid w-full max-w-\[400px\] grid-cols-1 lg:/);
-  assert.match(auth, /lg:grid-cols-\[minmax\(0,560px\)_minmax\(0,480px\)\]/);
-  assert.match(auth, /<BrandLockup className="mx-auto w-fit flex-wrap justify-center lg:hidden" \/>/);
+  assert.match(auth, /<div className="relative z-10 w-full min-w-0 max-w-\[1180px\] px-\[22px\] lg:px-\[70px\]">/);
+  assert.match(auth, /<section className="auth-pane w-full max-w-\[380px\]">/);
+  assert.match(auth, /<BrandLockup className="w-fit flex-wrap" \/>/);
   assert.match(account, /className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-\[240px_1fr\]"/);
 });
 
