@@ -530,7 +530,8 @@ img { user-select: none; -webkit-user-drag: none; }
 @media (min-width: 40rem) { :root { --gutter: 2rem; } }
 @media (min-width: 64rem) { :root { --gutter: 3rem; } }
 @media (max-width: 62.49rem), (max-aspect-ratio: 11/10) { :root { --home-frame: min(53rem, max(40rem, 78svh)); } }
-:root:has(header[data-home]) { --frame: var(--home-frame); }
+/* By an attribute that never changes: `data-home` does as the page starts to scroll, and every element would be styled again. */
+:root:has(header[data-frame="home"]) { --frame: var(--home-frame); }
 .frame {
   width: 100%;
   max-width: calc(var(--frame) + 2 * var(--gutter));
@@ -613,8 +614,10 @@ img { user-select: none; -webkit-user-drag: none; }
    little past the row on both sides, so nothing in the row moves. Without
    scripts nobody would switch it, so there it is the ordinary bar all the
    time. */
+/* Pulled past its end, the page shows what lies under it: the footer's colour goes on, not the last scene. */
+:root:has(header[data-frame="home"]) #footer { box-shadow: 0 20rem 0 0 var(--background); }
 /* Its column is wider than the site's on a large screen, so the last row of the footer always keeps clear of the deck in the corner. */
-@media (min-width: 64rem) { :root:has(header[data-home]) #footer > :last-child > .frame { padding-bottom: 8rem; } }
+@media (min-width: 64rem) { :root:has(header[data-frame="home"]) #footer > :last-child > .frame { padding-bottom: 8rem; } }
 @media (min-width: 72.5rem) {
   header[data-home] {
     --row: 53rem;
@@ -653,7 +656,7 @@ img { user-select: none; -webkit-user-drag: none; }
   header[data-home="top"] .header-light > :last-child, header[data-home="pill"] .header-light > :last-child { inset: calc(100% - 58px) 0 -120px; }
   /* Its glow fades out before the ends and before the top of the pill, so it never stops on a line.
      On a bright colour (home-stage.tsx sets `data-bright`) light only shows as a grey veil: there it stays close to the strip. */
-  :root[data-bright] { --throw: 58px; }
+  :root[data-bright] header { --throw: 58px; }
   header[data-home="pill"] .header-light > :last-child {
     -webkit-mask: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent), linear-gradient(transparent, #000 48px, #000 var(--throw, 100%), transparent calc(var(--throw, 100%) + 14px)); -webkit-mask-composite: source-in;
     mask: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent) intersect, linear-gradient(transparent, #000 48px, #000 var(--throw, 100%), transparent calc(var(--throw, 100%) + 14px));
@@ -666,7 +669,7 @@ img { user-select: none; -webkit-user-drag: none; }
     -webkit-mask: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent), linear-gradient(transparent, #000 32px, #000 var(--throw, 100%), transparent calc(var(--throw, 100%) + 10px)); -webkit-mask-composite: source-in;
     mask: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent) intersect, linear-gradient(transparent, #000 32px, #000 var(--throw, 100%), transparent calc(var(--throw, 100%) + 10px));
   }
-  :root[data-bright] { --throw: 34px; }
+  :root[data-bright] header { --throw: 34px; }
 }
 @media (scripting: enabled) and (min-width: 72.5rem) {
   header[data-home="top"], header[data-home="pill"] {

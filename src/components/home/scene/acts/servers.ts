@@ -2,7 +2,7 @@ import { Field, Hop, type Finder, type Part, type Words } from "../elements";
 import type { Point } from "../engine";
 import { rgb, type Rgb } from "../light";
 import { back, in2, lerp, seg } from "../math";
-import { px, py, type Act, type Cue, type Now, type Page } from "../page";
+import { SPARE, px, py, type Act, type Cue, type Now, type Page } from "../page";
 import { SERVER_FIELDS } from "../../copy";
 import { LEFT_BEHIND, ON_SCREEN, PLACES } from "../../places";
 
@@ -107,7 +107,7 @@ export class ServersAct implements Act {
 
   draw(now: Now, cue: Cue) {
     const { l, e, frame } = now;
-    const over = e > -1;
+    const over = e > -1 - SPARE;
     this.live.show(l > OPENS[0] && l < FIRST_TYPE + 0.3 && !over ? 1 : 0);
     // On a phone the link takes the place of the sentence's second line, so it comes with the first type.
     const from = now.page.narrow ? FIRST_TYPE : -0.16;

@@ -106,7 +106,7 @@ export function PremiumManageView() {
 
   if (loading || !billingResolved || authLoading) {
     return (
-      <div className="mx-auto flex min-h-[62vh] max-w-[800px] items-center justify-center px-5">
+      <div className="mx-auto flex min-h-[62svh] max-w-[800px] items-center justify-center px-5">
         <div role="status" aria-live="polite">
           <div className="size-9 animate-spin rounded-full border-2 border-[var(--border)] border-t-[var(--accent)]" aria-hidden />
           <span className="sr-only">Loading Premium subscription</span>
@@ -117,7 +117,7 @@ export function PremiumManageView() {
 
   if (!user) {
     return (
-      <div className="mx-auto flex min-h-[62vh] max-w-[520px] flex-col items-center justify-center px-5 text-center">
+      <div className="mx-auto flex min-h-[62svh] max-w-[520px] flex-col items-center justify-center px-5 text-center">
         <CreditCard className="size-10 text-[var(--accent)]" aria-hidden />
         <h1 className="mt-5 text-2xl font-bold text-white">Sign in to manage Premium</h1>
         <p className="mt-3 text-sm leading-6 text-[var(--text-secondary)]">Your subscription and billing portal are private to your account.</p>
@@ -128,7 +128,7 @@ export function PremiumManageView() {
 
   if (!billing) {
     return (
-      <div className="mx-auto flex min-h-[62vh] max-w-[520px] flex-col items-center justify-center px-5 text-center">
+      <div className="mx-auto flex min-h-[62svh] max-w-[520px] flex-col items-center justify-center px-5 text-center">
         <CreditCard className="size-10 text-[var(--accent)]" aria-hidden />
         <h1 className="mt-5 text-2xl font-bold text-white">Plans are temporarily unavailable</h1>
         <p className="mt-3 text-sm leading-6 text-[var(--text-secondary)]">{error}</p>

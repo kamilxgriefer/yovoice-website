@@ -30,10 +30,18 @@ import { StillRibbon } from "./still-ribbon";
  */
 
 /** One layer of a scene. In the still page it fills its scene; in the moving one, the window. */
-function Layer({ className = "", hidden, children, ...rest }: { className?: string; hidden?: boolean; children?: ReactNode; [data: `data-${string}`]: string | undefined }) {
+/**
+ * One sheet of the picture, `z` deep. In the moving page its frame is held to
+ * the window and nothing ever writes to it: a browser that scrolls and draws at
+ * the same time can only keep a frame still that does not change. The scene
+ * moves, colours and cuts what is inside.
+ */
+function Layer({ z, pin = "", className = "", hidden, children, ...rest }: { z: number; pin?: string; className?: string; hidden?: boolean; children?: ReactNode; [data: `data-${string}`]: string | undefined }) {
   return (
-    <div className={`${s.layer} ${className}`} aria-hidden={hidden || undefined} {...rest}>
-      {children}
+    <div className={`${s.pin} ${pin}`} style={{ zIndex: z }}>
+      <div className={`${s.layer} ${className}`} aria-hidden={hidden || undefined} {...rest}>
+        {children}
+      </div>
     </div>
   );
 }
@@ -91,7 +99,7 @@ function Start() {
   return (
     <section className={`${s.scene} ${s.night} ${s.start}`} aria-labelledby="hero-heading">
       <Mark id="start" />
-      <Layer className={s.words} data-words="start">
+      <Layer z={1} pin={s.leaves} className={s.words} data-words="start">
         <h1 id="hero-heading" className={s.headline} data-headline>
           <span className={s.rowOne}>
             <span data-word>Say</span> <span data-word>it</span> <span data-word>with</span>
@@ -107,7 +115,7 @@ function Start() {
           <p className={s.note}>Screens show sample people.</p>
         </div>
       </Layer>
-      <Layer className={s.behind} hidden>
+      <Layer z={9} className={s.behind} hidden>
         <StillRibbon id="start" curve={[[-20, 800], [170, 640], [420, 850], [860, 560]]} spread={[[0, 5], [8, 20], [-12, 26], [0, 32]]} from={-60} to={740} />
         <Part name="ada">
           <Avatar id="ada" />
@@ -119,10 +127,10 @@ function Start() {
           <Avatar id="simon" />
         </Part>
       </Layer>
-      <Layer className={s.device} hidden>
+      <Layer z={10} className={s.device} hidden>
         <StillPhone name="start" eager />
       </Layer>
-      <Layer className={s.front} hidden>
+      <Layer z={11} className={s.front} hidden>
         <Part name="sayOne" end>
           <TextMessage>So, about yesterday</TextMessage>
         </Part>
@@ -151,11 +159,11 @@ function Record() {
     <section className={`${s.scene} ${s.recording}`} aria-labelledby="how-heading">
       <Mark id="how-it-works" />
       {/* The first word is already there in the night, and the colour turns it to ink: the scene puts a copy of it here. */}
-      <Layer className={`${s.words} ${s.early}`} data-early hidden />
+      <Layer z={1} className={`${s.words} ${s.early}`} data-early hidden />
       {/* The light at the edge of the opening circle: cyan outside, white inside. */}
-      <Layer className={s.rimCool} data-field="rim-cool" hidden />
-      <Layer className={s.rimHot} data-field="rim-hot" hidden />
-      <Layer className={`${s.words} ${s.hot}`} data-field="hot">
+      <Layer z={2} className={s.rimCool} data-field="rim-cool" hidden />
+      <Layer z={2} className={s.rimHot} data-field="rim-hot" hidden />
+      <Layer z={3} className={`${s.words} ${s.hot}`} data-field="hot">
         <div className={s.matte} data-matte />
         <div className={s.steps} data-words="record">
           <h2 id="how-heading" className="sr-only">
@@ -171,10 +179,10 @@ function Record() {
           </ol>
         </div>
       </Layer>
-      <Layer className={s.device} hidden>
+      <Layer z={10} className={s.device} hidden>
         <StillPhone name="record" />
       </Layer>
-      <Layer className={s.front} hidden>
+      <Layer z={11} className={s.front} hidden>
         <Part name="hub">
           <RecordButton />
         </Part>
@@ -207,7 +215,7 @@ function Chats() {
   return (
     <section className={`${s.scene} ${s.night} ${s.chats}`} aria-labelledby="chats-heading">
       <Mark id="chats" />
-      <Layer className={s.words} data-words="chats">
+      <Layer z={1} className={s.words} data-words="chats">
         <h2 id="chats-heading">
           <span>One thread</span> <span>per person.</span>
         </h2>
@@ -218,13 +226,13 @@ function Chats() {
           ))}
         </div>
       </Layer>
-      <Layer className={s.behind} hidden>
+      <Layer z={9} className={s.behind} hidden>
         <StillRibbon id="chats" curve={[[760, 390], [320, 760], [-170, 480], [-800, 730]]} spread={[[0, 26], [-14, 20], [10, 16], [0, 5]]} from={-760} to={400} faint />
       </Layer>
-      <Layer className={s.device} hidden>
+      <Layer z={10} className={s.device} hidden>
         <StillPhone name="chats" />
       </Layer>
-      <Layer className={s.front} hidden>
+      <Layer z={11} className={s.front} hidden>
         <Part name="sent">
           <VoiceMessage from="me" time="0:14" heard={24} />
         </Part>
@@ -245,8 +253,8 @@ function Servers() {
     <section className={`${s.scene} ${s.servers}`} aria-labelledby="servers-heading">
       <Mark id="servers" />
       <div className={s.lounge}>
-        <Layer className={s.rimPale} data-field="rim-pale" hidden />
-        <Layer className={`${s.words} ${s.cyan}`} data-field="cyan">
+        <Layer z={4} className={s.rimPale} data-field="rim-pale" hidden />
+        <Layer z={5} className={`${s.words} ${s.cyan}`} data-field="cyan">
           <div className={s.drop} data-words="live">
             <h2 id="servers-heading" className={s.loud}>
               Drop in live.
@@ -254,10 +262,10 @@ function Servers() {
             <p className={s.body}>Servers have voice channels. See when one is live, walk in and talk.</p>
           </div>
         </Layer>
-        <Layer className={s.device} hidden>
+        <Layer z={10} className={s.device} hidden>
           <StillPhone name="live" />
         </Layer>
-        <Layer className={s.front} hidden>
+        <Layer z={11} className={s.front} hidden>
           <Part name="you">
             <Seat letter="A" name="you" />
           </Part>
@@ -271,7 +279,7 @@ function Servers() {
             <Seat letter="S" name="Simon" muted />
           </Part>
         </Layer>
-        <Layer className={s.look} data-words="look">
+        <Layer z={12} className={s.look} data-words="look">
           <Link href="/servers" className={`${s.button} ${s.dark}`}>
             See how Servers work
           </Link>
@@ -282,19 +290,21 @@ function Servers() {
         {serverTemplates.map(({ id, name, headline }) => {
           const Shown = SERVER_PARTS[id];
           return (
-            <li key={id} className={`${s.layer} ${s.type}`} data-type={id} style={{ "--field": SERVER_FIELDS[id] } as CSSProperties}>
-              <div className={s.drop} data-words={id}>
-                <h3 className={s.loud} data-name={id}>
-                  {name}.
-                </h3>
-                <p className={s.body}>{headline}</p>
-              </div>
-              {/* The moving page lifts the part into the layer in front of its phone. */}
-              <div className={s.typePhone} aria-hidden="true">
-                <StillPhone name={id} />
-                <Part name={id}>
-                  <Shown />
-                </Part>
+            <li key={id} className={s.pin} style={{ zIndex: 5 }}>
+              <div className={`${s.layer} ${s.type}`} data-type={id} style={{ "--field": SERVER_FIELDS[id] } as CSSProperties}>
+                <div className={s.drop} data-words={id}>
+                  <h3 className={s.loud} data-name={id}>
+                    {name}.
+                  </h3>
+                  <p className={s.body}>{headline}</p>
+                </div>
+                {/* The moving page lifts the part into the layer in front of its phone. */}
+                <div className={s.typePhone} aria-hidden="true">
+                  <StillPhone name={id} />
+                  <Part name={id}>
+                    <Shown />
+                  </Part>
+                </div>
               </div>
             </li>
           );
@@ -400,7 +410,7 @@ function Get() {
   return (
     <section className={`${s.scene} ${s.night} ${s.get}`} aria-labelledby="get-heading" data-flow="get">
       <Mark id="get" />
-      <Layer className={s.words} data-words="get">
+      <Layer z={1} className={s.words} data-words="get">
         <h2 id="get-heading">
           Your turn<span className="sr-only">.</span>
           <span className={s.fullStop} data-stop aria-hidden="true">
@@ -412,20 +422,20 @@ function Get() {
           <p className={s.note}>Free: an account, friends, Chats and Servers.</p>
         </div>
       </Layer>
-      <Layer className={s.behind} hidden>
+      <Layer z={9} className={s.behind} hidden>
         <StillRibbon id="get" curve={[[-840, 840], [-290, 820], [70, 540], [870, 660]]} spread={[[0, 5], [12, 19], [-17, 27], [0, 37]]} from={-720} to={720} />
       </Layer>
-      <Layer className={s.device} hidden>
+      <Layer z={10} className={s.device} hidden>
         <StillPhone name="get" />
       </Layer>
-      <Layer className={s.front} hidden>
+      <Layer z={11} className={s.front} hidden>
         {CIRCLE_OF_PEOPLE.map(({ id }, i) => (
           <At key={id} part={`circle-${id}`} place={inCircle(i)}>
             <Avatar id={id} named />
           </At>
         ))}
       </Layer>
-      <Layer className={s.closing} data-field="closing" hidden />
+      <Layer z={8} className={s.closing} data-field="closing" hidden />
     </section>
   );
 }
@@ -434,8 +444,10 @@ export function Home() {
   return (
     <div className={s.room}>
       <div className={s.home} data-home>
-        <Layer className={s.sky} data-sky hidden />
-        <HomeStage className={`${s.layer} ${s.canvas}`} />
+        <Layer z={0} className={s.sky} data-sky hidden />
+        <div className={s.pin} style={{ zIndex: 10 }}>
+          <HomeStage className={`${s.layer} ${s.canvas}`} />
+        </div>
         <Start />
         <Record />
         <Chats />

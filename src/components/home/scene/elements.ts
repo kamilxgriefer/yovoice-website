@@ -153,6 +153,7 @@ export class Hop {
 export class Bars {
   private readonly bars: HTMLElement[];
   private heard = -1;
+  private at = 0;
   private readonly last: number[];
 
   constructor(holder: HTMLElement) {
@@ -162,6 +163,10 @@ export class Bars {
 
   /** How tall every bar stands, as a share of its own height. */
   stretch(by: (index: number) => number) {
+    // About 30 times a second is as smooth to the eye, and these are half of all the styles a frame writes.
+    const now = performance.now();
+    if (now - this.at < 24) return;
+    this.at = now;
     this.bars.forEach((bar, i) => {
       const next = Math.round(by(i) * 50) / 50;
       if (next === this.last[i]) return;
@@ -207,7 +212,11 @@ export class Finder {
 }
 
 export function setText(node: HTMLElement, text: string) {
-  if (node.textContent !== text) node.textContent = text;
+  if (node.textContent === text) return;
+  // Written into the text itself: a new text node lays the whole page out again, in the middle of a scroll.
+  const [only] = node.childNodes;
+  if (only instanceof Text && node.childNodes.length === 1) only.data = text;
+  else node.textContent = text;
 }
 
 export const seconds = (n: number) => `0:${String(Math.round(n)).padStart(2, "0")}`;

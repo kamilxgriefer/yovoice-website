@@ -17,7 +17,10 @@
 /* Measured without the scroll bar, which `100vw` would count. */
 .room { container-type: inline-size; }
 .home {
-  --vh: max(100svh, 35rem);
+  /* The window with the browser's bars shown and gone. On a touch screen the script keeps both in pixels (screen.ts). */
+  --short: 100svh;
+  --tall: 100lvh;
+  --vh: max(var(--short), 35rem);
   /* The column the header and the footer stand on too (globals.css). */
   --cw: min(100cqw - 2 * var(--gutter), var(--home-frame));
   --k: calc(var(--cw) / 1240);
@@ -30,6 +33,7 @@
   --show: 9.12;
   --get: 1.46;
   --narrow: 0;
+  --fixed: 0;
   --hot: linear-gradient(100deg, #ff3d9a, #ff6a72 50%, #ff9a3d);
   --night: radial-gradient(60vw 52vh at 82% 88%, rgb(255 92 92 / .13), transparent 70%), radial-gradient(70vw 60vh at 8% -8%, rgb(96 26 120 / .34), transparent 72%), linear-gradient(#150932, #0b0420 58%);
   position: relative; isolation: isolate; display: flow-root; overflow-x: clip; overflow-anchor: none;
@@ -42,6 +46,8 @@
 
 .scene { position: relative; isolation: isolate; overflow: clip; height: var(--vh); }
 .night { background: var(--night); }
+/* A sheet of the picture, and the frame that holds it to the window while the page moves. */
+.pin { display: contents; }
 .layer { position: absolute; inset: 0; pointer-events: none; }
 .layer a { pointer-events: auto; }
 .words { z-index: 1; }
@@ -93,7 +99,7 @@
 
 /* Press. Say it. Send. */
 .recording { background: radial-gradient(46vw 60vh at 74% 34%, rgb(255 214 150 / .42), transparent 70%), var(--hot); color: var(--ink); }
-.recording > .hot { z-index: 3; }
+.recording .hot { z-index: 3; }
 .matte { position: absolute; inset: 0; opacity: 0; }
 /* Above the light of the field, also where the words are not positioned (on a phone). */
 .steps ol { z-index: 1; }
@@ -355,7 +361,8 @@
 /* ------------------------------------------------------------------ the moving page */
 .home[data-live] {
   .scene, .lounge { display: contents; }
-  .layer { position: sticky; inset: auto; top: 0; width: 100%; height: 100lvh; margin-bottom: -100lvh; overflow: hidden; }
+  .pin { display: block; position: sticky; top: 0; width: 100%; height: var(--tall); margin-bottom: calc(-1 * var(--tall)); overflow: hidden; pointer-events: none; }
+  .layer { position: absolute; inset: 0; height: auto; }
   .canvas, .sky, .rimCool, .rimHot, .rimPale, .closing, .spare, .early { display: block; }
   .early { color: var(--foreground); }
   .early p { color: var(--text-secondary); }
@@ -375,7 +382,6 @@
   .type .body { top: calc(var(--o) + 452 * var(--k)); }
   .types { display: contents; }
   .closing { z-index: 8; background: #ff3d9a; }
-  .closing .layer { position: absolute; inset: 0; height: auto; margin: 0; }
   .closing :is(h2, p) { color: var(--ink); }
   .closing a { pointer-events: none; }
   .closing .button { color: var(--foreground); background: var(--ink); box-shadow: none; }
@@ -384,16 +390,16 @@
   .behind, .front { perspective: var(--eye); perspective-origin: 50% 50%; }
   .part { rotate: none; visibility: hidden; will-change: transform, opacity; }
   .device, .typePhone, .stillRibbon { display: none; }
-  .runway { display: block; height: calc(var(--show) * 100lvh); }
-  .get { display: block; height: calc(var(--get) * 100lvh); overflow: visible; isolation: auto; background: none; }
-  .get::after { height: 16lvh; }
+  .runway { display: block; height: calc(var(--show) * var(--tall)); }
+  .get { display: block; height: calc(var(--get) * var(--tall)); overflow: visible; isolation: auto; background: none; }
+  .get::after { height: calc(.16 * var(--tall)); }
   .steps h3 { transition: font-stretch .6s cubic-bezier(.2, .8, .2, 1), font-weight .5s cubic-bezier(.2, .8, .2, 1); }
   .steps li:not([data-said]) h3 { font-weight: 400; }
   .steps li[data-now] h3 { font-stretch: 100%; animation: press .62s cubic-bezier(.2, 1.5, .4, 1); }
-  .mark[data-mark="how-it-works"] { top: calc(var(--at-how-it-works) * 100lvh); }
-  .mark[data-mark="chats"] { top: calc(var(--at-chats) * 100lvh); }
-  .mark[data-mark="servers"] { top: calc(var(--at-servers) * 100lvh); }
-  .mark[data-mark="get"] { top: 32lvh; }
+  .mark[data-mark="how-it-works"] { top: calc(var(--at-how-it-works) * var(--tall)); }
+  .mark[data-mark="chats"] { top: calc(var(--at-chats) * var(--tall)); }
+  .mark[data-mark="servers"] { top: calc(var(--at-servers) * var(--tall)); }
+  .mark[data-mark="get"] { top: calc(.32 * var(--tall)); }
   [data-off] a { pointer-events: none; }
 }
 @keyframes press { from { transform: scaleY(.72); } }
@@ -414,9 +420,9 @@
 @media (max-width: 62.49rem), (max-aspect-ratio: 11/10) {
   .home {
     --narrow: 1;
-    --vh: 100svh;
-    --k: clamp(.62px, min(100cqw / 390, (100svh - 7.1rem) / 730), 1.7px);
-    --o: calc(100svh - 844 * var(--k));
+    --vh: var(--short);
+    --k: clamp(.62px, min(100cqw / 390, (var(--short) - 7.1rem) / 730), 1.7px);
+    --o: calc(var(--short) - 844 * var(--k));
     --eye: calc(1700 * var(--k));
     /* Headlines of the scenes: as wide as the words, never taller than the room above the phone. */
     --tw: min(var(--cw), 366 * var(--k));
@@ -445,8 +451,8 @@
 
   .rowOne, .rowTwo { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 0 .2em; line-height: .84; }
   /* In a low window it stays clear of the deck in the corner. */
-  .rowOne { font-size: calc(min(var(--cw), 120svh) / 3.67); font-stretch: 75%; }
-  .rowTwo { font-size: calc(min(var(--cw), 120svh) / 3.74); }
+  .rowOne { font-size: calc(min(var(--cw), 1.2 * var(--short)) / 3.67); font-stretch: 75%; }
+  .rowTwo { font-size: calc(min(var(--cw), 1.2 * var(--short)) / 3.74); }
   .headline [data-word] { flex: none; max-width: 100%; }
   .rowTwo > :first-child { font-stretch: 75%; margin-left: 0; }
   .headline { padding-bottom: .1em; }
@@ -509,7 +515,7 @@
   .home:not([data-live]) {
     .scene { height: auto; }
     .words { position: relative; inset: auto; }
-    .scene > :is(.device, .behind, .front), .lounge > :is(.device, .front) { inset: auto 0 0; height: calc(var(--art) * var(--k)); --o: calc(-1 * var(--above) * var(--k)); }
+    .scene :is(.device, .behind, .front) { inset: auto 0 0; height: calc(var(--art) * var(--k)); --o: calc(-1 * var(--above) * var(--k)); }
   }
   .home[data-live] {
     .words { padding-block: calc(var(--o) + var(--top) * var(--k)) 0; }
@@ -524,10 +530,27 @@
   }
 }
 
+/* ------------------------------------------------------------------ a finger scrolls
+ * A touch screen scrolls on while the page is still drawing. An iPhone then
+ * puts sticky layers back a few pixels off with every frame it is handed, and
+ * the whole picture shakes (filmed by the owner, 2026-12-22); what is fixed to
+ * the window, like the header, stands still. So every frame is fixed here. The
+ * script moves the last scene in, and the footer slides over it. */
+@media (hover: none) and (pointer: coarse) {
+  /* In some browsers a query container holds fixed layers too. Without one, cqw means the window. */
+  .room { container-type: normal; }
+  .home { --fixed: 1; }
+  .home[data-live] .pin { position: fixed; margin: 0; }
+}
+/* The first words leave with the finger, not a frame behind it. */
+@media (hover: none) and (pointer: coarse) and (max-width: 62.49rem), (hover: none) and (pointer: coarse) and (max-aspect-ratio: 11/10) {
+  .home[data-live] .leaves { position: absolute; }
+}
+
 /* The typeface gets wider as it gets smaller: on a small phone the headlines that just fit need a little more room. */
 @media (max-width: 23.99rem) {
-  .rowOne { font-size: calc(min(var(--cw), 120svh) / 3.92); }
-  .rowTwo { font-size: calc(min(var(--cw), 120svh) / 4); }
+  .rowOne { font-size: calc(min(var(--cw), 1.2 * var(--short)) / 3.92); }
+  .rowTwo { font-size: calc(min(var(--cw), 1.2 * var(--short)) / 4); }
   .drop .loud { font-size: calc(var(--tw) / 3.95); }
 }
 
@@ -567,6 +590,12 @@
 @keyframes leans { from { opacity: 0; transform: translateX(calc(40 * var(--k) * var(--lean, 1))); } 20% { opacity: 1; } }
 @keyframes wait-out { from { opacity: 1; } to { opacity: 0; } }
 @keyframes dot { 0%, 60%, 100% { transform: none; } 30% { transform: translateY(calc(-5 * var(--u))); } }
+
+/* On paper a fixed layer would come again on every page. */
+@media print {
+  .home[data-live] .pin { position: absolute; margin: 0; }
+  .home[data-live] [data-words="get"] { opacity: 1 !important; transform: none !important; }
+}
 
 /* ------------------------------------------------------------------ colours chosen by the visitor's system */
 @media (forced-colors: active) {

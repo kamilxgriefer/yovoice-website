@@ -334,7 +334,21 @@ prototypes, and then sent the song that plays behind it. The page lives in
   by `tools/bake-home-phones.mjs`. Run it again after a pose, a light or a
   capture changes. They are imported in `pictures.ts`, so their address
   changes with their contents.
-- Pinned by `tests/homepage.test.ts` and `tests/homepage-sound.test.ts`. The
+- **Steady under a finger.** On an iPhone the whole picture shook while it
+  scrolled: every `position: sticky` layer was up to 10 px off for a frame,
+  and nothing `fixed` was. So on touch screens the frames of the moving page
+  (`.pin`) are `fixed`, and the script never writes to a frame, only to what
+  is inside it. The first scene's words scroll natively, the last scene is
+  moved in by the script. Window heights come only from `--short` and
+  `--tall`: on touch screens `screen.ts` holds them in pixels, so a browser's
+  bars cannot resize the drawing. With a mouse the frames stay `sticky`.
+- **A frame of a scroll writes styles and nothing more.** No new text nodes,
+  no attribute or variable that restyles the whole page, no picture sent to
+  the graphics card while a colour opens. Before and after a change here,
+  record a scroll at 390 px with the processor slowed four times and the song
+  playing: at most one gap between two frames over 100 ms.
+- Pinned by `tests/homepage.test.ts`, `tests/homepage-touch.test.ts` and
+  `tests/homepage-sound.test.ts`. The
   sections below describe earlier homepages; their components are no longer
   rendered and wait for the owner's word before they are deleted.
 

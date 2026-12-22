@@ -193,6 +193,7 @@ export function SiteHeader() {
   return (
     <header
       ref={headerRef}
+      data-frame={isHome ? "home" : undefined}
       data-home={isHome ? (isOpen ? "open" : isScrolled ? "pill" : "top") : undefined}
       className="fixed inset-x-0 top-0 z-50 bg-[var(--background)]/92 backdrop-blur-xl"
     >

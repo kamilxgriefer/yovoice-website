@@ -5,12 +5,14 @@ import type { Voice } from "./voice";
 /** The window, measured once per layout. Every length below is in CSS pixels. */
 export type Page = {
   width: number;
-  /** The tallest the window gets on a phone (100lvh): the canvas and the layers. */
+  /** The tallest the window gets on a phone (--tall): the canvas and the layers. */
   height: number;
-  /** What is visible with the browser's bars shown (100svh). */
+  /** What is visible with the browser's bars shown (--short). */
   visible: number;
   /** The narrow drawing (390 x 844) instead of the wide one (1440 x 900). */
   narrow: boolean;
+  /** A touch screen: the layers are fixed to the window, and the first words scroll by themselves. */
+  fixed: boolean;
   /** One pixel of the drawing, and how far the drawing starts from the top. */
   k: number;
   o: number;
@@ -19,6 +21,12 @@ export type Page = {
   /** Where each scene stands complete, in screens of scroll, and where the stage begins to be covered. */
   at: { record: number; chats: number; servers: number; end: number };
 };
+
+/**
+ * How far past the window's edge the scenes go on while the ordinary sections
+ * cover them, in screens: a fast flick shows the edge before a frame is drawn.
+ */
+export const SPARE = 0.25;
 
 /** From the drawing to the window. */
 export const px = (page: Page, x: number) => page.width / 2 + x * page.k;

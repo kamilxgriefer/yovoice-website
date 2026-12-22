@@ -1,6 +1,6 @@
 import { Hop, type Field, type Finder, type Part, type Words } from "../elements";
 import { back, clamp, lerp, seg } from "../math";
-import { px, type Act, type Cue, type Now, type Page } from "../page";
+import { SPARE, px, type Act, type Cue, type Now, type Page } from "../page";
 import { CIRCLE_OF_PEOPLE, STANDS } from "../../places";
 
 /**
@@ -8,8 +8,9 @@ import { CIRCLE_OF_PEOPLE, STANDS } from "../../places";
  * Once it fills the window, the magenta closes in one circle into the full
  * stop of the headline, and that is the microphone: night, and the words stay
  * behind in white. `e` is measured in screens from the place where the scene
- * fills the window; it scrolls in on its own, so its parts are placed in their
- * layer, not in the window.
+ * fills the window. It scrolls in on its own, or on a touch screen, where the
+ * layers are fixed, is moved in; so its parts are placed in their layer, not
+ * in the window.
  */
 const CLOSES = [0, 0.3] as const;
 /** #ff3d9a in linear light: what the phone stands in until then. */
@@ -23,6 +24,9 @@ export class GetAct implements Act {
   private readonly microphone: HTMLElement;
   private readonly waves: HTMLElement[];
   private readonly people: Part[];
+  private readonly front: HTMLElement;
+  /** The words in ink, inside the closing colour. */
+  private inked: HTMLElement | null = null;
   /** The full stop in its layer: centre and size. */
   private dot = { x: 0, y: 0, d: 0 };
   private page!: Page;
@@ -36,6 +40,7 @@ export class GetAct implements Act {
     this.microphone = this.stop.firstElementChild as HTMLElement;
     this.waves = [...this.microphone.querySelectorAll<HTMLElement>("i")];
     this.people = CIRCLE_OF_PEOPLE.map(({ id }) => find.part(`circle-${id}`));
+    this.front = this.people[0].node.parentElement!;
   }
 
   layout(page: Page) {
@@ -48,27 +53,41 @@ export class GetAct implements Act {
     inked.querySelectorAll("[id]").forEach((node) => node.removeAttribute("id"));
     inked.inert = true;
     this.field.node.replaceChildren(inked);
+    this.inked = inked;
     const layer = this.words.node.getBoundingClientRect();
     const box = this.stop.getBoundingClientRect();
     this.dot = { x: box.left - layer.left + box.width / 2, y: box.top - layer.top + box.height / 2, d: box.width };
+    // Where the page scrolls the scene in, nothing of what a touch screen needed may stay.
+    if (!page.fixed) this.comeIn(0);
   }
 
   release() {
     this.field.release();
     this.field.node.replaceChildren();
+    this.inked = null;
+    this.front.style.removeProperty("transform");
     this.words.release();
     this.hop.release();
     for (const node of [this.microphone, ...this.waves]) node.removeAttribute("style");
   }
 
+  /** What the scroll does elsewhere. The magenta itself fills the window from the start, under the sheet that leaves it. */
+  private comeIn(below: number) {
+    const place = below > 0 ? `translate3d(0,${below.toFixed(1)}px,0)` : "";
+    this.words.show(1, place);
+    for (const node of [this.inked, this.front]) if (node && node.style.transform !== place) node.style.transform = place;
+  }
+
   draw({ e, time, voice, pose, frame }: Now, cue: Cue) {
     const { page, dot, people } = this;
-    if (e < -1.02) {
+    if (e <= -1 - SPARE) {
       this.field.none();
+      if (page.fixed) this.words.show(0);
       for (const person of people) person.hide();
       return;
     }
     const { width, height, narrow, k } = page;
+    if (page.fixed) this.comeIn(-e * height);
     const shut = seg(e, ...CLOSES);
     cue("mic", shut >= 1);
     if (shut >= 1) this.field.none();

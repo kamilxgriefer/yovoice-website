@@ -312,7 +312,7 @@ test("the moving page keeps every word for whoever reads with the ears", async (
 test("the scene starts only where it may", async () => {
   const stage = await read(STAGE);
   assert.match(stage, /const CALM = "\(prefers-reduced-motion: reduce\)";/);
-  assert.match(stage, /const mayMove = \(\) => !failed && !calm\.matches && room\.matches && !saveData\(\);/);
+  assert.match(stage, /const mayMove = \(\) => !failed && !calm\.matches && room\.matches && !tooLow\(\) && !saveData\(\);/);
   assert.match(stage, /if \(loading \|\| live \|\| waiting \|\| !mayMove\(\)\) return;/);
   assert.match(stage, /if \(gone \|\| !mayMove\(\)\) \{\s*director\.stop\(\);/);
   // After the first paint, and only where both versions look the same.
@@ -349,12 +349,14 @@ test("one loop, which sleeps when nobody can see it or nothing moves", async () 
   // One request at a time, and none after `stop`: a frame drawn then would move the still page.
   assert.match(director, /if \(this\.running && !this\.request\) \{/);
   assert.match(director, /stop\(\) \{\s*this\.running = false;\s*cancelAnimationFrame\(this\.request\);/);
-  assert.match(director, /const covered = y >= this\.tops\.rules && y \+ page\.height <= this\.tops\.get;/);
+  assert.match(director, /const covered = y >= this\.tops\.rules \+ SPARE \* page\.height && y \+ \(1 \+ SPARE\) \* page\.height <= this\.tops\.get;/);
   assert.match(director, /if \(paused && place === this\.drew && !this\.engine\.dirty\) \{/);
   assert.match(director, /const SHARPNESS = \[1\.75, 1\.25, 1\];/);
   // A phone that saves power draws 30 frames a second. That is its clock, not a slow graphics card.
   const slowest = Number(/const SLOW_FRAME = 1000 \/ (\d+);/.exec(director)?.[1]);
-  assert.ok(slowest > 0 && slowest < 29, `${slowest} frames a second`);
+  assert.ok(slowest > 0 && slowest < 25, `${slowest} frames a second`);
+  // Nor are the few it misses: what counts is how many frames are slow, not their average.
+  assert.match(director, /this\.slow \+= \(Number\(passed > SLOW_FRAME\) - this\.slow\) \* 0\.03;/);
 });
 
 test("the deck's switch pauses everything, and there is no second one", async () => {
@@ -420,7 +422,9 @@ test("the header has no ground at the top, a dark one after it, and stays solid 
   assert.ok(block.indexOf("@media (scripting: enabled) {") < block.indexOf("header[data-home="));
   // Before that block only the column knows the page: header, headlines and footer stand on one left edge.
   const before = css.slice(0, css.indexOf("/* The header on the homepage"));
-  assert.deepEqual(before.match(/[^\n]*header\[data-home[^\n]*/g), [":root:has(header[data-home]) { --frame: var(--home-frame); }"]);
+  assert.match(before, /\n:root:has\(header\[data-frame="home"\]\) \{ --frame: var\(--home-frame\); \}/);
+  // By what never changes: the header's own attribute does with the first scroll, and would style the whole page again.
+  assert.doesNotMatch(css, /:root:has\(header\[data-home/);
   assert.match(header, /px-\[var\(--edge\)\]/);
   assert.match(await read(CSS), /--cw: min\(100cqw - 2 \* var\(--gutter\), var\(--home-frame\)\);/);
 });

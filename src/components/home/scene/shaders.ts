@@ -261,6 +261,8 @@ ${ROUNDED_BOX}
 ${LIGHT}
 void main() {
   float d = max(rbox(vP, vec2(${f(BODY_WIDTH / 2)}, .5), ${f(BODY.radius)}), 0.);
+  // No light reaches this far, and it is most of the window.
+  if (d >= .25) { o = vec4(0.); return; }
   // Lit from the nearest point of the edge. Light spreads as it leaves it, so
   // its colours run into each other.
   vec2 b = vec2(${f(BODY_WIDTH / 2)}, .5), nearest = clamp(vP, -b, b);
