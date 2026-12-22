@@ -294,9 +294,12 @@
     column-gap: 4.5rem;
   }
   .screens { grid-column: 2; grid-row: 1 / span 2; }
-  .window { width: calc(100% + var(--edge-out) + 12rem); margin-left: 0; border-radius: 1.75rem; }
-  .phone { position: absolute; top: 7.5rem; left: -2.5rem; width: 19rem; margin: 0; border-width: .5rem; border-radius: 3rem; }
-  .phone img { border-radius: 2.5rem; }
+  /* Wider than its column, yet whole: the capture's chat panel sits on the
+     right, so running past the viewport's edge would cut it mid-sentence. */
+  .window { width: calc(100% + var(--edge-out) - 2rem); margin-left: 0; border-radius: 1.75rem; }
+  /* Low and small enough to leave the server's name in the capture's sidebar. */
+  .phone { position: absolute; top: 11rem; left: -3.5rem; width: 16rem; margin: 0; border-width: .5rem; border-radius: 2.75rem; }
+  .phone img { border-radius: 2.25rem; }
 }
 
 /* Opening a room: its colour spreads from its own door, and the screens come
