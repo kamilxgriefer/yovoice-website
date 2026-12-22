@@ -1,4 +1,3 @@
-import { FirebaseError } from "firebase/app";
 import { httpsCallable } from "firebase/functions";
 
 import { getFirebaseFunctions } from "@/lib/firebase/functions";
@@ -21,34 +20,7 @@ export async function call<Req, Res>(name: string, data: Req): Promise<Res> {
   return result.data;
 }
 
-/** A Polish sentence for a failed call; never shows a raw stack. */
-export function adminErrorMessage(error: unknown): string {
-  if (error instanceof FirebaseError) {
-    const code = error.code.replace(/^functions\//, "");
-    switch (code) {
-      case "permission-denied":
-        return "Twoja rola nie pozwala na tę akcję. Jeśli rola się zmieniła, odśwież sesję.";
-      case "unauthenticated":
-        return "Sesja wygasła. Zaloguj się ponownie.";
-      case "aborted":
-        return "Ktoś inny właśnie się tym zajmuje. Odśwież i spróbuj ponownie.";
-      case "failed-precondition":
-        return error.message || "Ten stan już się zmienił. Odśwież widok.";
-      case "not-found":
-        return "Nie znaleziono. Mogło zostać usunięte.";
-      case "invalid-argument":
-        return error.message || "Sprawdź wpisane dane.";
-      case "resource-exhausted":
-        return "Za dużo prób naraz. Odczekaj chwilę.";
-      case "unavailable":
-      case "deadline-exceeded":
-        return "Serwer nie odpowiada. Sprawdź połączenie i spróbuj ponownie.";
-      default:
-        return error.message || "Coś poszło nie tak. Spróbuj ponownie.";
-    }
-  }
-  return "Coś poszło nie tak. Spróbuj ponownie.";
-}
+export { actionFailure, adminErrorMessage, needsFreshSignIn, type ActionMessage } from "@/lib/admin/errors";
 
 // ---------------------------------------------------------------- staff
 

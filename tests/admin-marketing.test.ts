@@ -357,8 +357,11 @@ describe("growth workspace wiring", () => {
   test("a change that needs a fresh sign-in offers one instead of a dead end", () => {
     const view = read("src/components/admin/integrations-view.tsx");
     assert.match(view, /needsFreshSignIn/);
-    assert.match(view, /Zaloguj ponownie/);
-    assert.match(view, /\/login\?redirect=/);
+    assert.match(view, /<FreshSignInNotice>/);
+    // The offer itself is shared by every console view (fresh-sign-in.tsx).
+    const offer = read("src/components/admin/fresh-sign-in.tsx");
+    assert.match(offer, /Zaloguj ponownie/);
+    assert.match(offer, /\/login\?redirect=/);
   });
 
   test("owner-only controls are drawn only for the capability the server sent", () => {

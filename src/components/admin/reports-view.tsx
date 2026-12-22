@@ -14,6 +14,7 @@ import {
 } from "firebase/firestore";
 
 import { useAdmin } from "@/components/admin/admin-shell";
+import { ActionNotice } from "@/components/admin/fresh-sign-in";
 import {
   Chip,
   EmptyBlock,
@@ -32,7 +33,9 @@ import {
   type Tone,
 } from "@/components/admin/ui";
 import {
+  actionFailure,
   adminErrorMessage,
+  type ActionMessage,
   applySanction,
   fetchReportHistory,
   moderateReport,
@@ -296,7 +299,7 @@ function ReportDetail({ report }: { report: Report }) {
   const [resolution, setResolution] = useState<ReportResolution>("warningIssued");
   const [dismissal, setDismissal] = useState<ReportResolution>("notAViolation");
   const [busy, setBusy] = useState<string | null>(null);
-  const [message, setMessage] = useState<{ tone: "success" | "danger"; text: string } | null>(null);
+  const [message, setMessage] = useState<ActionMessage | null>(null);
   const [history, setHistory] = useState<ReportHistoryEvent[] | null>(null);
   const [historyError, setHistoryError] = useState<string | null>(null);
   const [reportedName, setReportedName] = useState<string | null>(null);
@@ -342,7 +345,7 @@ function ReportDetail({ report }: { report: Report }) {
       });
       setNote("");
     } catch (e) {
-      setMessage({ tone: "danger", text: adminErrorMessage(e) });
+      setMessage(actionFailure(e));
     } finally {
       setBusy(null);
     }
@@ -404,9 +407,7 @@ function ReportDetail({ report }: { report: Report }) {
         </Notice>
       ) : null}
 
-      {message ? (
-        <Notice tone={message.tone === "success" ? "success" : "danger"}>{message.text}</Notice>
-      ) : null}
+      <ActionNotice message={message} />
 
       {actions.claim || actions.release || actions.resolve || actions.dismiss ? (
         <div className="flex flex-col gap-3">
@@ -532,7 +533,7 @@ export function AccountSanctions({ uid, name }: { uid: string; name: string | nu
   const [hours, setHours] = useState<number>(options[0]?.hours ?? 1);
   const [reason, setReason] = useState("");
   const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState<{ tone: "success" | "danger"; text: string } | null>(null);
+  const [message, setMessage] = useState<ActionMessage | null>(null);
 
   if (!capabilities.warnUsers && !capabilities.suspendUsers) return null;
 
@@ -557,7 +558,7 @@ export function AccountSanctions({ uid, name }: { uid: string; name: string | nu
       }
       setReason("");
     } catch (e) {
-      setMessage({ tone: "danger", text: adminErrorMessage(e) });
+      setMessage(actionFailure(e));
     } finally {
       setBusy(false);
     }
@@ -617,7 +618,7 @@ export function AccountSanctions({ uid, name }: { uid: string; name: string | nu
           <input value={reason} onChange={(e) => setReason(e.target.value)} maxLength={500} className={fieldClass} />
         </span>
       </label>
-      {message ? <Notice tone={message.tone === "success" ? "success" : "danger"}>{message.text}</Notice> : null}
+      <ActionNotice message={message} />
       <button
         type="button"
         disabled={busy}
