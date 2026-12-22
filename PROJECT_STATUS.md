@@ -9,7 +9,7 @@ referenced from navigation or the footer exists, has real content, and
 every link/CTA resolves to something real. This document tracks what
 changed in this pass and what's intentionally deferred.
 
-## Sign-in pages in the app's look, and one sign-in for both (December 21, 2026) — branch `feat/one-login-wstega`, NOT merged, NOT deployed
+## Sign-in pages in the app's look, and one sign-in for both (December 21, 2026) — live since December 22, 2026 (`e5a540e`)
 
 Owner's choices of 2026-12-21: look "C · Wstęga" and a one-time code for the
 sign-in (app repo ADR-286).
@@ -30,12 +30,11 @@ sign-in (app repo ADR-286).
   `#yo_handoff=<code>`. Any failure, a wait over four seconds, an older
   session or a preview domain gives the plain launch. Pure helpers and their
   tests: `src/lib/auth/session-handoff.ts`, `tests/session-handoff.test.ts`.
-- **Before this ships.** The backend and the app from the app repo go first
-  (order in the app repo's `docs/DEPLOYMENT.md`, "Sign-in hand-off"); until
-  then the call fails and the launch is the plain one. `/cookies` describes
+- **Shipped** after the backend and the app (record in the app repo's
+  `docs/DEPLOYMENT.md`, "Sign-in hand-off"). `/cookies` describes
   sign-in storage in general terms and does not mention carrying the sign-in
   to `app.yovoice.app`; the owner decides whether to add a sentence. Not
-  tested end to end in a browser against emulators or production.
+  yet tested end to end with a real sign-in on production.
 
 ## Weather on Start: policy and the search switch (December 20, 2026)
 
