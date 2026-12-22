@@ -1,35 +1,108 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { readFile, readdir } from "node:fs/promises";
 import test from "node:test";
 
-test("website semantic colours stay aligned with the Flutter Dark palette", async () => {
-  const css = await readFile("src/app/globals.css", "utf8");
+/** The declarations of the first `:root` block, the site's one palette. */
+function rootTokens(css: string): Map<string, string> {
+  const start = css.indexOf(":root {");
+  const block = css.slice(start, css.indexOf("\n}", start)).replace(/\/\*[\s\S]*?\*\//g, "");
+  return new Map([...block.matchAll(/(--[\w-]+):\s*([^;]+);/g)].map(([, name, value]) => [name, value.trim().toLowerCase()]));
+}
 
-  for (const token of [
-    "--background: #080711",
-    "--background-top: #130a22",
-    "--surface: #17121f",
-    "--surface-muted: #100d18",
-    "--surface-raised: #21192b",
-    "--surface-sunken: #0c0814",
-    "--primary: #7b2ff7",
-    "--secondary: #c026ff",
-    "--brand-cyan: #5ce1e6",
-    "--navigation-surface: #17111f",
-    "--navigation-outline: #725c86",
-    "--navigation-inactive: #9189a6",
-    "--focus: #d986ff",
-    "--success-surface: #10271c",
-    "--success: #57d99a",
-    "--warning-surface: #2e2410",
-    "--warning: #ffc94d",
-    "--info-surface: #102337",
-    "--info: #6fc3ff",
-    "--danger-surface: #32131d",
-    "--error: #ffb3be",
-  ]) {
-    assert.match(css.toLowerCase(), new RegExp(token.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
+function contrast(a: string, b: string): number {
+  const luminance = (hex: string) => {
+    const [r, g, bl] = [1, 3, 5].map((at) => {
+      const c = Number.parseInt(hex.slice(at, at + 2), 16) / 255;
+      return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * bl;
+  };
+  const [light, dark] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (light + 0.05) / (dark + 0.05);
+}
+
+test("website semantic colours stay aligned with the Flutter Dark palette (Kinetyka)", async () => {
+  const tokens = rootTokens(await readFile("src/app/globals.css", "utf8"));
+
+  for (const [name, value] of Object.entries({
+    "--background": "#0b0420",
+    "--background-top": "#170a33",
+    "--foreground": "#f7f3ff",
+    "--surface": "#160c2e",
+    "--surface-muted": "#100726",
+    "--surface-raised": "#21143f",
+    "--surface-sunken": "#08031a",
+    "--primary": "#ff3d9a",
+    "--secondary": "#ff9a3d",
+    "--audio": "#3de0ff",
+    "--ink": "#211629",
+    "--accent": "#ff7ab8",
+    "--border": "#33275a",
+    "--border-strong": "#7a6ba8",
+    "--text-secondary": "#bcb3d6",
+    "--text-tertiary": "#9a90b8",
+    "--navigation-surface": "#150b2c",
+    "--navigation-outline": "#6e5c9c",
+    "--navigation-inactive": "#968cb6",
+    "--focus": "#3de0ff",
+    "--live": "#ff335c",
+    "--success-surface": "#10271c",
+    "--success": "#57d99a",
+    "--warning-surface": "#2e2410",
+    "--warning": "#ffc94d",
+    "--info-surface": "#102337",
+    "--info": "#6fc3ff",
+    "--danger-surface": "#32131d",
+    "--error": "#ffb3be",
+  })) {
+    assert.equal(tokens.get(name), value, name);
   }
+});
+
+test("text on the voice colours is ink, and every text token passes on every surface", async () => {
+  const css = await readFile("src/app/globals.css", "utf8");
+  const tokens = rootTokens(css);
+  const hex = (name: string) => tokens.get(name) ?? assert.fail(name);
+
+  for (const fill of ["--primary", "--secondary", "--audio"]) {
+    assert.ok(contrast(hex("--ink"), hex(fill)) >= 4.5, `ink on ${fill}`);
+  }
+  for (const text of ["--foreground", "--text-secondary", "--text-tertiary", "--accent"]) {
+    for (const surface of ["--background", "--background-top", "--surface", "--surface-muted", "--surface-raised", "--surface-sunken"]) {
+      assert.ok(contrast(hex(text), hex(surface)) >= 4.5, `${text} on ${surface}`);
+    }
+  }
+  // The edge of a control has to be seen (WCAG 1.4.11).
+  assert.ok(contrast(hex("--border-strong"), hex("--background")) >= 3);
+
+  for (const selector of ["premium-button", "chip-active", "release-build-orb"]) {
+    const rule = new RegExp(`\\.${selector} \\{([^}]*)\\}`).exec(css)?.[1] ?? assert.fail(selector);
+    assert.match(rule, /background: var\(--(?:primary|action)\);/);
+    assert.match(rule, /color: var\(--ink\);/);
+  }
+  // The same for text set on it with utility classes, as on Premium's badge.
+  const files = (await readdir("src", { recursive: true })).filter((file) => file.endsWith(".tsx"));
+  assert.ok(files.length > 50);
+  for (const file of files) {
+    for (const [classes] of (await readFile(`src/${file}`, "utf8")).matchAll(/"[^"\n]*\bbg-\[var\(--(?:primary|secondary|audio)\)\](?!\/)[^"\n]*"/g)) {
+      assert.doesNotMatch(classes, /\btext-white\b/, `${file}: ${classes}`);
+    }
+  }
+});
+
+test("one family and one headline scale for the whole site", async () => {
+  const [css, layout] = await Promise.all([
+    readFile("src/app/globals.css", "utf8"),
+    readFile("src/app/layout.tsx", "utf8"),
+  ]);
+  assert.match(layout, /bricolage-grotesque-latin\.woff2/);
+  assert.doesNotMatch(layout, /next\/font\/google/);
+  assert.doesNotMatch(css, /--font-inter/);
+  for (const name of ["hero", "page", "section", "card"]) {
+    assert.match(css, new RegExp(`--type-${name}: clamp\\(`));
+    assert.match(css, new RegExp(`font-size: var\\(--type-${name}\\)`));
+  }
+  assert.match(css, /font-stretch: 75%;\s*font-weight: 800;/);
 });
 
 test("release states and global keyboard focus use semantic tokens", async () => {

@@ -1,50 +1,81 @@
-"use client";
+import type { ReactNode } from "react";
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 
-import { useState } from "react";
-import { ChevronDown } from "lucide-react";
+import { OpenLinkedAnswer } from "@/components/marketing/open-linked-answer";
+import { SectionNav } from "@/components/marketing/section-nav";
 
-export type FaqItem = { question: string; answer: string };
-export type FaqGroup = { title: string; items: FaqItem[] };
+import s from "./faq-accordion.module.css";
 
+export type FaqItem = {
+  /** The answer's address on the page: /faq#id opens it. */
+  id: string;
+  question: string;
+  answer: string;
+  links?: { href: string; label: string }[];
+};
+export type FaqGroup = { id: string; title: string; items: FaqItem[] };
+
+/**
+ * Questions and answers as native <details>, set like a conversation: the
+ * question in the headline voice, the answer as the message that comes back.
+ * Everything is in the HTML and opens without a script. The id sits on the
+ * answer, inside its <details>, because that is what makes a browser open
+ * the question for a link such as /faq#delete-account.
+ */
 export function FaqAccordion({ groups }: { groups: FaqGroup[] }) {
-  const [openId, setOpenId] = useState<string | null>(null);
-
   return (
-    <div className="mx-auto max-w-3xl space-y-12">
-      {groups.map((group) => (
-        <div key={group.title}>
-          <h2 className="eyebrow">
-            {group.title}
-          </h2>
-          {/* No `overflow-hidden`: the rows have no fill to clip at the corners,
-              and clipping would cut the question buttons' 4px-offset focus
-              ring down to a hairline. */}
-          <div className="panel mt-4 divide-y divide-[var(--border)]">
-            {group.items.map((item) => {
-              const id = `${group.title}-${item.question}`;
-              const isOpen = openId === id;
-              return (
-                <div key={id}>
-                  <button
-                    type="button"
-                    onClick={() => setOpenId(isOpen ? null : id)}
-                    aria-expanded={isOpen}
-                    className="focus-ring flex min-h-14 w-full items-center justify-between gap-4 px-5 py-4 text-left sm:px-6"
-                  >
-                    <span className="text-[15px] font-semibold text-[var(--foreground)]">{item.question}</span>
-                    <ChevronDown
-                      className={`size-4 shrink-0 text-[var(--text-tertiary)] transition-transform ${isOpen ? "rotate-180" : ""}`}
-                    />
-                  </button>
-                  {isOpen ? (
-                    <p className="px-5 pb-5 text-sm leading-[1.6] text-[var(--text-secondary)] sm:px-6">{item.answer}</p>
-                  ) : null}
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      ))}
+    <div className={`frame ${s.layout}`}>
+      <OpenLinkedAnswer />
+      <div className={s.aside}>
+        <SectionNav label="Topics" items={groups.map(({ id, title }) => ({ id, title }))} />
+      </div>
+
+      <div className={s.groups}>
+        {groups.map((group) => (
+          <section key={group.id} id={group.id} aria-labelledby={`${group.id}-heading`} className={s.group}>
+            <h2 id={`${group.id}-heading`} className="display-section">{group.title}</h2>
+            <div className={s.items}>
+              {group.items.map((item) => (
+                <details key={item.id} className={s.item}>
+                  <summary className={`${s.question} focus-ring`}>
+                    <h3 className="display-card">{item.question}</h3>
+                    <span className={s.mark} aria-hidden="true" />
+                  </summary>
+                  <div id={item.id} className={s.answer}>
+                    <div className={s.bubble}>
+                      <p>{withAddresses(item.answer)}</p>
+                      {item.links ? (
+                        <ul className={s.links}>
+                          {item.links.map(({ href, label }) => (
+                            <li key={href}>
+                              <Link href={href} className={`link-accent focus-ring ${s.link}`}>
+                                {label}
+                                <ArrowRight className="arrow-nudge size-4 shrink-0" aria-hidden="true" />
+                              </Link>
+                            </li>
+                          ))}
+                        </ul>
+                      ) : null}
+                    </div>
+                  </div>
+                </details>
+              ))}
+            </div>
+          </section>
+        ))}
+      </div>
     </div>
+  );
+}
+
+/** The e-mail addresses an answer names become links; its words stay as written. */
+function withAddresses(answer: string): ReactNode[] {
+  return answer.split(/([a-z]+@yovoice\.app)/g).map((part, index) =>
+    index % 2 === 1 ? (
+      <a key={index} href={`mailto:${part}`} className={`link-accent focus-ring ${s.address}`}>{part}</a>
+    ) : (
+      part
+    ),
   );
 }

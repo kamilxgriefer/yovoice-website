@@ -1,5 +1,10 @@
 # Current-UI captures — `public/screenshots/current/`
 
+> **Since 2026-12-22 every page shows YO Voice 3.9.5 (51)** from
+> `public/screenshots/build-51/`. Those captures have their own recipe,
+> `tools/capture-app-screens.md`. The rest of this file is the record of the
+> 3.0.0 (34) frames.
+
 Provenance for the screenshots the homepage, /servers and /updates render. This file
 deliberately lives outside `public/`: `tests/servers-landing.test.ts` fails if
 any `.md` appears under `public/screenshots`, because provenance is for us,

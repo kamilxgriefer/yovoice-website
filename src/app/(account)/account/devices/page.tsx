@@ -4,6 +4,8 @@ import { Monitor } from "lucide-react";
 
 import { useAuth } from "@/hooks/use-auth";
 
+import s from "../account.module.css";
+
 export default function DevicesPage() {
   const { user, signOut } = useAuth();
   if (!user) return null;
@@ -14,21 +16,18 @@ export default function DevicesPage() {
 
   return (
     <div>
-      <h1 className="text-2xl font-bold">Devices & Sessions</h1>
-      <p className="mt-1 text-sm text-text-tertiary">
-        Per-device session management isn&apos;t available yet — this needs a
-        backend session registry we haven&apos;t built. For now you can see
-        and end this browser session.
+      <h1 className="display-section">Devices & sessions</h1>
+      <p className={s.lead}>
+        You can see and end the session in this browser. A list of your other
+        devices isn&apos;t available here yet.
       </p>
 
       <div className="panel mt-6 flex flex-wrap items-center justify-between gap-4 p-5 sm:p-6">
         <div className="flex items-center gap-4">
-          <div className="icon-tile">
-            <Monitor className="size-5" strokeWidth={1.8} aria-hidden="true" />
-          </div>
+          <Monitor className="size-7 shrink-0 text-accent" strokeWidth={1.6} aria-hidden="true" />
           <div>
-            <p className="font-semibold">This browser</p>
-            <p className="mt-1 text-xs text-text-tertiary">Last sign-in: {lastSignIn}</p>
+            <p className="text-lg font-semibold">This browser</p>
+            <p className="mt-1 text-[.9375rem] text-text-secondary">Last sign-in: {lastSignIn}</p>
           </div>
         </div>
         <button

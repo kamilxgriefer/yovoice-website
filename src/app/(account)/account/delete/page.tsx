@@ -24,6 +24,8 @@ import {
 } from "@/lib/account/account-deletion";
 import { getFirebaseFunctions } from "@/lib/firebase/functions";
 
+import s from "../account.module.css";
+
 export default function DeleteAccountPage() {
   const { user } = useAuth();
   // The account layout renders its own loading state and redirects a signed
@@ -35,8 +37,8 @@ export default function DeleteAccountPage() {
   return (
     <div className="space-y-6">
       <header>
-        <h1 className="text-2xl font-bold">Delete account</h1>
-        <p className="mt-1 max-w-2xl text-sm leading-6 text-text-secondary">
+        <h1 className="display-section">Delete account</h1>
+        <p className={s.lead}>
           Deleting your YO Voice account is permanent. Read what happens, then
           confirm it is you.
         </p>
@@ -69,17 +71,17 @@ function Consequences() {
         <div className="min-w-0">
           <h2
             id="deletion-consequences-heading"
-            className="text-lg font-bold text-white"
+            className="display-card"
           >
             What deleting your account removes
           </h2>
-          <p className="mt-1 text-sm leading-6 text-text-secondary">
+          <p className="mt-1 text-base leading-relaxed text-text-secondary">
             {deletionTiming.headline} There is no undo, and no recovery window.
           </p>
         </div>
       </div>
 
-      <ul className="mt-5 space-y-3 text-sm leading-6 text-text-secondary">
+      <ul className="mt-5 space-y-3 text-base leading-relaxed text-text-secondary">
         {DELETION_REMOVES.map((item) => (
           <li key={item} className="flex gap-3">
             <span
@@ -92,10 +94,10 @@ function Consequences() {
       </ul>
 
       <details className="mt-5 border-t border-border pt-4">
-        <summary className="focus-ring cursor-pointer rounded-lg text-sm font-semibold text-white">
+        <summary className="focus-ring cursor-pointer rounded-lg text-base font-semibold text-[var(--foreground)]">
           What we keep, and why
         </summary>
-        <ul className="mt-3 space-y-3 text-sm leading-6 text-text-secondary">
+        <ul className="mt-3 space-y-3 text-base leading-relaxed text-text-secondary">
           {deletionRetains.map((entry) => (
             <li key={entry.item}>
               <span className="font-semibold text-text-secondary">{entry.item}</span>{" "}
@@ -105,12 +107,12 @@ function Consequences() {
         </ul>
       </details>
 
-      <p className="mt-5 text-sm leading-6 text-text-secondary">
+      <p className="mt-5 text-base leading-relaxed text-text-secondary">
         The same list, with the full detail and the contact for a manual
         request, is on{" "}
         <Link
           href={PUBLIC_DELETION_PATH}
-          className="focus-ring link-accent rounded font-semibold underline underline-offset-4"
+          className="focus-ring link-accent rounded font-semibold underline! underline-offset-4"
         >
           the public deletion page
         </Link>
@@ -134,12 +136,12 @@ function ProviderAccountPanel() {
     >
       <h2
         id="deletion-provider-heading"
-        className="flex items-center gap-2 text-lg font-bold text-white"
+        className="display-card flex items-center gap-3"
       >
         <ShieldAlert className="size-5 text-warning" aria-hidden="true" />
         This account has no password to confirm with
       </h2>
-      <p className="mt-2 text-sm leading-6 text-text-secondary">
+      <p className="mt-2 text-base leading-relaxed text-text-secondary">
         It signs in with Google or with Apple. Deleting an account here needs a
         password, so use the YO Voice app, or write to us and we will do it for
         you.
@@ -163,14 +165,14 @@ function RequestByEmailPanel() {
     >
       <h2
         id="deletion-request-heading"
-        className="text-lg font-bold text-white"
+        className="display-card"
       >
         Ask us to delete this account
       </h2>
-      <p className="mt-2 text-sm leading-6 text-text-secondary">
+      <p className="mt-2 text-base leading-relaxed text-text-secondary">
         {deletionTiming.detail}
       </p>
-      <p className="mt-3 text-sm leading-6 text-text-secondary">
+      <p className="mt-3 text-base leading-relaxed text-text-secondary">
         Send the email from the address on this account so we can tell it is
         you. We never ask for your password by email.
       </p>
@@ -281,17 +283,17 @@ function DeleteAccountForm() {
         aria-labelledby="deletion-done-heading"
         className="panel p-5 sm:p-8"
       >
-        <h2 id="deletion-done-heading" className="text-lg font-bold text-white">
+        <h2 id="deletion-done-heading" className="display-card">
           Deletion started
         </h2>
-        <p role="status" className="mt-2 text-sm leading-6 text-text-secondary">
+        <p role="status" className="mt-2 text-base leading-relaxed text-text-secondary">
           {confirmation}
         </p>
-        <p className="mt-3 text-sm leading-6 text-text-secondary">
+        <p className="mt-3 text-base leading-relaxed text-text-secondary">
           Taking you to{" "}
           <Link
             href={PUBLIC_DELETION_PATH}
-            className="focus-ring link-accent rounded font-semibold underline underline-offset-4"
+            className="focus-ring link-accent rounded font-semibold underline! underline-offset-4"
           >
             the deletion page
           </Link>
@@ -306,10 +308,10 @@ function DeleteAccountForm() {
       aria-labelledby="deletion-confirm-heading"
       className="panel p-5 [overflow-wrap:anywhere] sm:p-8"
     >
-      <h2 id="deletion-confirm-heading" className="text-lg font-bold text-white">
+      <h2 id="deletion-confirm-heading" className="display-card">
         Confirm it is you
       </h2>
-      <p className="mt-2 text-sm leading-6 text-text-secondary">
+      <p className="mt-2 text-base leading-relaxed text-text-secondary">
         Enter your current password. We ask again even though you are signed in,
         because deleting an account cannot be undone.
       </p>
@@ -329,7 +331,7 @@ function DeleteAccountForm() {
         <div>
           <label
             htmlFor={passwordId}
-            className="text-xs font-semibold uppercase tracking-wide text-text-secondary"
+            className="field-label"
           >
             Current password
           </label>
@@ -362,7 +364,7 @@ function DeleteAccountForm() {
             }}
             className="focus-ring mt-0.5 size-5 shrink-0 accent-[var(--error)]"
           />
-          <label htmlFor={confirmId} className="text-sm leading-6 text-text-secondary">
+          <label htmlFor={confirmId} className="text-base leading-relaxed text-text-secondary">
             I understand that my account and the data listed above are deleted
             permanently, and that this cannot be undone.
           </label>
@@ -377,11 +379,11 @@ function DeleteAccountForm() {
           {submitting ? "Deleting your account…" : "Delete my account permanently"}
         </button>
 
-        <p className="text-xs leading-5 text-text-secondary">
+        <p className="text-[.9375rem] leading-relaxed text-text-secondary">
           Prefer to ask a person?{" "}
           <a
             href={DELETION_REQUEST_MAILTO}
-            className="focus-ring link-accent rounded font-semibold underline underline-offset-4"
+            className="focus-ring link-accent rounded font-semibold underline! underline-offset-4"
           >
             Email {PRIVACY_MAILBOX}
           </a>

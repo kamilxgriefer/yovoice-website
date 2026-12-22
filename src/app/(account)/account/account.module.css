@@ -1,0 +1,63 @@
+/* The account area: the same edge, headline voice and field as the site. */
+/* Large text: an address or a long word wraps instead of widening the page. */
+.account { font-size: 1rem; overflow-wrap: anywhere; }
+.account :global(:is(.premium-button, .premium-button-secondary)) { max-width: 100%; padding-inline: min(1.25rem, 20px); }
+.account :global(.field-label) { font-size: .9375rem; }
+.account :global(.status-alert) { font-size: 1rem; }
+.account :global(.glass-field):has(input:read-only) { border-color: var(--border); background: var(--surface-muted); }
+.account :global(.glass-field__input):read-only { cursor: not-allowed; color: var(--text-secondary); -webkit-text-fill-color: var(--text-secondary); }
+
+.content { min-width: 0; }
+.lead { max-width: 38rem; margin-top: 1rem; font-size: 1.0625rem; line-height: 1.6; color: var(--text-secondary); text-wrap: pretty; }
+
+/* A row of pages on a phone, wrapping, so nothing hides off its edge; a
+   column beside the page on a wide screen, staying in view. */
+.nav { display: flex; flex-wrap: wrap; gap: .5rem; }
+.nav a, .nav button { border-color: var(--border); }
+@media (min-width: 64rem) {
+  .nav { position: sticky; top: calc(var(--header-height) + 2rem); flex-direction: column; align-self: start; gap: .25rem; }
+  .nav a, .nav button { border-color: transparent; }
+  .nav a[aria-current="page"] { border-color: var(--border-strong); }
+  .content { padding-left: clamp(0rem, 3vw, 3rem); }
+}
+@media (max-width: 63.99rem) { .nav a[aria-current="page"] { border-color: var(--foreground); } }
+
+/* One setting per row, on a hairline. */
+.rows { margin-top: 1rem; border-top: 1px solid var(--border); }
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  border-bottom: 1px solid var(--border);
+  padding-block: .75rem;
+  font-size: 1.125rem;
+  line-height: 1.4;
+  color: var(--foreground);
+}
+
+.switch { position: relative; flex: none; width: 3.25rem; height: 2.75rem; border-radius: 999px; }
+.switch:disabled { opacity: .5; }
+.switch > span {
+  position: absolute;
+  inset: .5rem 0;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: var(--surface-raised);
+  transition: background-color .2s ease, border-color .2s ease;
+}
+/* The knob is a border, so forced colours keep it. Off: a light knob on the
+   dark track. On: an ink knob on magenta, never white on it. */
+.switch > span::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: .1875rem;
+  border: .625rem solid var(--foreground);
+  border-radius: 999px;
+  translate: 0 -50%;
+  transition: translate .2s ease, border-color .2s ease;
+}
+.switch[aria-checked="true"] > span { border-color: var(--primary); background: var(--primary); }
+.switch[aria-checked="true"] > span::after { border-color: var(--ink); translate: 1.5rem -50%; }
+@media (prefers-reduced-motion: reduce) { .switch > span, .switch > span::after { transition: none; } }

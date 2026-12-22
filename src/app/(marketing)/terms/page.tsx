@@ -226,7 +226,6 @@ export default function TermsPage() {
   return (
     <>
       <PageHero
-        eyebrow="Legal"
         title="Terms of Service"
         description="The rules that keep YO Voice fair, safe and usable for everyone."
       />

@@ -1,24 +1,21 @@
 /**
- * The three steps of the homepage's How it works, shared by its static
- * layout and its scroll-cinema stage so both say exactly the same thing.
- *
- * Every sentence describes what the app's `main` does today (app ADR-268,
- * ADR-269): Record in the middle of the dock opens the conversation picker
- * and then that conversation's recorder; the voice message lands in the
- * one-to-one chat; the other person plays it and can answer by voice.
+ * The three steps of recording, in the order the app has them today (app
+ * ADR-274, ADR-278): Record in the middle of the bar opens the microphone,
+ * the people you can send to stand around the button while you talk, and a tap
+ * on one of them sends it. The homepage sets the titles as large as the page.
  */
 export const HOW_IT_WORKS_STEPS = [
   {
-    title: "Record",
-    body: "Press Record in the middle of the bar, pick who it's for and say it. No typing.",
+    title: "Press",
+    body: "Press Record, then the microphone.",
   },
   {
-    title: "Send it",
-    body: "It lands in your chat with that person, ready when they are.",
+    title: "Say it",
+    body: "Up to a minute, in your own voice.",
   },
   {
-    title: "Listen",
-    body: "Hear the people you know instead of a wall of text, and answer with your voice too.",
+    title: "Send",
+    body: "Tap who it's for. Gone. No typing.",
   },
 ] as const;
 

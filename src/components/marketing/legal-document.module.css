@@ -1,0 +1,120 @@
+.layout {
+  display: grid;
+  padding-top: clamp(1rem, 3vw, 2.5rem);
+  padding-bottom: clamp(5rem, 9vw, 9rem);
+}
+.aside { display: none; }
+/* 68 characters of this face at 17 px; `ch` is the width of its wide zero. */
+.document { min-width: 0; max-width: 38.5rem; font-size: 1.0625rem; }
+.updated { margin-bottom: .75rem; font-size: 1.0625rem; font-weight: 600; color: var(--text-tertiary); }
+
+.section { padding-top: clamp(3rem, 5vw, 4.5rem); scroll-margin-top: 0; }
+.body {
+  margin-top: 1rem;
+  font-size: 1.0625rem;
+  line-height: 1.7;
+  color: var(--text-secondary);
+  overflow-wrap: break-word;
+  text-wrap: pretty;
+}
+.body > * + * { margin-top: 1.125rem; }
+.body :is(ul, ol) { padding-left: 1.375rem; }
+.body li { padding-left: .25rem; }
+.body li + li { margin-top: .75rem; }
+.body li::marker { color: var(--text-tertiary); }
+.body a:focus-visible { border-radius: 4px; }
+
+/* On a phone the contents fold into one row above the text. */
+.contents { margin-top: 2rem; border-block: 1px solid var(--border); }
+.contents summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 3.5rem;
+  border-radius: 8px;
+  list-style: none;
+  font-size: 1.0625rem;
+  font-weight: 650;
+  color: var(--foreground);
+  cursor: pointer;
+}
+.contents summary::-webkit-details-marker { display: none; }
+.contents summary::after {
+  content: "";
+  width: .625rem;
+  height: .625rem;
+  margin-right: .375rem;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  rotate: 45deg;
+  translate: 0 -.1875rem;
+  transition: rotate .25s ease, translate .25s ease;
+}
+.contents[open] summary::after { rotate: 225deg; translate: 0 .1875rem; }
+.contents ul { padding-bottom: 1rem; }
+.contents a {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  border-radius: 8px;
+  padding-block: .375rem;
+  font-size: 1.0625rem;
+  line-height: 1.35;
+  color: var(--text-secondary);
+}
+
+/* The page's length as a voice message. */
+.played { position: relative; width: 100%; margin-bottom: 1.25rem; }
+.wave { display: flex; align-items: center; justify-content: space-between; height: 2.75rem; }
+.wave > span { width: 3px; height: calc(var(--h) * 100%); border-radius: 999px; background: var(--border-strong); opacity: .55; }
+.voice {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(0 100% 0 0);
+}
+/* One gradient across the whole message, not one per bar. */
+.voice > span { background: var(--bar, var(--primary)); opacity: 1; }
+.voice > span:nth-child(n+4) { --bar: color-mix(in srgb, var(--secondary) 25%, var(--primary)); }
+.voice > span:nth-child(n+8) { --bar: color-mix(in srgb, var(--secondary) 50%, var(--primary)); }
+.voice > span:nth-child(n+12) { --bar: color-mix(in srgb, var(--secondary) 80%, var(--primary)); }
+.voice > span:nth-child(n+15) { --bar: var(--secondary); }
+.voice > span:nth-child(n+18) { --bar: color-mix(in srgb, var(--audio) 30%, var(--secondary)); }
+.voice > span:nth-child(n+22) { --bar: color-mix(in srgb, var(--audio) 60%, var(--secondary)); }
+.voice > span:nth-child(n+26) { --bar: var(--audio); }
+
+@media (min-width: 64rem) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 20rem);
+    justify-content: space-between;
+    column-gap: clamp(3rem, 7vw, 8rem);
+    timeline-scope: --reading;
+  }
+  .aside { display: block; grid-column: 2; grid-row: 1; }
+  .document { grid-column: 1; grid-row: 1; view-timeline: --reading block; }
+  .sticky {
+    position: sticky;
+    top: calc(var(--header-height) + 2rem);
+    /* A long list ends above the sound deck in the corner. */
+    max-height: calc(100svh - var(--header-height) - 8.5rem);
+    overflow-y: auto;
+    /* Room for the focus rings the scrolling box would clip. */
+    margin: -.5rem;
+    padding: .5rem;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+  }
+  .contents { display: none; }
+}
+
+@supports (animation-timeline: view()) and (timeline-scope: --a) {
+  @media (min-width: 64rem) and (prefers-reduced-motion: no-preference) {
+    .voice {
+      animation: read linear both;
+      animation-timeline: --reading;
+      animation-range: contain 0% contain 100%;
+    }
+  }
+}
+@keyframes read { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+
+@media (forced-colors: active) { .played { display: none; } }

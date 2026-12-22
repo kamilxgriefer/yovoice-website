@@ -727,7 +727,7 @@ export default function PrivacyPage() {
   return (
     <>
       <PageHero
-        eyebrow="Legal"
+        bend="phrase"
         title="Privacy Policy"
         description="What we collect, why we collect it, and how you stay in control."
       />

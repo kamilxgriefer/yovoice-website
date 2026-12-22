@@ -1,71 +1,56 @@
 "use client";
 
-import Image from "next/image";
-import Link from "next/link";
 import { useRef, useState, type KeyboardEvent } from "react";
-import {
-  ArrowRight,
-  Check,
-  House,
-  MessageCircle,
-  UserPlus,
-} from "lucide-react";
 
+import { AppShot, type AppShotKind } from "@/components/marketing/app-shot";
 import styles from "./tester-build-experience.module.css";
 
 /**
- * The /updates interface walkthrough: three desktop-layout captures of
- * YO Voice 3.0.0 (34), the Slim redesign testers have had since 19 September
- * 2026. Each was rendered by the app's own preview harness from the released
- * source (f71a2ae2) in English, on sample data, with no account and no
- * network; docs/design/current-screenshots.md records how.
- *
- * Exactly one rail item is lit in each frame. Friends has no rail row of its
- * own in 3.0.0 — the app keeps More lit while it is open, as MainShell does —
- * so the Friends frame shows More selected, which is what a tester sees.
- *
- * Yeels is deliberately absent: the harness can only draw a placeholder still
- * for Yeel media, so there is no truthful Yeels capture to show.
+ * A closer look on /updates at three places in the web app, as they are on a
+ * computer. The pictures are drawn by the app's own widgets with sample people
+ * (how: see tools/capture-app-screens.md). The web app reads 3.9.5 (51) while
+ * the phones have a later number (src/content/current-release.ts), so the
+ * caption says that these are screens of the web app, and of which version.
+ * The version in the caption is written out on purpose: it belongs to the
+ * pictures, not to whatever version is current when somebody reads the page.
  */
-const surfaces = [
+const surfaces: readonly {
+  id: string;
+  label: string;
+  text: string;
+  kind: AppShotKind;
+  image: string;
+  alt: string;
+}[] = [
   {
     id: "home",
     label: "Home",
-    icon: House,
-    title: "Home starts with your people.",
-    description:
-      "Friends and their Voice Moments sit at the top, a Live now card shows which channel is live, and your recent Chats and servers are one step away — with a shortcut to record a Voice Moment beside them.",
-    details: ["Your people, with their latest Voice Moments", "Live now shows the channel that is live", "Recent Chats and your servers on the same page"],
-    image: "/screenshots/current/home-wide-slim.webp",
-    alt: "YO Voice 3.0.0 Home in the desktop layout: the navigation rail with Home selected, a greeting, a Your people row, a Live now card, Here and now with a server, a Got a minute? prompt to record a Voice Moment, and Your recent chats.",
+    text: "One headline counts your new messages. One button opens the latest.",
+    kind: "window",
+    image: "window-start",
+    alt: "Home in YO Voice 3.9.5 on a computer: a narrow bar with Home selected, the list of conversations, a headline that says 3 new messages, and a wide button that says Listen, Mia.",
   },
   {
     id: "chats",
     label: "Chats",
-    icon: MessageCircle,
-    title: "Private conversation is easy to enter.",
-    description:
-      "Chats opens with search, then one row that starts with Add friend and New message and carries on through your friends, then your private conversations with unread counts, voice messages included.",
-    details: ["Add friend beside New message", "Your friends one tap from a new conversation", "Unread counts on every conversation"],
-    image: "/screenshots/current/chats-wide-slim.webp",
-    alt: "YO Voice 3.0.0 Chats in the desktop layout: the navigation rail with Chats selected, a search field, Add friend and New message at the start of a row of friends, and a Messages list with unread counts.",
+    text: "Your conversations stay in view next to the one you are reading.",
+    kind: "window",
+    image: "window-chat",
+    alt: "Chats in YO Voice 3.9.5 on a computer: a narrow bar with Chats selected, five conversations with unread counts, and an open chat with Mia with voice messages from both sides.",
   },
   {
-    id: "friends",
-    label: "Friends",
-    icon: UserPlus,
-    title: "Finding someone has a clear place.",
-    description:
-      "Friends separates adding someone new from filtering the friends you already have, with direct filters for All, Online, Requests and Blocked, and a message button on every row.",
-    details: ["One primary Add friend action", "Search explains who it filters", "All, Online, Requests and Blocked stay distinct"],
-    image: "/screenshots/current/friends-wide-slim.webp",
-    alt: "YO Voice 3.0.0 Friends in the desktop layout: the navigation rail with More selected, an Add friend button, the All, Online, Requests and Blocked filters, a search field for current friends, and a list of six friends with their status.",
+    id: "servers",
+    label: "Servers",
+    text: "Channels on the left, the live conversation in the middle, its chat on the right.",
+    kind: "server",
+    image: "window-server-friends",
+    alt: "A Friends Server in YO Voice 3.9.5 on a computer: its text and voice channels, a Lounge that is live with four sample people, and the Lounge chat beside it.",
   },
-] as const;
+];
 
-// The tabs scroll horizontally on narrow screens. A focused tab is brought
-// fully into its strip, whose scroll-padding keeps the keyboard focus ring
-// (outline plus offset) inside the visible area instead of clipping it.
+// The tabs scroll sideways on narrow screens. A focused tab is brought fully
+// into its strip, whose scroll-padding keeps the keyboard focus ring (outline
+// plus offset) inside the visible area instead of clipping it.
 function revealTab(tab: HTMLButtonElement) {
   tab.scrollIntoView({ block: "nearest", inline: "nearest" });
 }
@@ -73,7 +58,6 @@ function revealTab(tab: HTMLButtonElement) {
 export function TesterBuildExperience() {
   const [selectedIndex, setSelectedIndex] = useState(0);
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
-  const selected = surfaces[selectedIndex];
 
   function moveFocus(event: KeyboardEvent<HTMLButtonElement>, index: number) {
     if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
@@ -88,21 +72,11 @@ export function TesterBuildExperience() {
   }
 
   return (
-    <section className={styles.section} aria-labelledby="tester-build-experience-heading">
+    <section className={`frame ${styles.section}`} aria-labelledby="tester-build-experience-heading">
       <div className={styles.heading}>
-        <p>Interface walkthrough · YO Voice 3.0.0</p>
-        <h2 id="tester-build-experience-heading">One visual language, wherever you go.</h2>
-        <div>
-          <span>Captured in YO Voice 3.0.0 (34)</span>
-          <span>The Slim redesign</span>
-          <span>Desktop layout</span>
-        </div>
-      </div>
-
-      <div className={styles.tabs} role="tablist" aria-label="App areas captured in YO Voice 3.0.0">
-        {surfaces.map((surface, index) => {
-          const Icon = surface.icon;
-          return (
+        <h2 id="tester-build-experience-heading" className="display-section">On a computer, it is one window.</h2>
+        <div className={styles.tabs} role="tablist" aria-label="Places in the app">
+          {surfaces.map((surface, index) => (
             <button
               key={surface.id}
               type="button"
@@ -116,11 +90,10 @@ export function TesterBuildExperience() {
               onFocus={(event) => revealTab(event.currentTarget)}
               onKeyDown={(event) => moveFocus(event, index)}
             >
-              <Icon size={19} aria-hidden="true" />
               {surface.label}
             </button>
-          );
-        })}
+          ))}
+        </div>
       </div>
 
       {surfaces.map((surface, index) => (
@@ -133,32 +106,14 @@ export function TesterBuildExperience() {
           hidden={index !== selectedIndex}
           className={styles.panel}
         >
-          {index === selectedIndex ? (
-            <>
-              <div className={styles.copy}>
-                <p className={styles.counter}>0{index + 1} / 0{surfaces.length}</p>
-                <h3>{selected.title}</h3>
-                <p>{selected.description}</p>
-                <ul role="list">
-                  {selected.details.map((detail) => <li key={detail}><Check size={17} aria-hidden="true" />{detail}</li>)}
-                </ul>
-                <Link href="/features">Explore the full feature set <ArrowRight size={17} aria-hidden="true" /></Link>
-              </div>
-
-              <figure className={styles.visual}>
-                <Image src={selected.image} alt={selected.alt} width={2160} height={1350} sizes="(max-width: 980px) 100vw, 62vw" />
-                <figcaption>
-                  YO Voice 3.0.0 (34), app source f71a2ae2, rendered in English by the app&apos;s preview harness on sample data; no live account or network.
-                </figcaption>
-              </figure>
-            </>
-          ) : null}
+          <p className="lead">{surface.text}</p>
+          <div className={styles.visual}>
+            <AppShot kind={surface.kind} name={surface.image} alt={surface.alt} sizes="(max-width: 63.99rem) 46rem, 1240px" />
+          </div>
         </div>
       ))}
 
-      <p className={styles.creatorNote} role="note">
-        Following is a Creator feature. Audience visibility is shown only for a Premium Creator profile after age verification and explicit opt-in; the website and app do not use a client-side toggle as proof of eligibility.
-      </p>
+      <p className={styles.caption}>Screens of the web app, version 3.9.5 (51), in English, with sample people.</p>
     </section>
   );
 }

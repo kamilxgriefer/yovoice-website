@@ -1,0 +1,45 @@
+.page {
+  position: relative;
+  overflow: clip;
+  padding-top: calc(var(--header-height) + clamp(2.75rem, 7vw, 6.5rem));
+}
+.text { position: relative; z-index: 1; }
+.text :global(.lead) { margin-top: clamp(1.25rem, 2vw, 1.75rem); max-width: 30rem; }
+.ways { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 2.25rem; }
+
+.drawing { display: block; width: min(100%, 34rem); margin: 1.5rem 0 2.5rem auto; }
+.number {
+  font-family: var(--font-display), sans-serif;
+  font-size: 104px;
+  font-stretch: 75%;
+  font-weight: 800;
+  letter-spacing: -.01em;
+  fill: var(--text-tertiary);
+}
+
+@media (min-width: 64rem) {
+  .page { min-height: min(100svh, 56rem); }
+  .layout { padding-block: clamp(1rem, 7svh, 5rem) 6rem; }
+  .text { width: 46%; }
+  .text :global(.display-page) { max-width: 7ch; }
+  /* The picture ends at the window's edge, where the ribbon comes in. */
+  .drawing {
+    position: absolute;
+    inset-block: var(--header-height) 0;
+    right: 0;
+    width: calc(100% - max(var(--gutter), (100% - var(--frame)) / 2) - min(var(--frame), 100% - 2 * var(--gutter)) * .43);
+    height: calc(100% - var(--header-height));
+    margin: 0;
+  }
+}
+
+.strand { stroke-dasharray: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  .strand {
+    stroke-dashoffset: 1;
+    animation: arrive 1.5s cubic-bezier(.3, .7, .2, 1) calc(.1s + var(--i) * 45ms) forwards;
+  }
+}
+@keyframes arrive { to { stroke-dashoffset: 0; } }
+
+@media (forced-colors: active) { .drawing { display: none; } }

@@ -1,0 +1,47 @@
+/* /about: the story, with a voice running down its left side. */
+.story { display: grid; grid-template-columns: min(3.25rem, 14vw) minmax(0, 1fr); column-gap: min(1.5rem, 6vw); padding-block: clamp(2rem, 4vw, 3rem) clamp(5rem, 10vw, 9rem); }
+.voice { position: relative; }
+.voice svg { position: absolute; inset: 0; display: block; }
+.quiet { fill: var(--border); }
+.words { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(2.5rem, 6vw, 5.5rem); padding-block: .25rem; }
+.words p {
+  max-width: 21ch;
+  overflow-wrap: break-word;
+  font-size: clamp(1.625rem, 1.1rem + 2.3vw, 2.875rem);
+  font-weight: 450;
+  line-height: 1.22;
+  letter-spacing: -.01em;
+  text-wrap: pretty;
+}
+@media (min-width: 40rem) { .words p { max-width: 24ch; } }
+@media (min-width: 64rem) {
+  .story { grid-template-columns: 15rem minmax(0, 1fr); column-gap: 6.5rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .story { view-timeline: --story block; }
+    .played { animation: about-play linear both; animation-timeline: --story; animation-range: contain -45vh exit 10vh; }
+    .words p { animation: about-hear linear both; animation-timeline: view(); animation-range: cover 18% cover 44%; }
+  }
+}
+@keyframes about-play { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
+/* Before it is heard a line rests in the tertiary grey, 6.3:1 on the night. */
+@keyframes about-hear { from { color: var(--text-tertiary); } to { color: var(--foreground); } }
+
+.promises { padding-bottom: clamp(5rem, 9vw, 8rem); }
+.promises ul { margin: 2rem 0 0; padding: 0; list-style: none; }
+.promises li { display: grid; gap: .5rem; border-top: 1px solid var(--border); padding-block: 1.75rem; }
+.promises li p { max-width: 34rem; font-size: clamp(1.125rem, 1rem + .6vw, 1.375rem); line-height: 1.45; text-wrap: pretty; }
+.promises li a { display: inline-flex; min-height: 2.75rem; align-items: center; justify-self: start; gap: .5rem; font-size: 1.0625rem; font-weight: 600; }
+@media (min-width: 64rem) {
+  .promises h2 { max-width: 9ch; }
+  .promises { display: grid; grid-template-columns: 15rem minmax(0, 1fr); column-gap: 6.5rem; }
+  .promises ul { margin: 0; }
+  .promises li { grid-template-columns: minmax(0, 1fr) 16rem; align-items: baseline; column-gap: 3rem; }
+}
+
+.open { border-top: 1px solid var(--border); background: var(--surface-muted); padding-block: clamp(4rem, 8vw, 7rem); }
+.open :global(.lead) { margin-top: 1.25rem; }
+.actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 2rem; }
+
+@media (forced-colors: active) { .quiet, .voice g { fill: CanvasText; } }

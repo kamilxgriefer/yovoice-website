@@ -7,28 +7,33 @@
  * records carry its store read-back. Keep this separate from the historical
  * update ledger, whose entries record what was true at the time.
  *
- * YO Voice 3.0.0 (34), the Slim redesign, released to testers on 2026-09-19.
- * Every store and web build was made from f71a2ae2, the docs-only commit
- * directly on top of release commit 176ec120 (version 3.0.0+34). Read-backs,
- * all in yovoice-evidence/2026-09-19/release-3.0.0/:
- * - play.md: Google Play internal testing published release "34 (3.0.0)" on
- *   19 September 2026 at 20:52 CEST; bundle 33 was not included.
- * - ios.md: TestFlight build 34 VALID and IN_BETA_TESTING in the internal
- *   group. The external group was WAITING_FOR_BETA_REVIEW at the last
- *   read-back (18:58Z) and no later approval is recorded, so the site says
- *   "TestFlight" and never "both TestFlight groups" for this build.
- * - web.md and web-readback.txt: app.yovoice.app has served version.json
- *   3.0.0 / build_number 34 since 18:14Z; a live check on 2026-09-25
- *   (yovoice-evidence/2026-09-25/website-fix/part1-versionjson-readback.txt)
- *   still returned 3.0.0 / 34.
+ * YO Voice 3.9.6 (52), the new logo and the next Kinetyka round, reached
+ * testers on 2026-12-22. Records, all in the app repository's
+ * docs/DEPLOYMENT.md, "Build 52 (3.9.6+52)" and "New logo, the first Kinetyka
+ * round ...":
+ * - Source: 8f1a1878 ("chore(release): 3.9.6+52 ..."), the commit both store
+ *   builds were made from.
+ * - Google Play: internal testing published "52 (3.9.6)" on 22 December 2026.
+ *   Nothing was promoted to closed, open or production.
+ * - TestFlight: build 52 VALID and IN_BETA_TESTING in the internal group. The
+ *   external group was WAITING_FOR_BETA_REVIEW at the last read-back, so the
+ *   site says "TestFlight" and never "both TestFlight groups" for this build,
+ *   and never that every tester has it.
+ * - Web: app.yovoice.app was deployed on 22 December 2026 from ed1fbb33, which
+ *   has the same logo and look, but its version still reads 3.9.5 (51). So
+ *   `version` is the phones' and `webAppVersion` is the web app's: no page may
+ *   say that the web app is `version`.
+ * - Not announced: "My story" from the microphone (in the build, never tried
+ *   against the real backend) and photo or video stories (not in the build).
  *
  * Nothing later is announced here: no next build, no version and no date
  * until the app records carry its store read-backs.
  */
 export const currentRelease = {
-  version: "3.0.0 (34)",
-  buildNumber: 34,
-  sourceRevision: "f71a2ae21ca353cc70b099edd5d4c1323bc87343",
+  version: "3.9.6 (52)",
+  buildNumber: 52,
+  webAppVersion: "3.9.5 (51)",
+  sourceRevision: "8f1a18788072bd8d82d1956158feaee141283f14",
   stage: "Internal testing",
   mobileChannelsConfirmed: true,
   publicStoreRelease: false,
@@ -38,4 +43,4 @@ export const currentRelease = {
 } as const;
 
 export const currentReleaseAvailability =
-  "Available to our existing testers through Google Play Internal Testing and TestFlight, and running as the web app at app.yovoice.app.";
+  "Available to our existing testers through Google Play Internal Testing and TestFlight. Everyone can use the web app at app.yovoice.app.";

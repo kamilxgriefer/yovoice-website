@@ -187,34 +187,164 @@ describe("product update ledger", () => {
     assert.doesNotMatch(text, /available to everyone|publicly available|server backend is active/i);
   });
 
-  test("records YO Voice 3.0.0 (34), the Slim redesign, as the current confirmed tester release", () => {
+  test("records YO Voice 3.9.6 (52), the new logo, as the current confirmed tester release", () => {
+    const release = productUpdates.find(
+      (update) => update.slug === "mobile-build-52-internal-testing",
+    );
+
+    assert.ok(release);
+    assert.equal(productUpdates[0], release);
+    assert.equal(release.updatedOn, "2026-12-22");
+    assert.equal(release.status, "testing");
+    assert.deepEqual(release.release, {
+      version: "3.9.6 (52)",
+      stage: "Internal testing",
+      buildNumber: 52,
+    });
+    // Evidence: yovoice docs/DEPLOYMENT.md, "Build 52 (3.9.6+52)" and "New
+    // logo, the first Kinetyka round ..."; the source commit is recorded in
+    // current-release.ts and in the entry's code comment, not in the summary.
+    assert.equal(currentRelease.sourceRevision.slice(0, 8), "8f1a1878");
+    assert.match(release.summary, /Google Play Internal Testing and TestFlight/);
+    assert.match(release.summary, /not a public App Store or Google Play release/i);
+    // The web app was deployed with the same look and an older number, and the
+    // sentence says both, so nobody looks for 3.9.6 in a browser.
+    assert.match(release.summary, /web app at app\.yovoice\.app got the same logo and look on 22 December 2026/i);
+    assert.ok(release.summary.includes(`its version number still reads ${currentRelease.webAppVersion}`));
+    assert.match(release.summary, /Servers stay open to every signed-in account/i);
+    assert.match(release.summary, /Podcast recording remains disabled/i);
+    // What is recorded for phones only is said for phones only.
+    assert.match(release.summary, /on phones, a new sign-in screen/i);
+    assert.match(release.highlights.join(" "), /On a phone, Home shows your people first/);
+
+    // Only what is recorded: the external TestFlight group was waiting for
+    // beta review, and nothing after 52 is named. Stories stay unannounced:
+    // the voice one was never tried against the real backend, and the photo
+    // and video ones are not in the build (app ADR-292 and 293).
+    const text = JSON.stringify(release);
+    assert.doesNotMatch(
+      text,
+      /both TestFlight groups|3\.9\.[7-9]|3\.10|4\.0|\b5[3-9]\b|\bRooms?\b|\bClubs?\b|\bStart\b|available to everyone|publicly available|transcri|Premium|Creator/i,
+    );
+    assert.doesNotMatch(text, /\bstor(?:y|ies)\b|relacja|\bYeels?\b|\bReels?\b|\bMoments?\b/i);
+    assert.doesNotMatch(text, /8f1a1878|ed1fbb33|\d{1,2}:\d{2} CET/);
+  });
+
+  test("keeps 3.9.5 (51) as superseded history that the web app still carries as its number", () => {
+    const release = productUpdates.find(
+      (update) => update.slug === "mobile-build-51-internal-testing",
+    );
+
+    assert.ok(release);
+    assert.notEqual(productUpdates[0], release);
+    assert.equal(release.updatedOn, "2026-12-22");
+    assert.equal(release.status, "superseded");
+    assert.deepEqual(release.release, {
+      version: "3.9.5 (51)",
+      stage: "Internal testing",
+      buildNumber: 51,
+    });
+    // Evidence: yovoice docs/DEPLOYMENT.md, "Build 51 (3.9.5+51)" and
+    // "Release record, 2026-12-22".
+    assert.match(release.summary, /through Google Play Internal Testing and TestFlight on 20 December 2026/);
+    assert.match(release.summary, /web app at app\.yovoice\.app on 22 December 2026/i);
+    assert.match(release.summary, /not a public App Store or Google Play release/i);
+    // Replaced on the two phone channels only; the web app keeps the number.
+    assert.match(release.summary, /3\.9\.6 \(52\) has since replaced it on Google Play Internal Testing and TestFlight\./);
+    assert.ok(release.summary.includes(`its version number still reads ${currentRelease.webAppVersion}`));
+    assert.equal(currentRelease.webAppVersion, release.release?.version);
+    assert.match(release.highlights.join(" "), /weather for a city you type in/i);
+
+    const text = JSON.stringify(release);
+    assert.doesNotMatch(
+      text,
+      /both TestFlight groups|3\.9\.[7-9]|3\.10|4\.0|\b5[3-9]\b|\bRooms?\b|\bClubs?\b|\bStart\b|available to everyone|publicly available|transcri|Premium|Creator/i,
+    );
+    assert.doesNotMatch(text, /89ce6a47|80f291fd|\d{1,2}:\d{2} CEST/);
+  });
+
+  test("describes what 3.9.5 changed without promising it on every device", () => {
+    const entry = (slug: string) => {
+      const update = productUpdates.find((item) => item.slug === slug);
+      assert.ok(update, slug);
+      assert.equal(update.updatedOn, "2026-12-22", slug);
+      assert.equal(update.release, undefined, slug);
+      assert.doesNotMatch(JSON.stringify(update), /App Store|flawless|available to everyone|publicly available|transcri|end-to-end encrypted/i, slug);
+      return update;
+    };
+
+    // Web only and looked at in production, so it is live; no phone has it.
+    const oneWindow = entry("web-app-one-window");
+    assert.equal(oneWindow.status, "live");
+    assert.match(oneWindow.eyebrow, /Web app · On a computer/);
+    assert.match(oneWindow.highlights.join(" "), /smaller browser window or enlarged text still gets the whole screen/i);
+
+    // The wheel of people is a phone screen; on a computer people are chosen
+    // after Stop, so the sentence must say where it happens.
+    const record = entry("record-first-and-studio");
+    assert.equal(record.status, "testing");
+    assert.match(record.summary, /^On a phone, press Record/);
+    assert.match(record.summary, /edit it or send it to several people at once/i);
+    assert.match(record.highlights.join(" "), /trim the ends, cut out a part, change the volume and undo/i);
+
+    const look = entry("colours-backdrops-quick-settings");
+    assert.equal(look.status, "testing");
+    assert.match(look.highlights.join(" "), /your own photo, which stays on your device/i);
+    assert.match(look.highlights.join(" "), /do not disturb, sounds, dark, backdrop, voice message volume and microphone/i);
+  });
+
+  test("keeps 3.8.1 (45) as superseded history, on the two channels that are recorded", () => {
+    const release = productUpdates.find(
+      (update) => update.slug === "mobile-build-45-internal-testing",
+    );
+
+    assert.ok(release);
+    assert.equal(release.updatedOn, "2026-12-19");
+    assert.equal(release.status, "superseded");
+    assert.deepEqual(release.release, {
+      version: "3.8.1 (45)",
+      stage: "Internal testing",
+      buildNumber: 45,
+    });
+    assert.match(release.summary, /reached the web app at app\.yovoice\.app and TestFlight on 19 December 2026/i);
+    assert.match(release.summary, /not a public App Store or Google Play release/i);
+    assert.match(release.summary, /3\.9\.5 \(51\) has since replaced it in the web app and TestFlight/);
+    // No Google Play publication of 45 is recorded, so none is claimed.
+    assert.doesNotMatch(release.summary, /Google Play Internal Testing/i);
+    assert.match(release.highlights.join(" "), /people aged 16 and over/i);
+  });
+
+  test("keeps YO Voice 3.0.0 (34), the Slim redesign, as superseded history in the past tense", () => {
     const release = productUpdates.find(
       (update) => update.slug === "mobile-build-34-internal-testing",
     );
 
     assert.ok(release);
+    assert.notEqual(productUpdates[0], release);
     assert.equal(release.updatedOn, "2026-09-19");
-    assert.equal(release.status, "testing");
+    assert.equal(release.status, "superseded");
     assert.deepEqual(release.release, {
       version: "3.0.0 (34)",
       stage: "Internal testing",
       buildNumber: 34,
     });
     // Evidence: yovoice-evidence/2026-09-19/release-3.0.0/{play,ios,web}.md
-    // and web-readback.txt; source f71a2ae2 is recorded in current-release.ts
-    // and in the entry's code comment, not in the visible summary.
-    assert.equal(currentRelease.sourceRevision.slice(0, 8), "f71a2ae2");
+    // and web-readback.txt; source f71a2ae2 is recorded in the entry's code
+    // comment, not in the visible summary.
     assert.match(release.summary, /one calmer design/i);
     assert.match(release.summary, /Dark and Pearl/);
     assert.match(release.summary, /Google Play Internal Testing \(published 19 September 2026\)/i);
     assert.match(release.summary, /in TestFlight/);
-    assert.match(release.summary, /web app at app\.yovoice\.app, which serves build 34/i);
+    assert.match(release.summary, /web app at app\.yovoice\.app, which served build 34/i);
     assert.match(release.summary, /internal tester release/i);
     assert.match(release.summary, /not a public App Store or Google Play release/i);
-    assert.match(release.summary, /Servers stay open to every signed-in account/i);
-    assert.match(release.summary, /Podcast recording remains disabled/i);
+    assert.match(release.summary, /Servers stayed open to every signed-in account/i);
+    assert.match(release.summary, /Podcast recording remained disabled/i);
+    // Replaced where 3.9.5 (51) is recorded: Google Play and the web app.
+    assert.match(release.summary, /3\.9\.5 \(51\) has since replaced it on Google Play Internal Testing and the web app/);
+    assert.doesNotMatch(release.summary, /which serves|\bis available\b/i);
     // The softer web sounds are stated for the web only, with no phone build.
-    assert.match(release.summary, /Since 24 September the web app also plays a new set of softer sounds/);
+    assert.match(release.summary, /From 24 September the web app also played a new set of softer sounds/);
 
     const scope = release.highlights.join(" ");
     for (const area of [
@@ -552,9 +682,10 @@ describe("product update ledger", () => {
 
   test("centralizes the present-tense release boundary on the confirmed build", () => {
     assert.deepEqual(currentRelease, {
-      version: "3.0.0 (34)",
-      buildNumber: 34,
-      sourceRevision: "f71a2ae21ca353cc70b099edd5d4c1323bc87343",
+      version: "3.9.6 (52)",
+      buildNumber: 52,
+      webAppVersion: "3.9.5 (51)",
+      sourceRevision: "8f1a18788072bd8d82d1956158feaee141283f14",
       stage: "Internal testing",
       mobileChannelsConfirmed: true,
       publicStoreRelease: false,
@@ -566,12 +697,14 @@ describe("product update ledger", () => {
     // welcome homepage may render it (tests/homepage-welcome.test.ts).
     assert.match(currentReleaseAvailability, /existing testers/i);
     assert.match(currentReleaseAvailability, /Google Play Internal Testing/i);
-    // TestFlight build 34 is recorded in beta testing for the internal group
-    // only; the external group's approval is not recorded, so the sentence
+    // TestFlight build 52 is recorded in beta testing for the internal group
+    // only; the external group was waiting for beta review, so the sentence
     // names TestFlight without claiming both groups.
     assert.match(currentReleaseAvailability, /TestFlight/);
     assert.doesNotMatch(currentReleaseAvailability, /both TestFlight groups/i);
     assert.match(currentReleaseAvailability, /web app at app\.yovoice\.app/i);
+    // The web app is offered, not called this version: it has its own number.
+    assert.doesNotMatch(currentReleaseAvailability, /running as the web app/i);
     assert.doesNotMatch(currentReleaseAvailability, /\bBuilds?\s+\d+|\d+\.\d+\.\d+\s*\(\d+\)/i);
 
     assert.ok(
@@ -589,13 +722,24 @@ describe("product update ledger", () => {
       "../src/app/(marketing)/faq/page.tsx",
       "../src/app/(marketing)/roadmap/page.tsx",
       "../src/app/(marketing)/about/page.tsx",
+      "../src/app/(marketing)/features/page.tsx",
       "../src/app/(marketing)/updates/page.tsx",
       "../src/components/sections/latest-release-spotlight.tsx",
     ];
+    // The release itself is stated on /updates; the other pages say in plain
+    // words that the web app works today and the phone apps are in testing.
+    for (const relativePath of [
+      "../src/app/(marketing)/updates/page.tsx",
+      "../src/components/sections/latest-release-spotlight.tsx",
+    ]) {
+      assert.match(readFileSync(new URL(relativePath, import.meta.url), "utf8"), /currentRelease\.buildNumber/, relativePath);
+    }
 
     for (const relativePath of releaseSurfaces) {
-      const source = readFileSync(new URL(relativePath, import.meta.url), "utf8");
-      assert.match(source, /currentRelease|build 26/i, relativePath);
+      // Comments may name the version a picture or a check belongs to.
+      const source = readFileSync(new URL(relativePath, import.meta.url), "utf8")
+        .replace(/\/\*[\s\S]*?\*\//g, " ")
+        .replace(/^\s*\/\/.*$/gm, " ");
       assert.doesNotMatch(source, /build (?:18|19|20)\b/i, relativePath);
       assert.doesNotMatch(source, /awaiting (?:invited-tester )?distribution/i);
       assert.doesNotMatch(source, /publicly available|available to everyone/i);
@@ -606,7 +750,7 @@ describe("product update ledger", () => {
       );
       // The version is rendered from current-release.ts, never typed into a
       // page, and no later build or unreleased feature is announced.
-      assert.doesNotMatch(source, /3\.0\.0|3\.0\.1|3\.1\.0|nextReleaseCandidate|both TestFlight groups/, relativePath);
+      assert.doesNotMatch(source, /\b[123]\.\d+\.\d+\b|\bbuild \d+|nextReleaseCandidate|both TestFlight groups/i, relativePath);
     }
   });
 
@@ -653,7 +797,24 @@ describe("product update ledger", () => {
       new URL("../src/app/(marketing)/updates/page.tsx", import.meta.url),
       "utf8",
     );
-    assert.match(updates, /superseded: \{\s*label: "Superseded",\s*description: "Replaced by a later tester build or surface; kept for history"/);
+    assert.match(updates, /superseded: \{\s*label: "Superseded",\s*description: "Replaced by something newer; kept for history"/);
+  });
+
+  test("keeps the whole ledger on the page: the latest month open, older months folded", () => {
+    const updates = readFileSync(
+      new URL("../src/app/(marketing)/updates/page.tsx", import.meta.url),
+      "utf8",
+    );
+    // Folding is native and happens in the browser: every entry is in the
+    // HTML, with the anchor that other pages and old links point at.
+    assert.match(updates, /<li id=\{update\.slug\}/);
+    assert.match(updates, /\{latestMonth\.updates\.map\(/);
+    assert.match(updates, /\{earlierMonths\.map\(\(\{ key, updates \}\) => \(\s*<details key=\{key\}/);
+    assert.match(updates, /\{updates\.map\(\(update\) => <UpdateEntry key=\{update\.slug\} update=\{update\} \/>\)\}/);
+    assert.doesNotMatch(updates, /\.slice\(0, \d+\)\.map|Show more|Load more|useState/);
+    // A link to a folded entry opens its month, after a client-side
+    // navigation too.
+    assert.match(updates, /<OpenLinkedAnswer \/>/);
   });
 
   test("keeps the August website rebuild as superseded history", () => {
@@ -734,8 +895,9 @@ describe("product update ledger", () => {
     assert.match(mobile.highlights.join(" "), /passed export compliance/i);
     assert.match(mobile.highlights.join(" "), /persistent tester groups/i);
 
+    // Build 8 left the tester channel with the builds after it.
     assert.ok(android);
-    assert.equal(android.status, "testing");
+    assert.equal(android.status, "superseded");
     assert.match(android.summary, /Build 8 is active on Google Play Internal Testing/i);
     assert.match(android.highlights.join(" "), /existing opt-in/i);
     assert.match(android.highlights.join(" "), /correct Google Account/i);

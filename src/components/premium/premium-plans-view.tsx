@@ -45,6 +45,7 @@ import {
   type PremiumPaymentMethod,
 } from "@/lib/premium/billing";
 import type { LocalizedBillingPlan } from "@/lib/premium/billing-contract";
+import yoVoiceSymbol from "@/../public/logos/yo-voice-symbol.png";
 
 const CHECKOUT_CONFIRMATION_TIMEOUT_MS = 15_000;
 
@@ -152,7 +153,7 @@ function PlanCardDetails({
   return (
     <>
       {plan.highlight ? (
-        <span className="absolute -top-3.5 left-1/2 inline-flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-[var(--primary)] px-3.5 py-1.5 text-[11px] font-bold text-white">
+        <span className="absolute -top-3.5 left-1/2 inline-flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-[var(--primary)] px-3.5 py-1.5 text-[11px] font-bold text-[var(--ink)]">
           <Crown className="size-3" aria-hidden />
           Best value
         </span>
@@ -794,7 +795,7 @@ function PremiumActiveState() {
     <div className="mx-auto flex w-full max-w-[560px] flex-col items-center px-5 pb-24 pt-28 text-center">
       <PremiumRing size={104}>
         <Image
-          src="/logos/yo-voice-symbol.png"
+          src={yoVoiceSymbol}
           alt=""
           width={62}
           height={64}

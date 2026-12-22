@@ -1,7 +1,8 @@
-import { Briefcase, HelpCircle, Mail, ShieldAlert } from "lucide-react";
-
+import { AddressLine } from "@/components/marketing/address-line";
 import { PageHero } from "@/components/marketing/page-hero";
 import { createPageMetadata } from "@/lib/seo/metadata";
+
+import s from "./contact.module.css";
 
 export const metadata = createPageMetadata({
   title: "Contact",
@@ -11,29 +12,25 @@ export const metadata = createPageMetadata({
 
 const channels = [
   {
-    icon: HelpCircle,
-    title: "General & support",
+    title: "Help and feedback",
     description: "Questions, feedback or something not working right.",
     // The support address the app shows in Settings, Contact support.
     email: "support@yovoice.app",
   },
   {
-    icon: ShieldAlert,
-    title: "Safety & abuse reports",
+    title: "Safety",
     description: "Report harassment, abuse or a safety concern.",
     email: "safety@yovoice.app",
   },
   {
-    icon: Briefcase,
-    title: "Business & press",
-    description: "Partnerships, press inquiries and business questions.",
-    email: "press@yovoice.app",
-  },
-  {
-    icon: Mail,
-    title: "Privacy & data",
+    title: "Your data",
     description: "Data access, export or deletion requests.",
     email: "privacy@yovoice.app",
+  },
+  {
+    title: "Business and press",
+    description: "Partnerships, press inquiries and business questions.",
+    email: "press@yovoice.app",
   },
 ];
 
@@ -41,28 +38,22 @@ export default function ContactPage() {
   return (
     <>
       <PageHero
-        eyebrow="Contact"
+        bend="loop"
         title="Talk to us"
-        description="Pick the right inbox and we'll get back to you as soon as we can — a real person reads every message."
+        description="Pick the right inbox and we'll get back to you as soon as we can. A real person reads every message."
       />
-      <section className="px-5 pb-28 sm:px-8">
-        <div className="mx-auto grid max-w-5xl gap-5 sm:grid-cols-2">
-          {channels.map(({ icon: Icon, title, description, email }) => (
-            <article key={title} className="panel flex flex-col p-7">
-              <div className="icon-tile">
-                <Icon className="size-[22px]" strokeWidth={1.8} aria-hidden="true" />
+      <section className={`frame ${s.section}`} aria-label="Our addresses">
+        <ul className={s.list}>
+          {channels.map(({ title, description, email }) => (
+            <li key={email} className={s.row}>
+              <div className={s.about}>
+                <h2>{title}</h2>
+                <p>{description}</p>
               </div>
-              <h2 className="mt-5 text-lg font-bold text-[var(--foreground)]">{title}</h2>
-              <p className="mt-2 flex-1 text-sm leading-6 text-[var(--text-secondary)]">{description}</p>
-              <a
-                href={`mailto:${email}`}
-                className="link-accent focus-ring mt-4 inline-flex min-h-11 items-center gap-2 self-start text-sm font-semibold"
-              >
-                {email}
-              </a>
-            </article>
+              <AddressLine email={email} />
+            </li>
           ))}
-        </div>
+        </ul>
       </section>
     </>
   );

@@ -1,0 +1,73 @@
+/* /updates: the latest month open, the rest folded to one line each. */
+.history { padding-bottom: clamp(5rem, 10vw, 9rem); }
+.boundary { margin-top: 1rem; }
+
+.month { margin-top: clamp(2.5rem, 5vw, 4rem); }
+.monthName { color: var(--accent); }
+.entries { margin: 0; padding: 0; list-style: none; }
+.month .entries { margin-top: 1.5rem; }
+.entry { scroll-margin-top: calc(var(--header-height) + 1.5rem); border-top: 1px solid var(--border); }
+.entry article { display: grid; gap: 1rem; padding-block: 2rem 2.25rem; }
+.facts { display: flex; flex-wrap: wrap; align-content: start; align-items: center; gap: .5rem .75rem; color: var(--text-secondary); font-size: 1rem; }
+.status { display: inline-flex; align-items: center; border-width: 1px; border-style: solid; border-radius: var(--radius-pill); padding: .2rem .7rem; font-size: .9375rem; font-weight: 600; line-height: 1.3; }
+.build { font-variant-numeric: tabular-nums; }
+.build::before { content: "("; }
+.build::after { content: ")"; }
+.note h4 { max-width: 34ch; }
+.note > p { margin-top: .75rem; max-width: 42rem; color: var(--text-secondary); font-size: 1.0625rem; line-height: 1.55; text-wrap: pretty; }
+.note ul { display: grid; gap: .5rem; margin: 1rem 0 0; padding: 0; list-style: none; }
+.note li { position: relative; max-width: 42rem; padding-left: 1.35rem; font-size: 1.0625rem; line-height: 1.5; text-wrap: pretty; }
+.note li::before { content: ""; position: absolute; left: 0; top: .25em; width: 4px; height: 1em; border-radius: 2px; background: var(--border-strong); }
+.entry[data-current] .note li::before { background: var(--kinetic); }
+
+.folded { border-top: 1px solid var(--border); }
+.month + .folded { margin-top: 2rem; }
+.folded:last-of-type { border-bottom: 1px solid var(--border); }
+.folded summary { display: grid; grid-template-columns: minmax(0, 1fr) 1.75rem; align-items: center; gap: .5rem 1.25rem; padding-block: 1.75rem; list-style: none; cursor: pointer; }
+.folded summary::-webkit-details-marker { display: none; }
+.foldedName { line-height: 1; }
+.count { grid-column: 1; color: var(--text-secondary); font-size: 1.0625rem; }
+.chevron { grid-column: 2; grid-row: 1 / span 2; width: 1.75rem; height: 1.75rem; color: var(--text-secondary); }
+.voice { grid-column: 1; display: flex; align-items: center; gap: clamp(3px, .8vw, 6px); height: 3.5rem; }
+.voice i { flex: 1 1 0; max-width: 6px; border-radius: 3px; background: var(--border-strong); }
+.folded summary:hover .voice i, .folded[open] .voice i {
+  /* One gradient across the whole voice: each bar shows its own slice. */
+  background: var(--kinetic) calc(100% * var(--n) / (var(--of) - 1)) 0 / calc(200% * var(--of)) 100%;
+}
+.folded summary:hover .chevron { color: var(--foreground); }
+.folded[open] .chevron { transform: rotate(180deg); }
+.folded[open] .entries { padding-bottom: 1.5rem; }
+
+.end { display: grid; align-items: start; justify-items: start; gap: 3.5rem; margin-top: clamp(3rem, 6vw, 5rem); }
+.legend { display: grid; gap: .9rem; margin: 0; }
+.legend > div { display: grid; gap: .35rem; justify-items: start; }
+.legend dd { margin: 0; color: var(--text-secondary); font-size: 1rem; }
+
+@media (min-width: 40rem) {
+  .legend > div { grid-template-columns: 9rem minmax(0, 1fr); align-items: center; }
+}
+@media (min-width: 64rem) {
+  .month { display: grid; grid-template-columns: 15rem minmax(0, 1fr); column-gap: 4rem; }
+  .monthName { position: sticky; top: calc(var(--header-height) + 2rem); align-self: start; }
+  .month .entries { margin-top: 0; }
+  .month .entry:first-child { border-top: 0; }
+  .month .entry:first-child article { padding-top: 0; }
+  .folded summary { grid-template-columns: 25rem minmax(0, 1fr) 7rem 1.75rem; padding-block: 2.25rem; }
+  .folded .voice, .count { grid-column: auto; }
+  .count { text-align: right; }
+  .chevron { grid-column: auto; grid-row: auto; }
+  .folded article { grid-template-columns: 15rem minmax(0, 1fr); column-gap: 4rem; }
+  .end { grid-template-columns: 15rem minmax(0, 1fr); column-gap: 4rem; }
+}
+/* Wide enough: what it is on the left, what is in it on the right. */
+@media (min-width: 80rem) {
+  .note { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 3.5rem; }
+  .note h4 { grid-column: 1 / -1; max-width: none; }
+  .note ul { align-content: start; margin-top: .75rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .chevron { transition: transform .25s ease; }
+}
+@media (forced-colors: active) {
+  .voice i, .note li::before { background: CanvasText; }
+}

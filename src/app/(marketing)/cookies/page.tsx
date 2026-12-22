@@ -104,7 +104,6 @@ export default function CookiesPage() {
   return (
     <>
       <PageHero
-        eyebrow="Legal"
         title="Cookies Policy"
         description="Essential storage only — no ad tracking, nothing sold."
       />

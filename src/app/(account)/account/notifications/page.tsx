@@ -7,6 +7,8 @@ import { doc, onSnapshot, updateDoc } from "firebase/firestore";
 import { getFirebaseFirestore } from "@/lib/firebase/config";
 import { useAuth } from "@/hooks/use-auth";
 
+import s from "../account.module.css";
+
 type NotificationType =
   | "friendRequest"
   | "friendAccepted"
@@ -142,26 +144,24 @@ export default function NotificationsPage() {
 
   return (
     <div>
-      <h1 className="text-2xl font-bold">Notifications</h1>
-      <p className="mt-1 text-sm text-text-tertiary">
+      <h1 className="display-section">Notifications</h1>
+      <p className={s.lead}>
         Choose which activity sends you a push notification. In-app activity
         is always recorded in your notification center regardless of these
         settings.
       </p>
 
       <div className="panel mt-6 flex flex-wrap items-center gap-4 p-5 sm:p-6">
-        <div className="icon-tile">
-          {permission === "granted" ? (
-            <BellRing className="size-5" aria-hidden="true" />
-          ) : (
-            <Bell className="size-5" aria-hidden="true" />
-          )}
-        </div>
-        <div className="flex-1">
-          <p className="text-sm font-semibold text-white">
+        {permission === "granted" ? (
+          <BellRing className="size-7 shrink-0 text-accent" strokeWidth={1.6} aria-hidden="true" />
+        ) : (
+          <Bell className="size-7 shrink-0 text-accent" strokeWidth={1.6} aria-hidden="true" />
+        )}
+        <div className="flex-[1_1_min(100%,12rem)]">
+          <p className="text-base font-semibold text-[var(--foreground)]">
             Browser notifications
           </p>
-          <p className="mt-0.5 text-xs text-text-tertiary">
+          <p className="mt-0.5 text-[.9375rem] text-text-secondary">
             {permission === "unsupported" &&
               "Not supported in this browser."}
             {permission === "granted" && "Enabled for this browser."}
@@ -189,21 +189,19 @@ export default function NotificationsPage() {
         </p>
       ) : null}
 
-      <div className="mt-6 space-y-6">
+      <div className="mt-10 space-y-10">
         {GROUPS.filter((group) => !group.creatorOnly || creatorAudienceVisible).map((group) => (
           <div key={group.title}>
-            <h2 className="text-sm font-bold text-white">{group.title}</h2>
-            <div className="panel mt-2 divide-y divide-[var(--border)]">
+            <h2 className="display-card">{group.title}</h2>
+            <div className={s.rows}>
               {group.types.map(({ id, label }) => {
                 const enabled = preferences[id] !== false;
                 return (
                   <div
                     key={id}
-                    className="flex items-center justify-between gap-4 px-5 py-4"
+                    className={s.row}
                   >
-                    <span className="text-sm font-medium text-text-secondary">
-                      {label}
-                    </span>
+                    <span>{label}</span>
                     <button
                       type="button"
                       role="switch"
@@ -211,14 +209,9 @@ export default function NotificationsPage() {
                       aria-label={label}
                       disabled={pending.has(id)}
                       onClick={() => toggle(id, !enabled)}
-                      className="focus-ring relative h-11 w-12 shrink-0 rounded-xl disabled:opacity-50"
+                      className={`focus-ring ${s.switch}`}
                     >
-                      <span
-                        aria-hidden="true"
-                        className={`absolute left-0 top-2.5 h-6 w-11 rounded-full transition ${enabled ? "bg-[var(--primary)]" : "border border-border-strong bg-[var(--surface-raised)]"}`}
-                      >
-                        <span className={`absolute top-0.5 size-5 rounded-full bg-white transition ${enabled ? "left-[22px]" : "left-0.5"}`} />
-                      </span>
+                      <span aria-hidden="true" />
                     </button>
                   </div>
                 );

@@ -1,68 +1,37 @@
-.section {
-  width: min(1320px, calc(100% - 64px));
-  margin-inline: auto;
-  padding-block: 64px 72px;
-}
-
-.section :where(h2, h3, p, figure) { margin: 0; }
+.section { padding-bottom: clamp(5rem, 9vw, 8rem); }
 .section :where(button, a, [tabindex]):focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; }
+.heading { display: grid; gap: 1.5rem; }
+.heading h2 { max-width: 13ch; }
 
-.heading { display: grid; grid-template-columns: 1fr 2fr; align-items: end; gap: 22px; }
-.heading > p { color: var(--text-tertiary); font-size: .6875rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
-.heading h2 { font-size: clamp(1.875rem, 1.4rem + 1.5vw, 2.5rem); line-height: 1.1; letter-spacing: -.025em; }
-.heading > div { grid-column: 2; display: flex; flex-wrap: wrap; gap: 8px; }
-.heading > div span { display: inline-flex; min-height: 32px; align-items: center; border: 1px solid var(--border); border-radius: var(--radius-pill); padding: 5px 11px; background: var(--surface); color: var(--text-secondary); font-size: .8125rem; font-weight: 600; }
-
-/* The strip scrolls horizontally, so it clips anything outside its padding box.
+/* The strip scrolls sideways, so it clips anything outside its padding box.
    Padding and scroll-padding hold the whole keyboard focus ring (3px outline +
-   4px offset) on every side; the negative side margin keeps the tabs aligned
-   with the section edges and 34px + 8px keeps the 42px gap above the tabs. */
-.tabs { display: flex; gap: 9px; margin: 34px -8px 0; overflow-x: auto; padding: 8px 8px 12px; scroll-padding-inline: 8px; }
-.tabs button { display: inline-flex; min-width: 134px; min-height: 50px; flex: 1 0 auto; align-items: center; justify-content: center; gap: 9px; border: 1px solid var(--border-strong); border-radius: var(--radius-field); background: var(--surface); color: var(--text-secondary); font-size: .875rem; font-weight: 600; cursor: pointer; }
-.tabs button[aria-selected="true"] { border-color: var(--primary); background: var(--primary); color: #fff; box-shadow: none; }
+   4px offset) on every side; the negative side margin keeps the first tab on
+   the page's left edge. */
+.tabs { display: flex; gap: 8px; margin-inline: -8px; overflow-x: auto; padding: 8px 8px 8px; scroll-padding-inline: 8px; }
+.tabs button { flex: none; min-height: 48px; border: 1px solid var(--border-strong); border-radius: var(--radius-pill); background: transparent; padding: 0 clamp(1rem, 5vw, 1.5rem); color: var(--foreground); font-size: 1.0625rem; font-weight: 600; cursor: pointer; }
+.tabs button:hover { background: var(--surface); }
+.tabs button[aria-selected="true"] { border-color: var(--foreground); background: var(--foreground); color: var(--ink); }
 
-.panel { display: grid; grid-template-columns: minmax(300px, .72fr) minmax(0, 1.55fr); min-height: 520px; margin-top: 12px; overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--surface); }
-.copy { display: flex; min-width: 0; flex-direction: column; justify-content: center; padding: 38px; }
-.counter { color: var(--text-tertiary); font-size: .6875rem; font-weight: 700; letter-spacing: .12em; }
-.copy h3 { margin-top: 16px; font-size: clamp(1.5rem, 2.4vw, 2rem); line-height: 1.1; letter-spacing: -.025em; }
-.copy > p:not(.counter) { margin-top: 16px; color: var(--text-secondary); font-size: 1rem; line-height: 1.6; }
-.copy ul { display: grid; gap: 10px; margin: 24px 0 0; padding: 0; list-style: none; }
-.copy li { display: flex; align-items: flex-start; gap: 9px; color: var(--foreground); font-size: .875rem; line-height: 1.5; }
-.copy li svg { margin-top: 2px; flex: none; color: var(--accent); }
-.copy > a { display: inline-flex; min-height: 44px; align-items: center; gap: 8px; margin-top: 24px; color: var(--accent); font-size: .875rem; font-weight: 600; }
+.panel { margin-top: 1.25rem; }
+.panel:focus-visible { border-radius: 1rem; }
+/* On a phone the window keeps a readable size and runs off the right edge. */
+.visual { margin: 1.75rem calc(-1 * var(--gutter)) 0 0; overflow: hidden; padding-bottom: 1px; }
+.visual img { width: 46rem; max-width: none; box-shadow: 0 0 0 1px var(--border); }
+.caption { margin-top: 1.25rem; color: var(--text-secondary); font-size: .9375rem; }
 
-.visual { display: flex; min-width: 0; flex-direction: column; align-self: center; margin: 28px 28px 28px 0; overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius-field); background: var(--background); box-shadow: none; }
-.visual img { display: block; width: 100%; height: auto; }
-.visual figcaption { padding: 12px 15px; color: var(--text-secondary); font-size: .75rem; line-height: 1.55; }
-
-.creatorNote { margin-top: 14px !important; border: 1px solid color-mix(in srgb, var(--info) 38%, transparent); border-radius: var(--radius-field); background: var(--info-surface); padding: 16px 18px; color: var(--text-secondary); font-size: .875rem; line-height: 1.6; }
-
-@media (max-width: 980px) {
-  .heading { grid-template-columns: 1fr; }
-  .heading > div { grid-column: 1; }
-  .panel { grid-template-columns: 1fr; min-height: 0; }
-  .copy { padding: 30px; }
-  .visual { margin: 0 20px 20px; }
+@media (min-width: 64rem) {
+  .heading { grid-template-columns: minmax(0, 1fr) auto; align-items: end; column-gap: 4rem; }
+  .heading h2 { max-width: none; }
+  .visual { margin-right: 0; overflow: visible; }
+  .visual img { width: 100%; }
 }
 
-@media (max-width: 600px) {
-  .section { width: calc(100% - 36px); padding-block: 48px 64px; }
-  .tabs button { min-width: 122px; }
-  .copy { padding: 24px 22px; }
-  .visual { margin-inline: 12px; margin-bottom: 12px; border-radius: var(--radius-field); }
+@media (prefers-reduced-motion: no-preference) {
+  .tabs button { transition: background-color .2s ease, color .2s ease; }
+  .panel:not([hidden]) .visual { animation: surface-in .35s cubic-bezier(.22, 1, .36, 1); }
 }
-
-@media (max-width: 360px) {
-  .section { width: calc(100% - 28px); }
-  .copy { padding: 21px 18px; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .tabs { scroll-behavior: auto; }
-}
+@keyframes surface-in { from { opacity: 0; transform: translateY(14px); } }
 
 @media (forced-colors: active) {
-  .tabs button[aria-selected="true"],
-  .panel,
-  .visual { border: 2px solid Highlight; }
+  .tabs button[aria-selected="true"] { border: 2px solid Highlight; }
 }

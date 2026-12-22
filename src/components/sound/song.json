@@ -1,0 +1,16 @@
+{
+  "file": "/audio/homepage.mp3?v=00c3d645",
+  "title": "Talk the Night Through",
+  "seconds": 180.692,
+  "beat": 0.472454,
+  "downbeat": 0.1739,
+  "sound": {
+    "at": 0.1763,
+    "level": 0.02
+  },
+  "key": {
+    "tonic": "C#",
+    "mode": "major"
+  },
+  "gain": 0.7913
+}

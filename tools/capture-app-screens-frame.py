@@ -1,36 +1,61 @@
-# Adds a phone's status bar and home indicator to the safe areas of each
-# capture and writes the WebP files the website uses.
+# Draws a phone's status bar and home indicator into the safe areas of every
+# 1170 x 2532 capture, and saves the phones and the windows as WebP.
+#   python tools/capture-app-screens-frame.py <folder with the captures> <app worktree> <output folder>
 import sys
 from PIL import Image, ImageDraw, ImageFont
-SRC, OUT = sys.argv[1], sys.argv[2]
-NAMES = {"e-home": "start", "e-chats": "chats", "e-empty": "record", "e-servers": "servers", "e-friends": "friends"}
-font = ImageFont.truetype("C:/Windows/Fonts/segoeuib.ttf", 32)
-for src, name in NAMES.items():
-    im = Image.open(f"{SRC}/{src}.png").convert("RGB")
-    assert im.size == (780, 1688), im.size
-    S = 4  # draw the overlay large, then scale down for smooth edges
-    ov = Image.new("RGBA", (780 * S, 1688 * S), (0, 0, 0, 0))
+
+RAW, APP, OUT = (a.rstrip("/") for a in sys.argv[1:4])
+TYPES = ("friends", "community", "podcast", "family", "company")
+
+# picture on the website: capture
+PHONES = {
+    **{f"{n}-phone": n for n in ("start", "quiet", "chats", "servers", "friends", "mic", "record", "stopped", "studio", "thread")},
+    "send-to-phone": "send_to",
+    "thread-aurora-phone": "thread_aurora",
+    "thread-dust-phone": "thread_dust",
+    "live-phone": "workspace_390_dark_pl_100_connected",
+    **{f"server-{t}-phone": f"template-{t}_390_dark_pl_100_live" for t in TYPES},
+}
+WINDOWS = {
+    "window-start": ("window_start", (2560, 1600)),
+    "window-chat": ("window_chat", (2560, 1600)),
+    "window-server-friends": ("workspace_1440_dark_pl_100_connected", (2880, 1800)),
+    **{f"window-server-{t}": (f"template-{t}_1440_dark_pl_100_live", (2880, 1800)) for t in TYPES[1:]},
+}
+
+font = ImageFont.truetype(APP + "/assets/fonts/InterVariable.ttf", 48)
+font.set_variation_by_axes([14, 650])
+
+
+def status_bar():
+    """The overlay, drawn three times larger, then scaled down for smooth edges."""
+    r = lambda v: v * 1.5 * 3
+    white, faint = (255, 255, 255, 240), (255, 255, 255, 150)
+    ov = Image.new("RGBA", (1170 * 3, 2532 * 3), (0, 0, 0, 0))
     d = ImageDraw.Draw(ov)
-    white = (255, 255, 255, 235)
-    # signal bars
-    x0, base = 596 * S, 62 * S
-    for i in range(4):
-        h = (10 + i * 5) * S
-        d.rounded_rectangle([x0 + i * 9 * S, base - h, x0 + i * 9 * S + 6 * S, base], radius=2 * S, fill=white)
-    # wifi: three arcs
-    cx, cy = 660 * S, 60 * S
-    for r, w in ((26, 5), (17, 5)):
-        d.arc([cx - r * S, cy - r * S, cx + r * S, cy + r * S], 225, 315, fill=white, width=w * S)
-    d.pieslice([cx - 8 * S, cy - 8 * S, cx + 8 * S, cy + 8 * S], 225, 315, fill=white)
-    # battery
-    bx, by = 690 * S, 38 * S
-    d.rounded_rectangle([bx, by, bx + 48 * S, by + 24 * S], radius=7 * S, outline=(255, 255, 255, 150), width=2 * S)
-    d.rounded_rectangle([bx + 4 * S, by + 4 * S, bx + 38 * S, by + 20 * S], radius=4 * S, fill=white)
-    d.rounded_rectangle([bx + 50 * S, by + 8 * S, bx + 53 * S, by + 16 * S], radius=1 * S, fill=(255, 255, 255, 150))
-    # home indicator
-    d.rounded_rectangle([256 * S, 1662 * S, 524 * S, 1672 * S], radius=5 * S, fill=(255, 255, 255, 215))
-    ov = ov.resize((780, 1688), Image.LANCZOS)
-    im.paste(ov, (0, 0), ov)
-    ImageDraw.Draw(im).text((70, 30), "9:41", font=font, fill=(255, 255, 255))
-    im.save(f"{OUT}/{name}-phone-en.webp", "WEBP", quality=88, method=6)
-    print(name, "ok")
+    for i in range(4):  # signal
+        h = 10 + i * 5
+        d.rounded_rectangle([r(596 + i * 9), r(62 - h), r(602 + i * 9), r(62)], radius=r(2), fill=white)
+    cx, cy = 660, 60  # wifi
+    for radius, width in ((26, 5), (17, 5)):
+        d.arc([r(cx - radius), r(cy - radius), r(cx + radius), r(cy + radius)], 225, 315, fill=white, width=int(r(width)))
+    d.pieslice([r(cx - 8), r(cy - 8), r(cx + 8), r(cy + 8)], 225, 315, fill=white)
+    d.rounded_rectangle([r(690), r(38), r(738), r(62)], radius=r(7), outline=faint, width=int(r(2)))  # battery
+    d.rounded_rectangle([r(694), r(42), r(728), r(58)], radius=r(4), fill=white)
+    d.rounded_rectangle([r(740), r(46), r(743), r(54)], radius=r(1), fill=faint)
+    d.rounded_rectangle([r(256), r(1662), r(524), r(1672)], radius=r(5), fill=(255, 255, 255, 215))  # home indicator
+    return ov.resize((1170, 2532), Image.LANCZOS)
+
+
+bar = status_bar()
+for name, capture in PHONES.items():
+    im = Image.open(f"{RAW}/{capture}.png").convert("RGB")
+    assert im.size == (1170, 2532), (name, im.size)
+    im.paste(bar, (0, 0), bar)
+    ImageDraw.Draw(im).text((105, 44), "9:41", font=font, fill=(255, 255, 255))
+    im.save(f"{OUT}/{name}.webp", "WEBP", quality=84, method=6)
+for name, (capture, size) in WINDOWS.items():
+    im = Image.open(f"{RAW}/{capture}.png").convert("RGB")
+    assert im.size == size, (name, im.size)
+    im.save(f"{OUT}/{name}.webp", "WEBP", quality=84, method=6)
+print(len(PHONES) + len(WINDOWS), "pictures")

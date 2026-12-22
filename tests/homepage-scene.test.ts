@@ -10,18 +10,12 @@ import test from "node:test";
  * the surfaces that left the app's navigation are not sold here.
  */
 
-/** What the homepage renders since the spatial rebuild (owner, 2026-12-19). */
-const HOME_FILES = [
-  "src/app/page.tsx",
-  "src/components/spatial/spatial-home.tsx",
-  "src/components/spatial/spatial-chapters.ts",
-  "src/components/spatial/spatial-stage.tsx",
-  "src/components/sections/how-it-works-copy.ts",
-];
 /**
- * The sketch A scenes the homepage showed before it. Their files stay in the
- * repository until the owner decides their fate, so the checks of their own
- * code keep running.
+ * The sketch A scenes the homepage showed before direction B (owner,
+ * 2026-12-22). Their files stay in the repository until the owner decides
+ * their fate, so the checks of their own code keep running. What the living
+ * homepage promises is pinned in tests/homepage.test.ts; this file can go
+ * together with the scenes.
  */
 const SCENE_FILES = [
   "src/components/hero/start-phone.tsx",
@@ -31,7 +25,6 @@ const SCENE_FILES = [
   "src/components/sections/stage-phone.tsx",
   "src/components/sections/live-band.tsx",
 ];
-const CHROME_FILES = ["src/components/layout/site-header.tsx", "src/components/layout/site-footer.tsx", "src/config/site.ts"];
 
 function withoutComments(source: string): string {
   return source
@@ -43,8 +36,8 @@ function withoutComments(source: string): string {
 const read = async (files: string[]) =>
   new Map(await Promise.all(files.map(async (file) => [file, withoutComments(await readFile(file, "utf8"))] as const)));
 
-test("the homepage, header and footer do not sell what left the app in 1.0", async () => {
-  const sources = await read([...HOME_FILES, ...SCENE_FILES, ...CHROME_FILES]);
+test("the scenes do not sell what left the app in 1.0", async () => {
+  const sources = await read(SCENE_FILES);
   const retired = /\b(?:Premium|Achievements?|Reels?|Yeels?|Creators?|Creator Studio|Clubs?)\b/;
   const retiredRoutes = /["'`]\/(?:premium|achievements|community|features|clubs)\b/;
   for (const [file, source] of sources) {
@@ -53,8 +46,8 @@ test("the homepage, header and footer do not sell what left the app in 1.0", asy
   }
 });
 
-test("the homepage promises nothing the app's main branch does not do yet", async () => {
-  const sources = await read([...HOME_FILES, ...SCENE_FILES]);
+test("the scenes promise nothing the app's main branch does not do yet", async () => {
+  const sources = await read(SCENE_FILES);
   // ADR-268 stages 2-6: the play-all queue, text under voice messages, the
   // question of the day, the weekly recap and the voice greeting.
   const planned =
@@ -77,7 +70,8 @@ test("the phone is a labelled illustration that invents no people, counts or liv
 });
 
 test("the two ways in go where they say", async () => {
-  const sources = await read(["src/components/spatial/spatial-home.tsx", "src/components/sections/home-scene.tsx"]);
+  // The homepage's own are pinned in tests/homepage.test.ts.
+  const sources = await read(["src/components/sections/home-scene.tsx"]);
   for (const [file, source] of sources) {
     for (const match of source.matchAll(/<Link href=\{?"?([^"}\s]+)"?\}?[^>]*>[\s\S]*?<\/Link>/g)) {
       const [whole, href] = match;
@@ -87,14 +81,11 @@ test("the two ways in go where they say", async () => {
     assert.match(source, /Get the app/);
     assert.match(source, /Open in your browser/);
   }
-  // Phone apps are in testing: the hero says so next to the button.
-  const hero = await readFile("src/components/spatial/spatial-home.tsx", "utf8");
-  assert.match(hero, /phone apps in testing/);
 });
 
-test("an age on the homepage matches the Terms, or there is none", async () => {
+test("an age in the scenes matches the Terms, or there is none", async () => {
   const [sources, terms] = await Promise.all([
-    read([...HOME_FILES, ...SCENE_FILES]),
+    read(SCENE_FILES),
     readFile("src/app/(marketing)/terms/page.tsx", "utf8"),
   ]);
   const termsAge = terms.match(/at least (\d+) years old/)?.[1];
@@ -115,8 +106,8 @@ test("scroll cinema 2.0: every moving scene has a static twin and moves only wit
   }
   // Nothing plays on its own: no timers, frames or triggered animations in
   // these scenes (Reveal and the hero depth layers are the cinema's own).
-  // The spatial homepage's one moving part is its stage, behind the gates
-  // pinned by tests/homepage-spatial.test.ts.
+  // The homepage's one moving part is its stage, behind the gates pinned by
+  // tests/homepage.test.ts.
   for (const [file, source] of sources) {
     assert.doesNotMatch(source, /setInterval|setTimeout|requestAnimationFrame|\banimate\(|autoPlay/, `${file} moves on its own`);
   }
@@ -139,12 +130,10 @@ test("scroll cinema 2.0: every moving scene has a static twin and moves only wit
   assert.match(phone, /role="img"/);
   assert.match(phone, /Illustration: the people are placeholders\./);
 
-  const [page, cinema, css] = await Promise.all([
-    readFile("src/app/page.tsx", "utf8"),
+  const [cinema, css] = await Promise.all([
     readFile("src/components/animations/cinema.ts", "utf8"),
     readFile("src/app/globals.css", "utf8"),
   ]);
-  assert.match(page, /<CinemaScrollAnchor \/>/);
   assert.match(cinema, /CINEMA_QUERY =\s*"\(prefers-reduced-motion: no-preference\)/);
   const scene = css.slice(css.indexOf("Scene homepage"));
   assert.doesNotMatch(scene, /@keyframes|animation:/);

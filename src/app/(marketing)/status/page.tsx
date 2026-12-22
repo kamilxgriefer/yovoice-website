@@ -13,13 +13,10 @@ export default function StatusPage() {
   return (
     <>
       <PageHero
-        eyebrow="Status"
-        title="All systems status"
-        description="A quick, honest look at what's running right now."
+        title="Is it working?"
+        description="Every time you open this page it asks the website, and shows you the answer it got."
       />
-      <section className="px-5 pb-28 sm:px-8">
-        <LiveStatus />
-      </section>
+      <LiveStatus />
     </>
   );
 }

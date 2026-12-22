@@ -12,6 +12,8 @@ import {
   socialProvidersOf,
 } from "@/lib/auth/social-sign-in";
 
+import s from "../account.module.css";
+
 function PasswordCard() {
   const { changePassword } = useAuth();
   const [currentPassword, setCurrentPassword] = useState("");
@@ -51,7 +53,7 @@ function PasswordCard() {
 
   return (
     <div className="panel p-5 sm:p-8">
-      <h2 className="text-xl font-bold">Password</h2>
+      <h2 className="display-card">Password</h2>
       <form className="mt-6 max-w-md space-y-4" onSubmit={handleSubmit}>
         {error ? (
           <p role="alert" data-tone="error" className="status-alert">
@@ -64,46 +66,52 @@ function PasswordCard() {
           </p>
         ) : null}
         <div>
-          <label htmlFor="password-current" className="text-xs font-semibold uppercase tracking-wide text-text-secondary">
+          <label htmlFor="password-current" className="field-label">
             Current password
           </label>
-          <input
-            id="password-current"
-            type="password"
-            autoComplete="current-password"
-            required
-            value={currentPassword}
-            onChange={(event) => setCurrentPassword(event.target.value)}
-            className="mt-2 min-h-[52px] w-full rounded-[var(--radius-field)] border border-border-strong bg-[var(--surface)] px-4 py-3 text-white outline-none placeholder:text-text-tertiary focus:border-[var(--focus)] focus:shadow-[0_0_0_1px_var(--focus)]"
-          />
+          <div className="glass-field">
+            <input
+              id="password-current"
+              type="password"
+              autoComplete="current-password"
+              required
+              value={currentPassword}
+              onChange={(event) => setCurrentPassword(event.target.value)}
+              className="glass-field__input"
+            />
+          </div>
         </div>
         <div>
-          <label htmlFor="password-new" className="text-xs font-semibold uppercase tracking-wide text-text-secondary">
+          <label htmlFor="password-new" className="field-label">
             New password
           </label>
-          <input
-            id="password-new"
-            type="password"
-            autoComplete="new-password"
-            required
-            value={newPassword}
-            onChange={(event) => setNewPassword(event.target.value)}
-            className="mt-2 min-h-[52px] w-full rounded-[var(--radius-field)] border border-border-strong bg-[var(--surface)] px-4 py-3 text-white outline-none placeholder:text-text-tertiary focus:border-[var(--focus)] focus:shadow-[0_0_0_1px_var(--focus)]"
-          />
+          <div className="glass-field">
+            <input
+              id="password-new"
+              type="password"
+              autoComplete="new-password"
+              required
+              value={newPassword}
+              onChange={(event) => setNewPassword(event.target.value)}
+              className="glass-field__input"
+            />
+          </div>
         </div>
         <div>
-          <label htmlFor="password-confirm" className="text-xs font-semibold uppercase tracking-wide text-text-secondary">
+          <label htmlFor="password-confirm" className="field-label">
             Confirm new password
           </label>
-          <input
-            id="password-confirm"
-            type="password"
-            autoComplete="new-password"
-            required
-            value={confirmPassword}
-            onChange={(event) => setConfirmPassword(event.target.value)}
-            className="mt-2 min-h-[52px] w-full rounded-[var(--radius-field)] border border-border-strong bg-[var(--surface)] px-4 py-3 text-white outline-none placeholder:text-text-tertiary focus:border-[var(--focus)] focus:shadow-[0_0_0_1px_var(--focus)]"
-          />
+          <div className="glass-field">
+            <input
+              id="password-confirm"
+              type="password"
+              autoComplete="new-password"
+              required
+              value={confirmPassword}
+              onChange={(event) => setConfirmPassword(event.target.value)}
+              className="glass-field__input"
+            />
+          </div>
         </div>
         <button type="submit" disabled={saving} className="premium-button disabled:opacity-60">
           {saving ? "Updating…" : "Update password"}
@@ -140,8 +148,8 @@ function EmailCard() {
 
   return (
     <div className="panel mt-6 p-5 sm:p-8">
-      <h2 className="text-xl font-bold">Email</h2>
-      <p className="mt-1 text-sm text-text-tertiary">Current: {user?.email}</p>
+      <h2 className="display-card">Email</h2>
+      <p className={s.lead}>Current: {user?.email}</p>
       <form className="mt-6 max-w-md space-y-4" onSubmit={handleSubmit}>
         {error ? (
           <p role="alert" data-tone="error" className="status-alert">
@@ -154,33 +162,37 @@ function EmailCard() {
           </p>
         ) : null}
         <div>
-          <label htmlFor="email-current-password" className="text-xs font-semibold uppercase tracking-wide text-text-secondary">
+          <label htmlFor="email-current-password" className="field-label">
             Current password
           </label>
-          <input
-            id="email-current-password"
-            type="password"
-            autoComplete="current-password"
-            required
-            value={currentPassword}
-            onChange={(event) => setCurrentPassword(event.target.value)}
-            className="mt-2 min-h-[52px] w-full rounded-[var(--radius-field)] border border-border-strong bg-[var(--surface)] px-4 py-3 text-white outline-none placeholder:text-text-tertiary focus:border-[var(--focus)] focus:shadow-[0_0_0_1px_var(--focus)]"
-          />
+          <div className="glass-field">
+            <input
+              id="email-current-password"
+              type="password"
+              autoComplete="current-password"
+              required
+              value={currentPassword}
+              onChange={(event) => setCurrentPassword(event.target.value)}
+              className="glass-field__input"
+            />
+          </div>
         </div>
         <div>
-          <label htmlFor="email-new" className="text-xs font-semibold uppercase tracking-wide text-text-secondary">
+          <label htmlFor="email-new" className="field-label">
             New email address
           </label>
-          <input
-            id="email-new"
-            type="email"
-            autoComplete="email"
-            placeholder="you@example.com"
-            required
-            value={newEmail}
-            onChange={(event) => setNewEmail(event.target.value)}
-            className="mt-2 min-h-[52px] w-full rounded-[var(--radius-field)] border border-border-strong bg-[var(--surface)] px-4 py-3 text-white outline-none placeholder:text-text-tertiary focus:border-[var(--focus)] focus:shadow-[0_0_0_1px_var(--focus)]"
-          />
+          <div className="glass-field">
+            <input
+              id="email-new"
+              type="email"
+              autoComplete="email"
+              placeholder="you@example.com"
+              required
+              value={newEmail}
+              onChange={(event) => setNewEmail(event.target.value)}
+              className="glass-field__input"
+            />
+          </div>
         </div>
         <button type="submit" disabled={saving} className="premium-button disabled:opacity-60">
           {saving ? "Updating…" : "Update email"}
@@ -209,22 +221,22 @@ function ProviderAccountPanel({ providerNames }: { providerNames: string[] }) {
     >
       <h2
         id="security-provider-heading"
-        className="flex items-center gap-2 text-xl font-bold"
+        className="display-card flex items-center gap-3"
       >
         <ShieldAlert className="size-5 shrink-0 text-warning" aria-hidden="true" />
         This account has no YO Voice password
       </h2>
-      <p className="mt-2 max-w-2xl text-sm leading-6 text-text-secondary">
+      <p className="mt-2 max-w-2xl text-base leading-relaxed text-text-secondary">
         It signs in with {providers}, so there is no YO Voice password to
         change here. Your {providers} password is changed with {providers}.
       </p>
       {user?.email ? (
-        <p className="mt-3 text-sm leading-6 text-text-secondary">
+        <p className="mt-3 text-base leading-relaxed text-text-secondary">
           Email on this account:{" "}
-          <span className="break-all font-semibold text-white">{user.email}</span>
+          <span className="break-all font-semibold text-[var(--foreground)]">{user.email}</span>
         </p>
       ) : null}
-      <p className="mt-3 max-w-2xl text-sm leading-6 text-text-secondary">
+      <p className="mt-3 max-w-2xl text-base leading-relaxed text-text-secondary">
         Changing that address here needs a YO Voice password as well. To move
         the account to another address, contact us: we confirm the request
         with you before changing anything. If this is an Apple private relay
@@ -251,8 +263,8 @@ export default function SecurityPage() {
   if (!hasPasswordSignIn(user.providerData)) {
     return (
       <div>
-        <h1 className="text-2xl font-bold">Security</h1>
-        <p className="mt-1 text-sm text-text-tertiary">
+        <h1 className="display-section">Security</h1>
+        <p className={s.lead}>
           How this account signs in.
         </p>
         <div className="mt-6">
@@ -268,8 +280,8 @@ export default function SecurityPage() {
 
   return (
     <div>
-      <h1 className="text-2xl font-bold">Security</h1>
-      <p className="mt-1 text-sm text-text-tertiary">
+      <h1 className="display-section">Security</h1>
+      <p className={s.lead}>
         Manage your password and email. Both require your current password.
       </p>
       <div className="mt-6">

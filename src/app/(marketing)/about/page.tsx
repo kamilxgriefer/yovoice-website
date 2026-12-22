@@ -1,108 +1,99 @@
 import Link from "next/link";
-import { ArrowRight, Heart, Mic2, ShieldCheck, Sparkles } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 
 import { PageHero } from "@/components/marketing/page-hero";
-import { currentRelease, currentReleaseAvailability } from "@/content/current-release";
 import { createPageMetadata } from "@/lib/seo/metadata";
+import styles from "./about.module.css";
 
 export const metadata = createPageMetadata({
   title: "About",
-  description: "Why we're building YO Voice, and what we believe about voice-first community.",
+  description:
+    "Why YO Voice exists: a voice messenger for small groups, for the moments when typing says too little and a call asks too much.",
   path: "/about",
 });
 
-const principles = [
-  {
-    icon: Mic2,
-    title: "Voice first",
-    description:
-      "Text is easy to fake and easy to skim. Voice carries tone, hesitation and warmth — it's harder to be someone you're not, and easier to actually connect.",
-  },
-  {
-    icon: Sparkles,
-    title: "Built for people who return",
-    description:
-      "Friends, Chats and Servers are designed around the people who return — clear structure when it helps, direct conversation when it matters.",
-  },
-  {
-    icon: ShieldCheck,
-    title: "Safety isn't an afterthought",
-    description:
-      "Email verification, blocking, reporting and server-side eligibility checks ship as core features, not add-ons bolted on after launch.",
-  },
-  {
-    icon: Heart,
-    title: "Be you",
-    description:
-      "YO Voice exists so people can show up as themselves — with close friends, around a shared interest, through a Voice Moment or in a private Chat.",
-  },
-];
+/** This site's own repository. The app's is private, so it is not linked. */
+const WEBSITE_SOURCE = "https://github.com/kamilxgriefer/yovoice-website";
+
+const story = [
+  "A typed message leaves things out. Nobody can hear that you were laughing.",
+  "A call has all of that, but you both have to be free at the same moment.",
+  "A voice message sits in between. You talk when you have something to say. Your people listen when they have a moment.",
+  "So we built an app around it. Press one button, talk, tap a person. The rest keeps out of the way until you need it.",
+  "It is made for small groups: friends, a family, a team. People who would know your voice anywhere.",
+] as const;
+
+/** Bar lengths of the voice beside the story, in percent of the column. */
+const voice = [18, 30, 52, 74, 46, 28, 60, 92, 70, 40, 22, 34, 58, 84, 100, 66, 38, 50, 78, 56, 30, 20, 42, 68, 88, 62, 36, 24, 48, 72, 96, 80, 54, 32, 44, 64, 86, 58, 34, 20, 38, 62, 76, 50, 28, 16, 26, 14];
+
+const promises = [
+  { text: "No ads. We do not sell your personal information, and we run no analytics SDK.", href: "/privacy", link: "Read the privacy policy" },
+  { text: "Block and report are part of the app, not an extra.", href: "/safety", link: "How we keep people safe" },
+  { text: "You can leave whenever you want, and ask us to delete your account.", href: "/delete-account", link: "How to delete your account" },
+  { text: "We say what works and what does not work yet.", href: "/roadmap", link: "See the roadmap" },
+] as const;
+
+function VoiceBars() {
+  return voice.map((length, index) => (
+    <rect key={index} y={`${((index + 0.5) / voice.length) * 100}%`} width={`${length}%`} height="6" rx="3" />
+  ));
+}
 
 export default function AboutPage() {
   return (
     <>
       <PageHero
-        eyebrow="About YO Voice"
-        title={
-          <>
-            Where conversations
-            <span className="block text-[var(--accent)]">become communities.</span>
-          </>
-        }
-        description="YO Voice brings private conversation, voice and everyday moments together. The current tester build carries a server-first interface for friends, communities, podcasts, families and teams."
+        bend="sweep"
+        title="Some things are better said."
+        description="YO Voice is a voice messenger for small groups. It is for the people you would call, at the moments when a call is too much."
       />
 
-      <section className="px-5 pb-8 sm:px-8">
-        <div className="mx-auto max-w-3xl text-base leading-[1.6] text-[var(--text-secondary)]">
-          <p>
-            Most social platforms optimize for content you consume alone.
-            We&apos;re building the opposite: a place where you show up, speak,
-            and leave with people you actually know. Home begins with friends.
-            Chats lead directly into private conversation. Voice Moments
-            give everyday stories a voice. Servers give each
-            circle a clear place to begin.
-          </p>
-          <p className="mt-5">
-            YO Voice is developed by a small, focused team shipping in the
-            open — the web app is live today, and YO Voice {currentRelease.version} is in {currentRelease.stage.toLowerCase()}. {currentReleaseAvailability} Public store and desktop releases remain separate milestones.
-          </p>
+      <section className={`frame ${styles.story}`} aria-labelledby="why-heading">
+        <h2 id="why-heading" className="sr-only">Why we are building it</h2>
+        {/* The story reads like a voice message plays: the bars beside it fill
+            with the voice's colours as you go down. Decoration only. */}
+        <div className={styles.voice} aria-hidden="true">
+          <svg width="100%" height="100%" focusable="false" className={styles.quiet}><VoiceBars /></svg>
+          <svg width="100%" height="100%" focusable="false" className={styles.played}>
+            <defs>
+              <linearGradient id="about-voice" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="100%">
+                <stop offset="0" stopColor="#FF3D9A" />
+                <stop offset=".5" stopColor="#FF9A3D" />
+                <stop offset="1" stopColor="#3DE0FF" />
+              </linearGradient>
+            </defs>
+            <g fill="url(#about-voice)"><VoiceBars /></g>
+          </svg>
+        </div>
+        <div className={styles.words}>
+          {story.map((line) => <p key={line}>{line}</p>)}
         </div>
       </section>
 
-      <section className="px-5 py-16 sm:px-8">
-        <div className="mx-auto max-w-6xl">
-          <div className="max-w-2xl">
-            <p className="eyebrow">What we believe</p>
-            <h2 className="section-title">
-              The principles behind the product
-            </h2>
+      <section className={`frame ${styles.promises}`} aria-labelledby="promises-heading">
+        <h2 id="promises-heading" className="display-section">What you can count on</h2>
+        <ul>
+          {promises.map(({ text, href, link }) => (
+            <li key={href}>
+              <p>{text}</p>
+              <Link href={href} className="link-accent focus-ring">
+                {link} <ArrowRight className="arrow-nudge size-4" aria-hidden="true" />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className={styles.open} aria-labelledby="open-heading">
+        <div className="frame">
+          <h2 id="open-heading" className="display-section">Have a look around.</h2>
+          <p className="lead">The code of this website is public. Read it, check it, tell us what is wrong with it.</p>
+          <div className={styles.actions}>
+            <a href={WEBSITE_SOURCE} target="_blank" rel="noreferrer" className="premium-button-secondary focus-ring">
+              Website code on GitHub<span className="sr-only"> (opens in a new tab)</span>
+            </a>
+            <Link href="/contact" className="premium-button-ghost focus-ring">Write to us</Link>
           </div>
-          <ul className="mt-10 grid gap-8 sm:grid-cols-2 sm:gap-x-10 sm:gap-y-9">
-            {principles.map(({ icon: Icon, title, description }) => (
-              <li key={title} className="feature-row">
-                <span className="icon-tile">
-                  <Icon className="size-[22px]" strokeWidth={1.8} aria-hidden="true" />
-                </span>
-                <div className="min-w-0">
-                  <h3 className="text-base font-bold text-[var(--foreground)]">{title}</h3>
-                  <p className="mt-1.5 text-sm leading-6 text-[var(--text-secondary)]">{description}</p>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
-      <section className="px-5 pb-28 sm:px-8">
-        <div className="panel mx-auto flex max-w-4xl flex-col items-center gap-4 p-8 text-center sm:p-10">
-          <h2 className="text-2xl font-bold text-[var(--foreground)]">Curious where we&apos;re headed?</h2>
-          <p className="max-w-xl text-base leading-[1.6] text-[var(--text-secondary)]">
-            See what&apos;s shipped, what&apos;s in progress and what&apos;s
-            next on our roadmap.
-          </p>
-          <Link href="/roadmap" className="premium-button focus-ring mt-2">
-            View the roadmap <ArrowRight className="size-4" aria-hidden="true" />
-          </Link>
         </div>
       </section>
     </>

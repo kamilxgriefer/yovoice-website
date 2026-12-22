@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
-import { readdir, readFile } from "node:fs/promises";
+import { access, readdir, readFile } from "node:fs/promises";
 import test from "node:test";
 
-import { nextTemplateIndex, serverLaunchPolicy, serverTemplates } from "../src/content/server-templates.ts";
+import { nextTemplateIndex, serverChannelKinds, serverLaunchPolicy, serverTemplates } from "../src/content/server-templates.ts";
 
-test("server concepts preserve approved order, ownership allowance and release boundary", () => {
+test("server types preserve approved order, ownership allowance and what is not possible yet", () => {
   assert.deepEqual(serverTemplates.map(({ id }) => id), ["friends", "community", "podcast", "family", "company"]);
   assert.deepEqual(serverLaunchPolicy, {
     stage: "Internal testing · open to every signed-in account",
@@ -16,22 +16,37 @@ test("server concepts preserve approved order, ownership allowance and release b
     preservesExistingEntitlements: true,
   });
   for (const template of serverTemplates) {
-    assert.equal(template.channels.length, 3);
     assert.equal(template.tools.length, 3);
     assert.ok(template.scene && template.description && template.privacy);
   }
   for (const id of ["friends", "family", "company"]) {
-    assert.match(serverTemplates.find((template) => template.id === id)!.privacy, /Invite-only/);
+    // The app refuses to make these public, and /safety says so.
+    assert.equal(serverTemplates.find((template) => template.id === id)!.privacy, "Invite-only, never public");
   }
+  // An event shows how many are coming, not their names.
+  assert.doesNotMatch(serverTemplates.flatMap((template) => template.tools).join(" "), /\bwho is coming\b/i);
   const podcast = serverTemplates.find((template) => template.id === "podcast");
   assert.ok(podcast);
-  assert.match(podcast.tools.join(" "), /recording disabled/i);
-  assert.match(podcast.scene, /Recording is disabled/i);
+  // Podcast recording is still switched off in the app. The page says so in
+  // its own line, never as one of the things that work, and only there.
+  assert.match(podcast.limit, /episodes cannot be recorded yet/i);
+  assert.match(podcast.scene, /Episodes cannot be recorded yet/i);
+  assert.doesNotMatch(podcast.tools.join(" "), /record|replay|archive|episode/i);
+  for (const template of serverTemplates) {
+    if (template.id !== "podcast") assert.equal(template.limit, null, template.id);
+    // `tools` is what works today, so no plan may be worded into it.
+    assert.doesNotMatch(
+      [template.headline, template.description, ...template.tools].join(" "),
+      /\b(?:soon|planned|roadmap|will be able|in development)\b/i,
+      template.id,
+    );
+  }
 });
 
 test("starter channels are real seeded channels from the app's server templates", () => {
   // English seed labels from the app's functions/servers/templates.js
-  // (commit e8f0e0ce). The website may show a subset, never invented names.
+  // (commit e8f0e0ce). The page calls them "Channels it starts with", so it
+  // shows all of them, in the app's order, and never an invented name.
   const seeded: Record<string, string[]> = {
     friends: ["general", "memes", "Lounge", "Gaming", "Events", "Rules"],
     community: ["Announcements", "Rules", "general", "Questions", "Lounge", "LIVE Stage", "Events"],
@@ -40,12 +55,15 @@ test("starter channels are real seeded channels from the app's server templates"
     company: ["general", "Announcements", "team", "projects", "HR", "Management", "Meetings", "Whiteboard", "Files"],
   };
   for (const template of serverTemplates) {
+    assert.deepEqual([...template.channels], seeded[template.id], template.id);
     for (const channel of template.channels) {
-      const label = channel.replace(/ · restricted$/, "");
-      assert.ok(seeded[template.id].includes(label), `${template.id}: ${channel}`);
+      assert.ok(serverChannelKinds[channel], `${template.id}: ${channel} has a kind`);
     }
     assert.ok(seeded[template.id].includes(template.channel), `${template.id}: ${template.channel}`);
   }
+  // Channels only some members can open are drawn with a lock.
+  assert.equal(serverChannelKinds.HR, "restricted");
+  assert.equal(serverChannelKinds.Management, "restricted");
 });
 
 test("preview keyboard navigation wraps in both directions and supports Home and End", () => {
@@ -65,11 +83,13 @@ test("real tabs link to panels and preserve focus without creating server action
     assert.ok(source.includes(expected), expected);
   }
   // Servers have been open to every signed-in account since 2026-09-16 (app
-  // ADR-197); only Podcast recording is still off.
-  assert.match(source, /every signed-in account can create, join and use a Server/i);
-  assert.match(source, /Podcast\s+recording remains disabled/i);
-  assert.match(source, /The tools listed are product direction/i);
-  assert.doesNotMatch(source, /Build 26 tester app|stay gated|does not mean server creation/i);
+  // ADR-197), so the rooms list what works today; the one thing that does not
+  // (Podcast recording) comes from the template's own `limit`.
+  assert.match(source, /What you can do there today/);
+  assert.match(source, /template\.tools\.map/);
+  assert.match(source, /\{template\.limit \? <p className=\{styles\.limit\}>\{template\.limit\}<\/p> : null\}/);
+  assert.match(source, /Channels it starts with/);
+  assert.doesNotMatch(source, /Build \d+|product direction|stay gated|does not mean server creation/i);
   assert.doesNotMatch(source, /firebase|httpsCallable|getUserMedia|setInterval|autoPlay|fetch\(/);
 });
 
@@ -85,35 +105,53 @@ test("the welcome homepage, the server route and the updates ledger each keep th
     readFile("src/app/(marketing)/updates/page.tsx", "utf8"),
     readFile("src/components/servers/servers-landing.tsx", "utf8"),
   ]);
-  // A welcome: the headline and the phone first, then a Servers chapter that
-  // hands Servers to their own route (spatial homepage, 2026-12-19).
-  assert.match(home, /<SpatialHome\s*\/>/);
-  const spatial = await readFile("src/components/spatial/spatial-home.tsx", "utf8");
-  assert.match(spatial, /id="servers"[\s\S]*?<Link href="\/servers"/);
+  // A welcome: the headline and the phone first, then a Servers scene that
+  // hands Servers to their own route (direction B, 2026-12-22).
+  assert.match(home, /<Home\s*\/>/);
+  const scenes = await readFile("src/components/home/home.tsx", "utf8");
+  assert.match(scenes, /<Mark id="servers" \/>[\s\S]*?<Link href="\/servers"/);
   // Release-ledger content belongs on /updates, not on the welcome.
   assert.doesNotMatch(home, /<TesterBuildExperience\s*\/>/);
   assert.doesNotMatch(home, /<LatestReleaseSpotlight\s*\/>/);
   assert.match(updates, /<TesterBuildExperience\s*\/>/);
   assert.match(updates, /<LatestReleaseSpotlight\s*\/>/);
-  // The full landing, with its build capture and release boundary, is the
-  // /servers route's job; the homepage gets the welcome-sized version.
+  // The full landing is the /servers route's job; the homepage gets the
+  // welcome-sized version.
   assert.match(route, /<ServersLanding\s*\/>/);
   assert.doesNotMatch(home, /<ServersLanding\s*\/>/);
   assert.doesNotMatch(home, /<StatsSection\s*\/>/);
   assert.doesNotMatch(landing, /<PublicShowcaseGrid\s*\/>/);
-  assert.match(landing, /screenshots\/current\/create-server-desktop-slim\.webp/);
-  assert.doesNotMatch(landing, /build-35|\(35\)|87a2f996/);
-  assert.doesNotMatch(landing, /unchanged in Build 27/i);
-  assert.match(landing, /\bpreload\b/);
+  // Every screen on the page is a real capture that exists on disk, not a drawing.
+  const explorer = await readFile("src/components/servers/server-explorer.tsx", "utf8");
+  const captures = [
+    ...[...landing.matchAll(/"\/(screenshots\/[^"]+)"/g)].map((match) => match[1]),
+    ...serverTemplates.flatMap(({ id }) => [`screenshots/build-51/window-server-${id}.webp`, `screenshots/build-51/server-${id}-phone.webp`]),
+  ];
+  assert.ok(captures.length >= 15, "the captures were found");
+  for (const file of captures) await access(`public/${file}`);
+  assert.match(explorer, /\/screenshots\/build-51\/window-server-\$\{template\.id\}\.webp/);
+  assert.match(explorer, /\/screenshots\/build-51\/server-\$\{template\.id\}-phone\.webp/);
+  // The live room is the largest thing on the first screen and loads first;
+  // `priority` is deprecated in this version of Next.
+  assert.match(landing, /fetchPriority: "high"/);
   assert.doesNotMatch(landing, /\bpriority\b/);
-  // The capture is labelled with the app version it was taken from; the
-  // status link and the boundary copy follow the release ledger instead.
-  assert.match(landing, /Captured in YO Voice 3\.0\.0/);
-  assert.match(landing, /mobile-build-\$\{currentRelease\.buildNumber\}-internal-testing/);
-  assert.match(landing, /open to every signed-in account since 16 September 2026/i);
-  assert.match(landing, /Podcast recording is the one piece still switched off/i);
-  assert.match(landing, /These allowances are enforced by the server now that Servers are open/i);
-  assert.doesNotMatch(landing, /Backend activation stays gated|server backend remains gated|Build 26 status|mobile-build-26/i);
+  // The people on the screens are samples, and the page says so.
+  assert.match(landing, /Screens show sample people\./);
+  assert.match(landing, /Sample people</);
+  // One line on what is available, once, and the way into the app.
+  assert.equal(landing.match(/On the web today\. Phone apps are in testing\./g)?.length, 1);
+  assert.equal(landing.match(/href=\{APP_ENTRY_PATH\}/g)?.length, 2);
+  // The limits come from the policy, and the page sells nothing.
+  assert.match(landing, /own up to \{serverLaunchPolicy\.freeOwnedServers\} Servers/);
+  assert.match(landing, /There is no limit on the Servers you join/);
+  assert.match(landing, /Each owner has one\./);
+  assert.doesNotMatch(`${landing}${explorer}${route}`, /premium(?!-button)|premiumOwnedServers/i);
+  // No build ledger here: that is the job of /updates.
+  const words = withoutComments(`${landing}${explorer}${route}`);
+  assert.doesNotMatch(words, /Build \d+|\(35\)|87a2f996|tester build|Captured in YO Voice|currentRelease/i);
+  assert.doesNotMatch(words, /activation stays gated|backend remains gated|switched off|release boundary/i);
+  // The recording limit is stated by the template, once, not repeated here.
+  assert.doesNotMatch(words, /recorded yet|recording/i);
   assert.doesNotMatch(landing, /Create server now|Start your server today|end-to-end encrypted|zero latency/i);
 });
 
@@ -157,14 +195,14 @@ test("Premium and Updates do not turn a planned allowance into a paid or shipped
   assert.match(premium, /Joining stays unlimited for everyone/i);
   assert.match(updates, /open to every signed-in account/i);
   assert.match(updates, /Podcast recording remains disabled/i);
-  assert.match(faq, /Podcast recording is disabled in the current tester build/i);
+  assert.match(faq, /Podcast recording is switched off in the web app and in the phone apps we are testing/i);
   assert.match(faq, /Servers have been open to every signed-in account since 16 September 2026/i);
   assert.match(faq, /the server enforces these allowances/i);
   assert.match(faq, /Yes\. The composer offers 16 original YO Voice GIF animations/i);
   assert.doesNotMatch(faq, /since Build \d+/i);
   // The current build comes from current-release.ts, so the answer cannot
   // name a build the ledger has moved past, and no next step is announced.
-  assert.match(faq, /\$\{currentRelease\.version\} is the current tester build/);
+  assert.match(faq, /the newest test version is \$\{currentRelease\.version\}/);
   assert.doesNotMatch(faq, /nextReleaseCandidate/);
   // No Room or Club data was migrated, so the answer promises no carry-over.
   assert.match(faq, /Rooms and Clubs were replaced by Servers on 13 September 2026/);
@@ -221,9 +259,63 @@ test("server CSS retains visible keyboard focus, selected state, responsive refl
   assert.match(css, /\[aria-selected="true"\]/);
   assert.match(css, /prefers-reduced-motion: reduce/);
   assert.match(css, /forced-colors: active/);
-  assert.match(css, /max-width: 600px/);
-  assert.match(css, /max-width: 360px/);
-  assert.doesNotMatch(css, /@keyframes|infinite/);
+  // One column first; the wide layouts are only ever added from a width up,
+  // in rem, so a larger text size gets the narrow layout too.
+  assert.match(css, /@media \(min-width: 48rem\)/);
+  assert.match(css, /@media \(min-width: 64rem\)/);
+  for (const rule of css.matchAll(/^\.(heroHead|roomGrid|step|owned|joined) \{([^}]*)\}/gm)) {
+    assert.doesNotMatch(rule[2], /grid-template-columns|flex-direction: row/, `.${rule[1]} starts as one column`);
+  }
+  assert.doesNotMatch(css, /@media[^{]*\d+px/);
+});
+
+test("the one looping motion on /servers can be paused and is absent with reduced motion", async () => {
+  const [css, landing, deck, layout] = await Promise.all([
+    readFile("src/components/servers/servers-landing.module.css", "utf8"),
+    readFile("src/components/servers/servers-landing.tsx", "utf8"),
+    readFile("src/components/sound/sound-deck.tsx", "utf8"),
+    readFile("src/app/layout.tsx", "utf8"),
+  ]);
+  const looping = css.split("\n").filter((line) => /\binfinite\b/.test(line));
+  assert.equal(looping.length, 1, "only the ring of the speaking person loops");
+  assert.match(looping[0], /^\s*\.speaking i \{ animation:/);
+  const moving = css.match(/@media \(prefers-reduced-motion: no-preference\) \{\n\s*\.speaking i \{([\s\S]*?)\n\}/);
+  assert.ok(moving, "the ring moves only when motion is welcome");
+  // One switch for the whole site, in the corner of every page.
+  assert.match(moving[1], /:global\(\[data-motion="paused"\]\) \.speaking i \{ animation-play-state: paused; \}/);
+  assert.match(css, /@media \(scripting: none\) \{[\s\S]*?\.speaking i \{ animation: none; \}/);
+  assert.doesNotMatch(landing, /Pause motion/);
+  assert.match(deck, /onClick=\{\(\) => signals\.setPaused\(!signals\.paused\)\}/);
+  // The deck leaves on sign-in pages; when it is back, its switch still tells the truth.
+  assert.match(deck, /const \[paused, setPaused\] = useState\(\(\) => signals\.paused\);/);
+  assert.match(layout, /<SoundDeck \/>/);
+  // Every other animation waits for the same preference.
+  for (const match of css.matchAll(/^.*\banimation(?:-name)?: (?!none).*$/gm)) {
+    const before = css.slice(0, match.index);
+    const query = before.lastIndexOf("@media (prefers-reduced-motion: no-preference) {");
+    assert.ok(query > -1 && !/\n\}/.test(before.slice(query)), match[0].trim());
+  }
+});
+
+test("on a phone the people come in below the words, never across them", async () => {
+  const css = await readFile("src/components/servers/servers-landing.module.css", "utf8");
+  const circle = css.match(/^\.circle \{([^}]*)\}/m)?.[1] ?? assert.fail(".circle");
+  // Room above the circle: 2.5rem and one person. A person starts --from and half their own size above it.
+  assert.match(circle, /margin: calc\(2\.5rem \+ var\(--disc\)\) auto/);
+  assert.match(circle, /--from: calc\(2rem \+ var\(--disc\) \/ 2\);/);
+  assert.match(css, /@keyframes gather \{\s*from \{ translate: calc\(-50% \+ var\(--from\) \* cos\(var\(--a\)\)\) calc\(-50% \+ var\(--from\) \* sin\(var\(--a\)\)\); \}/);
+});
+
+test("all five rooms stand open when scripts are off", async () => {
+  const css = await readFile("src/components/servers/servers-landing.module.css", "utf8");
+  const block = css.match(/@media \(scripting: none\) \{([\s\S]*?)\n\}/);
+  assert.ok(block, "scripting: none");
+  assert.match(block[1], /\.doorsFrame \{ display: none; \}/);
+  // Tailwind hides `[hidden]` with an important rule inside `@layer base`;
+  // an unlayered rule loses to it, so the override has to sit in that layer.
+  assert.match(block[1], /@layer base \{ \.room\[hidden\] \{ display: grid !important; \} \}/);
+  const preflight = await readFile("node_modules/tailwindcss/preflight.css", "utf8");
+  assert.match(preflight, /\[hidden\][^{]*\{\s*display: none !important;/);
 });
 
 function withoutComments(source: string): string {
@@ -282,7 +374,7 @@ test("download surfaces never describe desktop apps that do not exist", async ()
   }
 });
 
-test("server type tabs keep subtitles whole, step numbers readable, the heading unsqueezed and focus unclipped", async () => {
+test("server type tabs keep subtitles whole, step text readable, the heading unsqueezed and focus unclipped", async () => {
   const css = await readFile("src/components/servers/servers-landing.module.css", "utf8");
   // Every declaration block that starts with the selector on its own line,
   // joined, so grouped rules such as `.a,\n.b { … }` are included.
@@ -292,26 +384,27 @@ test("server type tabs keep subtitles whole, step numbers readable, the heading 
     assert.ok(matches.length > 0, selector);
     return matches.map((match) => match[1]).join(" ");
   };
-  const media = (width: number) => {
-    const match = css.match(new RegExp(`@media \\(max-width: ${width}px\\) \\{([\\s\\S]*?)\\n\\}`));
-    assert.ok(match, `${width}px media block`);
-    return match[1];
-  };
+  const narrow = css.match(/@media \(max-width: 63\.99rem\) \{([\s\S]*?)\n\}/);
+  assert.ok(narrow, "the block below the wide layout");
 
   // A2: subtitles wrap instead of being truncated.
   assert.doesNotMatch(css, /text-overflow:\s*ellipsis/);
-  const subtitle = block(css, ".typeButton small");
+  const subtitle = block(css, ".door small");
   assert.match(subtitle, /white-space: normal/);
   assert.doesNotMatch(subtitle, /nowrap|overflow: hidden/);
 
-  // A1: step numbers use the 5.92:1 tertiary text token, not translucent white.
-  assert.match(block(css, ".stepTop span"), /color: var\(--text-tertiary\)/);
-  assert.doesNotMatch(css, /#ffffff42/i);
+  // A1: the steps use the secondary text token, not translucent white, and
+  // no text on the page is smaller than 17px.
+  assert.match(block(css, ".step > p"), /color: var\(--text-secondary\)/);
+  assert.doesNotMatch(css, /#ffffff[0-9a-f]{2}\b|rgba?\(255/i);
+  for (const [, size] of css.matchAll(/font-size: (?:clamp\()?([\d.]+)rem/g)) {
+    assert.ok(Number(size) >= 1.0625, `${size}rem`);
+  }
 
-  // V1: the explorer heading stacks at the tablet breakpoint and never gets
-  // squeezed beside its description above it.
-  assert.match(block(media(1050), ".explorerHeading"), /display: block/);
-  assert.match(block(css, ".explorerHeading > div"), /min-width: min\(100%, 420px\)/);
+  // V1: the explorer heading stacks above its description at every width, so
+  // it is never squeezed beside it.
+  assert.match(block(css, ".roomsOpener"), /display: grid/);
+  assert.doesNotMatch(block(css, ".roomsOpener"), /grid-template-columns|flex/);
 
   // Focus clip: the mobile tab scroller reserves the full ring (width + offset)
   // on every side.
@@ -319,8 +412,9 @@ test("server type tabs keep subtitles whole, step numbers readable, the heading 
   assertScrollingTablistKeepsFocusVisible({
     label: "Server types",
     css,
-    scrollerRules: [block(media(600), ".typePicker")],
+    scrollerRules: [block(narrow[1], ".doors")],
     component: explorer,
+    globals: await readFile("src/app/globals.css", "utf8"),
   });
 });
 
@@ -334,14 +428,18 @@ function assertScrollingTablistKeepsFocusVisible(input: {
   css: string;
   scrollerRules: string[];
   component: string;
+  globals: string;
 }) {
-  const { label, css, scrollerRules, component } = input;
+  const { label, css, scrollerRules, component, globals } = input;
   const focus = css.match(/:focus-visible \{ outline: (\d+)px solid var\(--focus\); outline-offset: (\d+)px; \}/);
   assert.ok(focus, `${label}: focus ring rule`);
   const ring = Number(focus[1]) + Number(focus[2]);
   assert.ok(ring > 0, `${label}: ring size`);
 
-  const scroller = scrollerRules.join(" ");
+  // The page gutter counts at its narrowest, read from the global styles.
+  const gutter = globals.match(/:root \{[^}]*--gutter: ([\d.]+)rem;/);
+  assert.ok(gutter, `${label}: --gutter`);
+  const scroller = scrollerRules.join(" ").replaceAll("var(--gutter)", `${Number(gutter[1]) * 16}px`);
   assert.match(scroller, /overflow-x: auto/, `${label}: scroller`);
   const paddings = [...scroller.matchAll(/(?:^|[;\s])padding(?:-[a-z]+)*: ([^;]+);/g)];
   assert.ok(paddings.length > 0, `${label}: scroller padding`);
@@ -363,9 +461,10 @@ function assertScrollingTablistKeepsFocusVisible(input: {
 }
 
 test("Build app-area tabs keep the keyboard focus ring and the focused tab inside their scroller", async () => {
-  const [css, component] = await Promise.all([
+  const [css, component, globals] = await Promise.all([
     readFile("src/components/sections/tester-build-experience.module.css", "utf8"),
     readFile("src/components/sections/tester-build-experience.tsx", "utf8"),
+    readFile("src/app/globals.css", "utf8"),
   ]);
   const rules = (source: string) =>
     [...source.matchAll(/(?:^|\n)\s*\.tabs\s*\{([^}]*)\}/g)].map((match) => match[1]);
@@ -373,7 +472,7 @@ test("Build app-area tabs keep the keyboard focus ring and the focused tab insid
   // query) must hold the ring, and no later .tabs rule may shrink it.
   const base = rules(css.slice(0, css.indexOf("@media")));
   assert.equal(base.length, 1, "one base .tabs rule");
-  assertScrollingTablistKeepsFocusVisible({ label: "Base app-area tabs", css, scrollerRules: base, component });
+  assertScrollingTablistKeepsFocusVisible({ label: "Base app-area tabs", css, scrollerRules: base, component, globals });
   const overrides = rules(css.slice(css.indexOf("@media")));
   for (const override of overrides) {
     assert.doesNotMatch(override, /(?:^|[;\s])padding(?:-[a-z]+)*:|overflow/, "a media query must not change the scroller box");

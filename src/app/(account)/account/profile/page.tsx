@@ -32,6 +32,8 @@ import {
   type DisplayNameChangeState,
 } from "@/lib/profile/display-name-change";
 
+import s from "../account.module.css";
+
 type Notice =
   | { kind: "success"; text: string }
   | { kind: "warning"; text: string }
@@ -255,8 +257,8 @@ function ProfilePageForUser() {
     <div>
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold">Profile</h1>
-          <p className="mt-1 text-sm text-text-secondary">
+          <h1 className="display-section">Profile</h1>
+          <p className={s.lead}>
             This is how you appear across YO Voice.
           </p>
         </div>
@@ -270,20 +272,20 @@ function ProfilePageForUser() {
 
       <div className="panel mt-6 flex flex-wrap items-center gap-4 p-4">
         <div className="min-w-0">
-          <p className="break-all text-sm font-semibold text-white">
+          <p className="break-all text-base font-semibold text-[var(--foreground)]">
             {user.email}
           </p>
           {user.emailVerified ? (
-            <p className="mt-1 flex items-center gap-1.5 text-xs font-semibold text-success">
+            <p className="mt-1 flex items-center gap-1.5 text-[.9375rem] font-semibold text-success">
               <CheckCircle2 className="size-3.5" /> Email verified
             </p>
           ) : (
-            <p className="mt-1 flex flex-wrap items-center gap-1.5 text-xs font-semibold text-warning">
+            <p className="mt-1 flex flex-wrap items-center gap-1.5 text-[.9375rem] font-semibold text-warning">
               <TriangleAlert className="size-3.5" />
               Not verified —{" "}
               <Link
                 href="/verify-email"
-                className="underline underline-offset-2 hover:text-white"
+                className="underline! underline-offset-2 hover:text-[var(--foreground)]"
               >
                 verify now
               </Link>
@@ -307,18 +309,20 @@ function ProfilePageForUser() {
         <div>
           <label
             htmlFor="profile-email"
-            className="text-xs font-semibold uppercase tracking-wide text-text-secondary"
+            className="field-label"
           >
             Email
           </label>
-          <input
-            id="profile-email"
-            type="email"
-            value={user.email ?? ""}
-            disabled
-            className="mt-2 min-h-[52px] w-full rounded-[var(--radius-field)] border border-border bg-[var(--surface-muted)] px-4 py-3 text-text-tertiary outline-none"
-          />
-          <p className="mt-1 text-xs text-text-secondary">
+          <div className="glass-field">
+            <input
+              id="profile-email"
+              type="email"
+              value={user.email ?? ""}
+              disabled
+              className="glass-field__input"
+            />
+          </div>
+          <p className="mt-1 text-[.9375rem] text-text-secondary">
             Change your email from Security.
           </p>
         </div>
@@ -326,30 +330,32 @@ function ProfilePageForUser() {
         <div>
           <label
             htmlFor="profile-name"
-            className="text-xs font-semibold uppercase tracking-wide text-text-secondary"
+            className="field-label"
           >
             Display name
           </label>
-          <input
-            id="profile-name"
-            type="text"
-            value={displayName}
-            disabled={profileLoading || profileState === null || saving}
-            readOnly={displayNameReadOnly}
-            aria-readonly={displayNameReadOnly}
-            aria-describedby={`profile-name-help profile-name-availability${
-              inputError && hasEdited ? " profile-name-error" : ""
-            }`}
-            aria-invalid={hasEdited && inputError !== null}
-            onChange={(event) => {
-              editedRef.current = true;
-              setHasEdited(true);
-              setDisplayName(event.target.value);
-              setNotice(null);
-            }}
-            className="mt-2 min-h-[52px] w-full rounded-[var(--radius-field)] border border-border-strong bg-[var(--surface)] px-4 py-3 text-white outline-none placeholder:text-text-tertiary focus:border-[var(--focus)] focus:shadow-[0_0_0_1px_var(--focus)] read-only:cursor-not-allowed read-only:text-text-secondary disabled:cursor-not-allowed disabled:opacity-55"
-          />
-          <p id="profile-name-help" className="mt-1.5 text-xs text-text-secondary">
+          <div className="glass-field">
+            <input
+              id="profile-name"
+              type="text"
+              value={displayName}
+              disabled={profileLoading || profileState === null || saving}
+              readOnly={displayNameReadOnly}
+              aria-readonly={displayNameReadOnly}
+              aria-describedby={`profile-name-help profile-name-availability${
+                inputError && hasEdited ? " profile-name-error" : ""
+              }`}
+              aria-invalid={hasEdited && inputError !== null}
+              onChange={(event) => {
+                editedRef.current = true;
+                setHasEdited(true);
+                setDisplayName(event.target.value);
+                setNotice(null);
+              }}
+              className="glass-field__input"
+            />
+          </div>
+          <p id="profile-name-help" className="mt-1.5 text-[.9375rem] text-text-secondary">
             2–120 visible characters. After a real change, the next one is
             available in 30 days.
           </p>
@@ -357,7 +363,7 @@ function ProfilePageForUser() {
             <p
               id="profile-name-error"
               role="alert"
-              className="mt-1.5 text-xs font-medium text-error"
+              className="mt-1.5 text-[.9375rem] font-medium text-error"
             >
               {inputError}
             </p>
@@ -442,7 +448,7 @@ function DisplayNameAvailabilityCard({
         <CloudOff aria-hidden="true" />
         <div>
           <p className="font-bold">Availability not verified</p>
-          <p className="mt-1 text-xs leading-relaxed text-text-secondary">
+          <p className="mt-1 text-[.9375rem] leading-relaxed text-text-secondary">
             {error ?? "YO Voice did not return valid profile metadata."}
           </p>
         </div>
@@ -469,7 +475,7 @@ function DisplayNameAvailabilityCard({
         />
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            <p className="text-sm font-bold text-white">{availability.title}</p>
+            <p className="text-base font-bold text-[var(--foreground)]">{availability.title}</p>
             {availability.stale ? (
               <span className="badge badge-creator">
                 Cached — checking server
@@ -477,7 +483,7 @@ function DisplayNameAvailabilityCard({
             ) : null}
           </div>
           {availability.nextChangeAtMs !== null ? (
-            <p className="mt-2 flex items-start gap-2 text-sm font-semibold text-white">
+            <p className="mt-2 flex items-start gap-2 text-base font-semibold text-[var(--foreground)]">
               <CalendarClock className="mt-0.5 size-4 shrink-0 text-accent" />
               <time
                 dateTime={new Date(
@@ -488,11 +494,11 @@ function DisplayNameAvailabilityCard({
               </time>
             </p>
           ) : (
-            <p className="mt-2 text-sm font-semibold text-success">
+            <p className="mt-2 text-base font-semibold text-success">
               No previous display-name change is recorded.
             </p>
           )}
-          <p className="mt-1.5 text-xs leading-relaxed text-text-secondary">
+          <p className="mt-1.5 text-[.9375rem] leading-relaxed text-text-secondary">
             {availability.description}
           </p>
         </div>

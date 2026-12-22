@@ -1,0 +1,35 @@
+.line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.5rem;
+}
+
+.address {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 44px;
+  border-radius: 8px;
+  font-family: var(--font-display), sans-serif;
+  font-size: min(10.4vw, 2.6rem + 2.2vw, 5rem);
+  font-stretch: 75%;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -.01em;
+  overflow-wrap: anywhere;
+  color: var(--foreground);
+  transition: font-stretch .35s cubic-bezier(.2, .8, .2, 1);
+}
+
+.copy { flex: none; min-width: 7rem; }
+
+@media (min-width: 64rem) {
+  .line { flex-wrap: nowrap; justify-content: space-between; }
+}
+/* It grows into its own empty line, never into a second one. */
+@media (min-width: 80rem) and (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .address { white-space: nowrap; }
+  .address:hover, .address:focus-visible { font-stretch: 100%; }
+}

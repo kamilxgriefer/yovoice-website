@@ -10,6 +10,6 @@ test("Updates roadmap CTA keeps visible dark text on its light surface", async (
 
   assert.match(page, /className="roadmap-cta /);
   assert.match(css, /\.roadmap-cta\s*\{[^}]*background:\s*#fff;/s);
-  assert.match(css, /\.roadmap-cta\s*\{[^}]*color:\s*#080711;/s);
+  assert.match(css, /\.roadmap-cta\s*\{[^}]*color:\s*#0b0420;/s);
   assert.match(page, />\s*View roadmap\s*</s);
 });
