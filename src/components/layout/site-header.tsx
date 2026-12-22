@@ -19,9 +19,9 @@ import { APP_ENTRY_PATH } from "@/lib/auth/auth-redirect";
  * The number is measured in Chrome, not guessed. What the row holds, with
  * its two 16px gaps (December 2026, five links at 15px):
  *
- *   signed out        lockup 110 + nav 455 + actions 240 =  837px
- *   signed in         lockup 110 + nav 455 + actions 411 = 1008px
- *   mid sign-out      the button reads "Signing out…"    = 1048px
+ *   signed out        lockup 110 + nav 455 + actions 228 =  825px
+ *   signed in         lockup 110 + nav 455 + actions 393 =  990px
+ *   mid sign-out      the button reads "Signing out…"    = 1030px
  *
  * 1160px is the first width with room for all three between the frame's 48px
  * gutters, so the row takes the frame's edge at every width and never moves
@@ -56,14 +56,12 @@ const NAV_LINK =
   "focus-ring inline-flex min-h-11 items-center rounded-full px-3 text-[15px] font-medium link-muted transition hover:bg-[var(--surface)]";
 
 /**
- * The row's action buttons are 3rem tall in a 3.5rem bar, a quarter rem
- * above and below them (4px at the default text size). The site's ring, 2px
- * at a 4px offset, needs 6px, so under 150 % text it stood past the bar: cut
- * off by the top of the window and over the hairline at the bottom. A 2px
- * offset keeps it inside at every size. `!` because the global ring rule is
- * unlayered.
+ * The row's action buttons are 2.25rem tall (`.header-action`, globals.css).
+ * The strip of light takes the last 4px of the bar and the row is centred in
+ * what is left above it, so at the default text size 8px of air stays above
+ * and below a button, and its focus ring (6px) fits inside.
  */
-const ACTION_RING = "focus-ring focus-visible:outline-offset-2!";
+const ACTION = "header-action focus-ring";
 
 export function SiteHeader() {
   const [isOpen, setIsOpen] = useState(false);
@@ -199,7 +197,7 @@ export function SiteHeader() {
       className="fixed inset-x-0 top-0 z-50 bg-[var(--background)]/92 backdrop-blur-xl"
     >
       <LightBar className="header-light" />
-      <div className="flex h-[var(--header-height)] w-full items-center justify-between gap-4 px-[var(--edge)]">
+      <div className="flex h-[var(--header-height)] w-full items-center justify-between gap-4 px-[var(--edge)] pb-[4px]">
         <BrandLockup variant="compact" priority />
 
         <nav className={`${DESKTOP_ROW} items-center gap-0.5`} aria-label="Primary navigation">
@@ -213,28 +211,28 @@ export function SiteHeader() {
         <div className={`${DESKTOP_ROW} items-center gap-2`}>
           {user ? (
             <>
-              <Link href="/account/profile" className={`premium-button-ghost ${ACTION_RING}`}>
+              <Link href="/account/profile" className={`premium-button-ghost ${ACTION}`}>
                 My account
               </Link>
               <button
                 type="button"
                 onClick={handleSignOut}
                 disabled={signingOut}
-                className={`premium-button-ghost ${ACTION_RING} disabled:opacity-50`}
+                className={`premium-button-ghost ${ACTION} disabled:opacity-50`}
               >
                 <LogOut className="size-4" aria-hidden="true" />
                 {signingOut ? "Signing out…" : "Log out"}
               </button>
-              <Link href={APP_ENTRY_PATH} className={`premium-button ${ACTION_RING}`}>
+              <Link href={APP_ENTRY_PATH} className={`premium-button ${ACTION}`}>
                 Open YO Voice
               </Link>
             </>
           ) : (
             <>
-              <Link href="/login" className={`premium-button-ghost ${ACTION_RING}`}>
+              <Link href="/login" className={`premium-button-ghost ${ACTION}`}>
                 Log in
               </Link>
-              <Link href={APP_ENTRY_PATH} className={`premium-button ${ACTION_RING}`}>
+              <Link href={APP_ENTRY_PATH} className={`premium-button ${ACTION}`}>
                 Open YO Voice
               </Link>
             </>
