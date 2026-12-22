@@ -15,13 +15,13 @@ const LILAC = rgb(0xd986ff);
 const CYAN = rgb(0x5ce1e6);
 const LIVE = rgb(0xff335c);
 
-/** English build 45 captures from the app's preview harness (tools/capture-build45-en.md). */
+/** English captures of the current app (Kinetyka look, 2026-12-22 logo) from the app's preview harness (tools/capture-app-screens.md). */
 export const CAPTURES = [
-  "/screenshots/build-45/start-phone-en.webp",
-  "/screenshots/build-45/chats-phone-en.webp",
-  "/screenshots/build-45/record-phone-en.webp",
-  "/screenshots/build-45/servers-phone-en.webp",
-  "/screenshots/build-45/friends-phone-en.webp",
+  "/screenshots/build-51/start-phone-en.webp",
+  "/screenshots/build-51/chats-phone-en.webp",
+  "/screenshots/build-51/record-phone-en.webp",
+  "/screenshots/build-51/servers-phone-en.webp",
+  "/screenshots/build-51/friends-phone-en.webp",
 ] as const;
 
 /** A label pinned to a point of the phone's screen (u, v from its top-left). */

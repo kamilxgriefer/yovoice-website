@@ -21,9 +21,9 @@ export default function OpengraphImage() {
           flexDirection: "column",
           alignItems: "center",
           justifyContent: "center",
-          backgroundColor: "#080711",
+          backgroundColor: "#0B0420",
           backgroundImage:
-            "radial-gradient(circle at 76% 36%, rgba(192,38,255,0.35) 0%, transparent 45%), radial-gradient(circle at 18% 28%, rgba(88,28,135,0.28) 0%, transparent 50%)",
+            "radial-gradient(circle at 76% 36%, rgba(61,224,255,0.20) 0%, transparent 45%), radial-gradient(circle at 18% 28%, rgba(255,61,154,0.24) 0%, transparent 50%)",
         }}
       >
         {/* No borderRadius any more: that existed to round off the black
@@ -47,7 +47,7 @@ export default function OpengraphImage() {
           style={{
             marginTop: 16,
             fontSize: 32,
-            color: "#e9b8ff",
+            color: "#FFB98A",
             display: "flex",
           }}
         >

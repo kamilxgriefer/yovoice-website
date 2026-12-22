@@ -1,8 +1,22 @@
 diff --git a/lib/dev/redesign_preview.dart b/lib/dev/redesign_preview.dart
-index 284534cf..a50defbe 100644
+index 284534cf..5fb70ae7 100644
 --- a/lib/dev/redesign_preview.dart
 +++ b/lib/dev/redesign_preview.dart
-@@ -716,14 +716,14 @@ typedef _Person = ({
+@@ -117,11 +117,8 @@ class _Config {
+   });
+ 
+   factory _Config.fromEnvironment() {
+-    const state = String.fromEnvironment(
+-      'YO_PREVIEW_STATE',
+-      defaultValue: 'populated',
+-    );
+-    const tab = String.fromEnvironment('YO_PREVIEW_TAB', defaultValue: 'home');
++    final state = Uri.base.queryParameters['state'] ?? 'populated';
++    final tab = Uri.base.queryParameters['tab'] ?? 'home';
+     const locale = String.fromEnvironment(
+       'YO_PREVIEW_LOCALE',
+       defaultValue: 'pl',
+@@ -716,14 +713,14 @@ typedef _Person = ({
  const List<_Person> _people = [
    (
      id: 'qa-ola',
@@ -19,7 +33,7 @@ index 284534cf..a50defbe 100644
      long: 'Marek Antoni Nowakowski-Zieliński',
      online: true,
      availability: 'busy',
-@@ -737,21 +737,21 @@ const List<_Person> _people = [
+@@ -737,21 +734,21 @@ const List<_Person> _people = [
    ),
    (
      id: 'qa-szymon',
@@ -44,7 +58,7 @@ index 284534cf..a50defbe 100644
      long: 'Tomasz Przemysław Wojciechowski',
      online: false,
      availability: null,
-@@ -919,11 +919,10 @@ class _HomeFixture {
+@@ -919,11 +916,10 @@ class _HomeFixture {
        }
      }
      final chatSeeds = <String, (_Person, String, String, int)>{
@@ -58,7 +72,7 @@ index 284534cf..a50defbe 100644
          'text',
          0,
        ),
-@@ -1787,8 +1786,8 @@ class _PreviewServerRepository implements ServerRepository {
+@@ -1787,8 +1783,8 @@ class _PreviewServerRepository implements ServerRepository {
          id: 'preview-friends',
          name: longNames
              ? 'Weekendowa ekipa od rozmów, planów i wspólnych wyjazdów'
@@ -69,7 +83,7 @@ index 284534cf..a50defbe 100644
          ownerId: _me,
          type: ServerType.friends,
          privacy: ServerPrivacy.inviteOnly,
-@@ -1802,8 +1801,8 @@ class _PreviewServerRepository implements ServerRepository {
+@@ -1802,8 +1798,8 @@ class _PreviewServerRepository implements ServerRepository {
        ),
        Server(
          id: 'preview-podcast',
@@ -80,7 +94,7 @@ index 284534cf..a50defbe 100644
          ownerId: _me,
          type: _liveType == ServerType.friends ? ServerType.podcast : _liveType,
          privacy: ServerPrivacy.public,
-@@ -1908,7 +1907,7 @@ class _PreviewServerRepository implements ServerRepository {
+@@ -1908,7 +1904,7 @@ class _PreviewServerRepository implements ServerRepository {
        ServerChannel(
          id: serverId == 'preview-podcast' ? 'studio' : 'lounge',
          serverId: serverId,
@@ -89,7 +103,7 @@ index 284534cf..a50defbe 100644
          kind: serverId == 'preview-podcast'
              ? ServerChannelKind.stage
              : ServerChannelKind.voice,
-@@ -2019,7 +2018,15 @@ class _PreviewAppState extends State<_PreviewApp> {
+@@ -2019,7 +2015,15 @@ class _PreviewAppState extends State<_PreviewApp> {
              ).copyWith(textScaler: const TextScaler.linear(2)),
              child: child!,
            )
