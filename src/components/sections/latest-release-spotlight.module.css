@@ -16,12 +16,12 @@
 .changes li { max-width: 31rem; font-size: clamp(1.1875rem, 1.05rem + .7vw, 1.5rem); font-weight: 500; line-height: 1.35; text-wrap: pretty; }
 .where { margin-top: 2rem; max-width: 30rem; color: var(--text-secondary); font-size: 1.0625rem; line-height: 1.55; }
 
-.screens { position: relative; margin: 3.5rem 0 0; }
-.phone { width: 66%; margin-left: auto; }
-/* The card lies over the part of the phone that is only a blurred backdrop, so
-   it never covers a person or the microphone. */
-.card { position: absolute; left: 0; top: 2.25rem; width: 46%; height: auto; filter: drop-shadow(0 28px 44px rgb(4 0 16 / .65)); }
-.screens figcaption { margin-top: 1rem; text-align: right; color: var(--text-secondary); font-size: .9375rem; }
+/* Two phones side by side, the second smaller and standing on the same floor,
+   so neither covers a person or the microphone of the other. */
+.screens { display: grid; margin: 3.5rem 0 0; grid-template-columns: 38fr 58fr; column-gap: 4%; align-items: end; align-content: start; }
+.phone { grid-area: 1 / 2; width: 100%; }
+.second { grid-area: 1 / 1; width: 100%; }
+.screens figcaption { grid-column: 1 / -1; margin-top: 1rem; text-align: right; color: var(--text-secondary); font-size: .9375rem; }
 
 @media (min-width: 40rem) {
   .screens { width: 34rem; }
@@ -29,13 +29,4 @@
 @media (min-width: 64rem) {
   .spotlight { grid-template-columns: minmax(0, 1fr) 31rem; column-gap: 4rem; }
   .screens { width: auto; margin: -7rem 0 0; }
-  .phone { width: 23rem; }
-  .card { width: 16rem; top: 3.25rem; }
 }
-@media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: view()) {
-    .card { animation: card-drop linear both; animation-timeline: view(); animation-range: entry 0% cover 40%; }
-  }
-}
-/* Quick settings drop from the top in the app, so they do here. */
-@keyframes card-drop { from { transform: translateY(-3rem); } to { transform: none; } }

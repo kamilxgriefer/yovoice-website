@@ -251,7 +251,7 @@ function Servers() {
             <h2 id="servers-heading" className={s.loud}>
               Drop in live.
             </h2>
-            <p className={s.body}>Servers have voice channels. See who&rsquo;s there, walk in and talk.</p>
+            <p className={s.body}>Servers have voice channels. See when one is live, walk in and talk.</p>
           </div>
         </Layer>
         <Layer className={s.device} hidden>

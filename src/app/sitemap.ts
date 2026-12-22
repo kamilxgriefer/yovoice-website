@@ -31,12 +31,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
   // 2026-12-06: the 1.0 story (app ADR-268); the Terms and Privacy raised the
   // minimum age to 16. /premium, /achievements and /community now redirect.
   const story10Pass = "2026-12-06T00:00:00Z";
-  // 2026-12-22: the Kinetyka redesign and the move to YO Voice 3.9.5 (51)
+  // 2026-12-22: the Kinetyka redesign and the move to YO Voice 3.9.6 (52)
   // (src/content/current-release.ts). Every page but the legal ones and the
   // deletion page was rewritten.
   const kinetykaPass = "2026-12-22T00:00:00Z";
+  // 2026-12-20: the Privacy Policy names the two weather services.
+  const weatherPass = "2026-12-20T00:00:00Z";
   const editedOn = new Map([
-    ["/privacy", story10Pass],
+    ["/privacy", weatherPass],
     ["/terms", story10Pass],
     ["/delete-account", release300Pass],
     ["/cookies", "2026-09-05T00:00:00Z"],

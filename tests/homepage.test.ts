@@ -177,6 +177,13 @@ test("no claim the product cannot keep", async () => {
   }
 });
 
+test("the homepage does not promise a list of who is in a voice channel", async () => {
+  // Before joining, the app says that a channel is live and since when, never who is there.
+  const page = await read(PAGE);
+  assert.match(page, /See when one is live, walk in and talk\./);
+  assert.doesNotMatch(page, /who(?:&rsquo;|')s (?:there|in|talking)|who is (?:there|in|talking)/i);
+});
+
 test("what the homepage says about leaving is what happens today", () => {
   // Until the switch is on, a person handles the request (src/content/account-deletion.ts).
   if (!SELF_SERVICE_DELETION_LIVE) assert.match(RULES.leave.body, /^Ask us to delete your account at any time\./);
@@ -313,11 +320,17 @@ test("the scene starts only where it may", async () => {
   assert.match(stage, /const place = landing\(root, back && [^;]+\);\s*if \(!place\) return;\s*\/\/[^\n]*\n\s*if \(asked !== place\.s && !waiting\.ready\(place\.s\)\)/);
   // Without WebGL 2 the still page stays.
   assert.match(stage, /catch \{[\s\S]{0,140}failed = true;/);
+  // Nor does it start with a hole where a graphics driver refused a shader: ogl itself only warns.
+  const engine = await read(`${HOME}/scene/engine.ts`);
+  assert.match(engine, /this\.scene\.traverse\([\s\S]{0,160}gl\.LINK_STATUS\)\) throw new Error/);
 });
 
 test("the scene hands the page back when it has to", async () => {
   const stage = await read(STAGE);
-  assert.match(stage, /addEventListener\("webglcontextlost", \(\) => \{\s*if \(live\) \{\s*failed = true;\s*handBack\(\);/);
+  // Also when the context is lost before the takeover: a lost canvas would cover the headline in white.
+  const lost = stage.slice(stage.indexOf('addEventListener("webglcontextlost"'), stage.indexOf('await import("./scene/director")'));
+  assert.match(lost, /if \(gone \|\| !\(live \|\| waiting \|\| loading\)\) return;\s*failed = true;/);
+  for (const line of ['root.dataset.still = "";', "waiting?.stop();", "waiting = null;", "handBack();"]) assert.ok(lost.includes(line), line);
   assert.match(stage, /calm\.addEventListener\("change", onChange\)/);
   assert.match(stage, /room\.addEventListener\("change", onChange\)/);
   const back = stage.slice(stage.indexOf("const handBack ="), stage.indexOf("const takeOver ="));
@@ -339,6 +352,9 @@ test("one loop, which sleeps when nobody can see it or nothing moves", async () 
   assert.match(director, /const covered = y >= this\.tops\.rules && y \+ page\.height <= this\.tops\.get;/);
   assert.match(director, /if \(paused && place === this\.drew && !this\.engine\.dirty\) \{/);
   assert.match(director, /const SHARPNESS = \[1\.75, 1\.25, 1\];/);
+  // A phone that saves power draws 30 frames a second. That is its clock, not a slow graphics card.
+  const slowest = Number(/const SLOW_FRAME = 1000 \/ (\d+);/.exec(director)?.[1]);
+  assert.ok(slowest > 0 && slowest < 29, `${slowest} frames a second`);
 });
 
 test("the deck's switch pauses everything, and there is no second one", async () => {

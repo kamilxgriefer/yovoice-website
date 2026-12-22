@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowDown } from "lucide-react";
 
@@ -11,7 +10,8 @@ import styles from "./latest-release-spotlight.module.css";
  * The version people have now, at the top of /updates: its number as large as
  * a headline, what changed in three sentences, and two real screens of it.
  * The number, the channel and the date come from the release record and the
- * ledger entry it points at, so the opening can never run ahead of either.
+ * ledger entry it points at, so the opening can never run ahead of either. The
+ * web app carries its own number, so that number comes from the record too.
  */
 export function LatestReleaseSpotlight() {
   const update = productUpdates.find(
@@ -37,13 +37,13 @@ export function LatestReleaseSpotlight() {
           <time dateTime={update.updatedOn}>{formatDate(update.updatedOn)}</time>
         </p>
         <ul className={styles.changes}>
-          <li>Your people gather around the microphone while you record.</li>
-          <li>You can edit a recording before you send it.</li>
-          <li>New colours, backdrops behind your chats and quick settings.</li>
+          <li>A new logo, and more of the app in its own colours.</li>
+          <li>On a phone, Home shows your people first and your recent chats below them.</li>
+          <li>Before a recording begins, one tap on the bar opens Home, Chats, Servers or Profile.</li>
         </ul>
         <p className={styles.where}>
-          It is the web app you open today. On phones it is in internal testing,
-          not a public App Store or Google Play release.
+          On phones it is in internal testing, not a public App Store or Google Play release.
+          The web app you open today has the same look; its number is still {currentRelease.webAppVersion}.
         </p>
         <Link
           href={`/updates#mobile-build-${currentRelease.buildNumber}-internal-testing`}
@@ -55,19 +55,17 @@ export function LatestReleaseSpotlight() {
 
       <figure className={styles.screens}>
         <AppShot
-          name="record-phone"
-          alt="Recording on a phone: sample people Mia, Marcus, Ada, Simon and Kate stand in an arc around the microphone, above a strip with the recorded voice."
-          sizes="(max-width: 63.99rem) 66vw, 380px"
+          name="quiet-phone"
+          alt="Home on a phone: the new logo at the top, a Record button, then a row of sample people Ada, Kate, Marcus and Mia, and recent conversations below them."
+          sizes="(max-width: 63.99rem) 58vw, 330px"
           preload
           className={styles.phone}
         />
-        <Image
-          src="/screenshots/build-51/quick-settings.webp"
-          alt="The quick settings card: do not disturb, sounds, dark, backdrop, your status, voice message volume and microphone mode."
-          width={1110}
-          height={1314}
-          sizes="(max-width: 63.99rem) 50vw, 330px"
-          className={styles.card}
+        <AppShot
+          name="mic-phone"
+          alt="Record on a phone before the first word: a large microphone in the middle, and the bar with Home, Chats, Record, Servers and Profile below it."
+          sizes="(max-width: 63.99rem) 40vw, 220px"
+          className={styles.second}
         />
         <figcaption>Sample people</figcaption>
       </figure>

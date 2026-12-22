@@ -39,7 +39,8 @@ function Deck() {
   const player = useRef<SongPlayer | null>(null);
   const [state, setState] = useState<PlayerState>("off");
   const [volume, setVolume] = useState(NORMAL_VOLUME);
-  const [paused, setPaused] = useState(false);
+  // Back from a page without the deck, motion may still be paused.
+  const [paused, setPaused] = useState(() => signals.paused);
   /** On a phone or a tablet, while the visitor reads on: only the knob stays out. */
   const [tucked, setTucked] = useState(false);
   const turned = useRef<Turned>(null);

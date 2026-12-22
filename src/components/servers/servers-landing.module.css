@@ -407,7 +407,8 @@
 .closingFrame { position: relative; padding-block: clamp(4rem, 9vw, 8rem) 3rem !important; }
 .closingCopy h2 { max-width: 7em; }
 .closingCopy > p { margin-top: 1.25rem; }
-.circle { position: relative; --disc: min(5rem, 16vw); width: min(30rem, 100vw - 2 * var(--gutter) - var(--disc)); aspect-ratio: 1; margin: calc(2.5rem + var(--disc)) auto calc(1rem + var(--disc) / 2); border: 1.5px solid var(--border); border-radius: 50%; }
+/* --from: how far outside people start. Below the words that is the room above the circle, less .5rem. */
+.circle { position: relative; --disc: min(5rem, 16vw); --from: calc(2rem + var(--disc) / 2); width: min(30rem, 100vw - 2 * var(--gutter) - var(--disc)); aspect-ratio: 1; margin: calc(2.5rem + var(--disc)) auto calc(1rem + var(--disc) / 2); border: 1.5px solid var(--border); border-radius: 50%; }
 .circle > * {
   --a: calc(var(--first, 232deg) + 40deg * var(--n, 0));
   position: absolute;
@@ -456,7 +457,7 @@
 @media (min-width: 64rem) {
   .closingFrame { min-height: 51rem; display: flex; flex-direction: column; justify-content: center; }
   .closingCopy { width: min(33rem, 40vw); }
-  .circle { position: absolute; top: 50%; right: calc(var(--edge-out) * -.4 - 2rem); --disc: clamp(5rem, 8vw, 7.25rem); --first: 180deg; width: min(40rem, 44vw); margin: 0; translate: 0 -50%; }
+  .circle { position: absolute; top: 50%; right: calc(var(--edge-out) * -.4 - 2rem); --disc: clamp(5rem, 8vw, 7.25rem); --from: 9rem; --first: 180deg; width: min(40rem, 44vw); margin: 0; translate: 0 -50%; }
 }
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
@@ -470,7 +471,7 @@
   }
 }
 @keyframes gather {
-  from { translate: calc(-50% + 9rem * cos(var(--a))) calc(-50% + 9rem * sin(var(--a))); }
+  from { translate: calc(-50% + var(--from) * cos(var(--a))) calc(-50% + var(--from) * sin(var(--a))); }
 }
 
 @media (prefers-reduced-motion: reduce) {

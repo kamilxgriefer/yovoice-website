@@ -94,7 +94,8 @@
   .sticky {
     position: sticky;
     top: calc(var(--header-height) + 2rem);
-    max-height: calc(100svh - var(--header-height) - 3rem);
+    /* A long list ends above the sound deck in the corner. */
+    max-height: calc(100svh - var(--header-height) - 8.5rem);
     overflow-y: auto;
     /* Room for the focus rings the scrolling box would clip. */
     margin: -.5rem;

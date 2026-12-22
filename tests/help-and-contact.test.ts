@@ -25,6 +25,21 @@ test("every answer the Help Center offers exists", () => {
   }
 });
 
+test("a link to one answer goes there, also when the browser opened it but stayed at the top", () => {
+  const opener = read("src/components/marketing/open-linked-answer.tsx");
+  assert.doesNotMatch(opener, /details\.open\) return;/);
+  // Not on a reload or Back: those keep the visitor's place.
+  assert.match(opener, /type === "navigate"\) requestAnimationFrame\([^;]*scrollY === 0 && target\.scrollIntoView\(/);
+});
+
+test("the contents list of a long document ends above the sound deck", () => {
+  const css = read("src/components/marketing/legal-document.module.css");
+  const room = Number(/max-height: calc\(100svh - var\(--header-height\) - ([\d.]+)rem\);/.exec(css)?.[1]);
+  assert.match(css, /top: calc\(var\(--header-height\) \+ 2rem\);/);
+  // The deck is 5.25rem high and stands 1.25rem from the bottom.
+  assert.ok(room >= 2 + 5.25 + 1.25, `${room}rem`);
+});
+
 test("the Help Center no longer leads to the old features wording", () => {
   assert.doesNotMatch(page("help-center"), /["/]features/);
 });

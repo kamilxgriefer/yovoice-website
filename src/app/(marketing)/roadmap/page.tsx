@@ -28,7 +28,7 @@ const now = [
 const next = [
   { title: "iPhone and Android for everyone", text: "The phone apps are in testing. Next, anyone can install them." },
   { title: "Calls you can rely on", text: "You can call a friend today, with voice or video. We are still checking how it goes on real phones." },
-  { title: "Delete your account in the app", text: "Today you ask us by e-mail. Next, the app does it for you." },
+  { title: "Delete your account in the app", text: "Today you ask us by email. Next, the app does it for you." },
 ] as const;
 
 const later = [

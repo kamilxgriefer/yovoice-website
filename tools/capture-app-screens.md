@@ -5,12 +5,18 @@ cut-outs below come from the app's own widgets fed with fixtures, never from a
 live account: every person, Server and message in them is a sample. Source:
 app repo at `3fe684a`, Flutter 3.44.6, English, dark, 22 December 2026, 9:41.
 
-One change is not in that commit: the raised circle in the bottom dock has no
-pale rim, and on the recording screens its light is whole instead of ending in
-a straight line. It is **a fix on its way to the app**, in
-`yo_floating_navigation_dock.dart` and `record_fan_overlay.dart`, so it is not
-part of the patch here. Until it is on the app's main branch, captures made
-with this recipe alone show the old circle.
+`3fe684a` looks the same as the testers' 3.9.6 (52): up to the release commit
+`8f1a1878` only translations were added in `lib/`. Two things in these files are
+ahead of it, and neither is part of the patch here:
+
+- On the recording screens the light round the microphone is whole instead of
+  ending in a straight line. The app has this on its main branch since
+  `57ac3ae`, after build 52 and after the web release, so neither shows it yet.
+- The raised circle in the bottom dock has no pale rim. The app **still draws
+  the rim** on its main branch (checked at `3e726e7`: the `border` of
+  `yo-meniscus-bead` in `yo_floating_navigation_dock.dart`).
+
+Captures made with this recipe alone show the straight line and the rim.
 
 | File | Screen |
 | --- | --- |
@@ -29,12 +35,15 @@ Phones are 1170 x 2532 (390 x 844 at 3x), windows 2560 x 1600 or 2880 x 1800.
 makes them from these files, so run it again after the captures change.
 
 1. A detached worktree of the app repo, so no one's checkout changes:
-   `git -C ../yovoice worktree add --detach <app> 3fe684a`, then in it
-   `git apply <website>/tools/capture-app-screens.patch` and `flutter pub get`.
-   The patch only touches the preview harness and test files: English sample
-   people (the same account ids everywhere, so a person keeps their colour),
-   English Server names, a phone's safe areas, and `?tab=` / `?state=` in the
-   preview's address.
+   `git -C ../yovoice worktree add --detach <app> 3fe684a`, then in it apply
+   the **full** capture patch and run `flutter pub get`. The full patch is not
+   here: this repository is public, the app's is private, and the patch quotes
+   the app's preview harness and test files. The owner has it
+   (`capture-app-screens-pelna.patch`); `tools/capture-app-screens.patch` is
+   the earlier, smaller one for the preview harness only. The full patch gives
+   English sample people (the same account ids everywhere, so a person keeps
+   their colour), English Server names, a phone's safe areas, and `?tab=` /
+   `?state=` in the preview's address.
 2. A folder for the raw captures, `<raw>` (an absolute path), with a 21 second
    sound in it. Only its length is seen, in the editor:
 

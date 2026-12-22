@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { readFile, readdir } from "node:fs/promises";
 import test from "node:test";
 
 /** The declarations of the first `:root` block, the site's one palette. */
@@ -79,6 +79,14 @@ test("text on the voice colours is ink, and every text token passes on every sur
     const rule = new RegExp(`\\.${selector} \\{([^}]*)\\}`).exec(css)?.[1] ?? assert.fail(selector);
     assert.match(rule, /background: var\(--(?:primary|action)\);/);
     assert.match(rule, /color: var\(--ink\);/);
+  }
+  // The same for text set on it with utility classes, as on Premium's badge.
+  const files = (await readdir("src", { recursive: true })).filter((file) => file.endsWith(".tsx"));
+  assert.ok(files.length > 50);
+  for (const file of files) {
+    for (const [classes] of (await readFile(`src/${file}`, "utf8")).matchAll(/"[^"\n]*\bbg-\[var\(--(?:primary|secondary|audio)\)\](?!\/)[^"\n]*"/g)) {
+      assert.doesNotMatch(classes, /\btext-white\b/, `${file}: ${classes}`);
+    }
   }
 });
 

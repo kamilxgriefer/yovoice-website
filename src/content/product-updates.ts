@@ -32,19 +32,49 @@ export type ProductUpdate = {
 // for history and is never presented as currently available.
 export const productUpdates: readonly ProductUpdate[] = [
   {
-    // Store builds from 89ce6a47; Google Play internal testing published
-    // "51 (3.9.5)" on 20 December 2026 and TestFlight has build 51 in the
+    // Store builds from 8f1a1878; Google Play internal testing published
+    // "52 (3.9.6)" on 22 December 2026 and TestFlight has build 52 in the
     // internal group (the external group was waiting for beta review, so the
-    // copy says "TestFlight" only). app.yovoice.app moved from 3.8.1+45 to
-    // 3.9.5+51 on 22 December. Evidence: yovoice docs/DEPLOYMENT.md, "Build
-    // 51 (3.9.5+51)" and "Release record, 2026-12-22"; ADR-270, 272, 283, 284.
-    slug: "mobile-build-51-internal-testing",
+    // copy says "TestFlight" only). app.yovoice.app was deployed the same day
+    // from ed1fbb33 with the same look; its version still reads 3.9.5 (51).
+    // Evidence: yovoice docs/DEPLOYMENT.md, "Build 52 (3.9.6+52)" and "New
+    // logo, the first Kinetyka round ..."; ADR-287 to 291. "My story"
+    // (ADR-292) is left out on purpose: nobody has tried it against the real
+    // backend.
+    slug: "mobile-build-52-internal-testing",
     updatedOn: "2026-12-22",
     status: "testing",
+    eyebrow: "3.9.6 · Internal testing",
+    title: "YO Voice 3.9.6: a new logo, and your people first",
+    summary:
+      "YO Voice 3.9.6 (52) has the new logo and, on phones, a new sign-in screen. It is with our testers through Google Play Internal Testing and TestFlight; this is not a public App Store or Google Play release. The web app at app.yovoice.app got the same logo and look on 22 December 2026, though its version number still reads 3.9.5 (51). Servers stay open to every signed-in account and Podcast recording remains disabled.",
+    highlights: [
+      "On a phone, Home shows your people first and your recent chats below them",
+      "Titles and the bar at the bottom use the app's own colours, from magenta through orange to cyan",
+      "Before a recording begins, one tap on the bar opens Home, Chats, Servers or Profile; it used to only close Record",
+    ],
+    release: {
+      version: "3.9.6 (52)",
+      stage: "Internal testing",
+      buildNumber: 52,
+    },
+  },
+  {
+    // Store builds from 89ce6a47: Google Play internal testing published
+    // "51 (3.9.5)" and TestFlight had build 51 in the internal group on 20
+    // December 2026 (the external group was waiting for beta review).
+    // app.yovoice.app moved from 3.8.1+45 to 3.9.5+51 on 22 December and still
+    // reads 3.9.5 (51) after the deploy of the new look later that day.
+    // Evidence: yovoice docs/DEPLOYMENT.md, "Build 51 (3.9.5+51)" and
+    // "Release record, 2026-12-22"; ADR-270, 272, 283, 284. Superseded the
+    // same day by 3.9.6 (52) on the two phone channels.
+    slug: "mobile-build-51-internal-testing",
+    updatedOn: "2026-12-22",
+    status: "superseded",
     eyebrow: "3.9.5 · Internal testing",
     title: "YO Voice 3.9.5: press Record, talk, tap a person",
     summary:
-      "YO Voice 3.9.5 (51) brings the new colours and a new way to send your voice. The web app at app.yovoice.app has served it since 22 December 2026. On phones our testers have it through Google Play Internal Testing and TestFlight; this is not a public App Store or Google Play release. Servers stay open to every signed-in account and Podcast recording remains disabled.",
+      "YO Voice 3.9.5 (51) brought the new colours and a new way to send your voice. It reached our testers through Google Play Internal Testing and TestFlight on 20 December 2026, and the web app at app.yovoice.app on 22 December 2026. This was an internal tester release, not a public App Store or Google Play release. YO Voice 3.9.6 (52) has since replaced it on Google Play Internal Testing and TestFlight. The web app has the newer look too, though its version number still reads 3.9.5 (51).",
     highlights: [
       "Home opens with one headline that counts your new messages and one button that takes you to the latest conversation",
       "When it is quiet, the headline changes with the moment, and it can mention the weather for a city you type in",
@@ -58,8 +88,8 @@ export const productUpdates: readonly ProductUpdate[] = [
   },
   {
     // Web only (app ADR-287, main 80f291fd): deployed on 22 December 2026 and
-    // looked at in production in Chrome. Phone builds do not carry it, and a
-    // small window or enlarged text keeps the whole viewport.
+    // looked at in production in Chrome. No phone shows it: a small window or
+    // enlarged text keeps the whole viewport.
     slug: "web-app-one-window",
     updatedOn: "2026-12-22",
     status: "live",
@@ -75,7 +105,7 @@ export const productUpdates: readonly ProductUpdate[] = [
   },
   {
     // App ADR-274, 278 and 282 (3.9.1 to 3.9.4); in the web app and in the
-    // testers' builds with 3.9.5 (51). The wheel is for phones; on a computer
+    // testers' builds since 3.9.5 (51). The wheel is for phones; on a computer
     // the picker opens after Stop. Not yet checked on a real phone recording.
     slug: "record-first-and-studio",
     updatedOn: "2026-12-22",

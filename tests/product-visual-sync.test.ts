@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import { access, readFile } from "node:fs/promises";
 import test from "node:test";
 
-// The /updates pages show YO Voice 3.9.5 (51) as the app's own widgets draw it
-// (tools/capture-app-screens.md). These replaced three frames of 3.0.0 (34) on
+// The /updates walkthrough shows the web app, which reads 3.9.5 (51), as the
+// app's own widgets draw it (tools/capture-app-screens.md). These replaced three frames of 3.0.0 (34) on
 // 2026-12-22, and those had replaced four Polish Build 26 frames.
 const CAPTURES = "public/screenshots/build-51";
 
@@ -15,7 +15,7 @@ function withoutComments(source: string): string {
 /** Every capture a page names, through AppShot (`name`, `image`, `shot`) or a path. */
 function captureNames(source: string): string[] {
   return [
-    ...[...source.matchAll(/(?:\bname=|\bimage: |\bshot: )"((?:window|record|thread|start|chats|send|servers?|friends|stopped|studio|quick)-[a-z-]+)"/g)].map((m) => m[1]),
+    ...[...source.matchAll(/(?:\bname=|\bimage: |\bshot: )"((?:window|record|thread|start|quiet|mic|chats|send|servers?|friends|stopped|studio|quick)-[a-z-]+)"/g)].map((m) => m[1]),
     ...[...source.matchAll(/"\/screenshots\/build-51\/([a-z-]+)\.webp"/g)].map((m) => m[1]),
   ];
 }
@@ -37,7 +37,7 @@ test("the /updates walkthrough shows only labelled 3.9.5 captures", async () => 
 
   // Labelled with the version they were captured in, on the page and for a
   // screen reader, and nothing older or later.
-  assert.match(experience, /Screens of YO Voice 3\.9\.5 \(51\) in English, with sample people\./);
+  assert.match(experience, /Screens of the web app, version 3\.9\.5 \(51\), in English, with sample people\./);
   const alts = [...experience.matchAll(/alt: "([^"]+)"/g)].map((m) => m[1]);
   assert.equal(alts.length, images.length);
   for (const alt of alts) assert.match(alt, /YO Voice 3\.9\.5/);
@@ -195,16 +195,22 @@ test("the release spotlight on /updates features the confirmed current build wit
   const words = withoutComments(spotlight);
   assert.doesNotMatch(words, /\b\d+\.\d+\.\d+\b|\bBuild \d+/);
 
-  // What 3.9.5 changed, with the screens that show it.
-  assert.match(words, /Your people gather around the microphone while you record\./);
-  assert.match(words, /You can edit a recording before you send it\./);
-  assert.match(words, /New colours, backdrops behind your chats and quick settings\./);
-  assert.match(words, /name="record-phone"/);
-  await access(`${CAPTURES}/record-phone.webp`);
-  await access(`${CAPTURES}/quick-settings.webp`);
+  // What 3.9.6 changed, with the screens that show it.
+  assert.match(words, /A new logo, and more of the app in its own colours\./);
+  assert.match(words, /On a phone, Home shows your people first and your recent chats below them\./);
+  assert.match(words, /Before a recording begins, one tap on the bar opens Home, Chats, Servers or Profile\./);
+  assert.match(words, /name="quiet-phone"/);
+  assert.match(words, /name="mic-phone"/);
+  await access(`${CAPTURES}/quiet-phone.webp`);
+  await access(`${CAPTURES}/mic-phone.webp`);
+  // Stories are not announced (current-release.ts says why).
+  assert.doesNotMatch(words, /\bstor(?:y|ies)\b/i);
   assert.match(words, />Sample people</);
 
   assert.match(words, /in internal testing,\s+not a public App Store or Google Play release/i);
+  // The web app has an older number, which comes from the record, not a typed one.
+  assert.match(words, /The web app you open today has the same look; its number is still \{currentRelease\.webAppVersion\}\./);
+  assert.doesNotMatch(words, /It is the web app you open today/);
   assert.doesNotMatch(words, /both TestFlight groups|nextReleaseCandidate|Hub preserved/i);
   assert.doesNotMatch(words, /you can (?:now )?delete your account|processed within/i);
   assert.doesNotMatch(

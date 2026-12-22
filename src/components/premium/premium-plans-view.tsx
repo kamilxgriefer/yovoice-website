@@ -153,7 +153,7 @@ function PlanCardDetails({
   return (
     <>
       {plan.highlight ? (
-        <span className="absolute -top-3.5 left-1/2 inline-flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-[var(--primary)] px-3.5 py-1.5 text-[11px] font-bold text-white">
+        <span className="absolute -top-3.5 left-1/2 inline-flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-[var(--primary)] px-3.5 py-1.5 text-[11px] font-bold text-[var(--ink)]">
           <Crown className="size-3" aria-hidden />
           Best value
         </span>

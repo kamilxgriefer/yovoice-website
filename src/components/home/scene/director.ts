@@ -18,7 +18,8 @@ import { Voice } from "./voice";
 
 /** Sharpness steps down when frames take too long; after the last one the ribbon goes too. */
 const SHARPNESS = [1.75, 1.25, 1];
-const SLOW_FRAME = 1000 / 42;
+/** Longer than 1/30 s: a phone that saves power gives 30 frames a second, however little there is to draw. */
+const SLOW_FRAME = 1000 / 26;
 /** The light of the header's strip passes once every 3.2 seconds. Here it goes round the phone. */
 const LAP = 3.2;
 const LIGHT_AT_REST = 0.3;

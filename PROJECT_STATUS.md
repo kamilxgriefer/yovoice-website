@@ -9,11 +9,12 @@ referenced from navigation or the footer exists, has real content, and
 every link/CTA resolves to something real. This document tracks what
 changed in this pass and what's intentionally deferred.
 
-## The whole site in Kinetyka, a new homepage and the owner's song (December 22, 2026) — on a branch, not live
+## The whole site in Kinetyka, a new homepage and the owner's song (December 22, 2026) — live since December 22, 2026
 
-Branch `claude/practical-euler-pboaeq`. The owner asked for a site that is as
-alive as a big messenger's and led by the app's new colours, chose direction B
-("Loud and colourful") of three prototypes, and then sent a song made in Suno.
+Published on the owner's word, from branch `claude/practical-euler-pboaeq`. The
+owner asked for a site that is as alive as a big messenger's and led by the
+app's new colours, chose direction B ("Loud and colourful") of three
+prototypes, and then sent a song made in Suno.
 
 - **Homepage** (`src/components/home/`): the product acts out its own sentence
   with a real 3D phone and the app's own screens. Complete as a still page
@@ -25,13 +26,19 @@ alive as a big messenger's and led by the app's new colours, chose direction B
 - **Song** (`public/audio/homepage.mp3`, 3:00, 4.06 MB, no tags): plays whole,
   only after "Keep playing", on every page but sign-in, account and admin.
   Preparation and measurements: `tools/homepage-track.md`.
+- **The app next to it**: the new look is with testers in 3.9.6 (52) (Google
+  Play internal testing and the internal TestFlight group; the external group
+  was waiting for Apple's review) and in the web app, whose version still reads
+  3.9.5 (51). `src/content/current-release.ts` holds both numbers and says what
+  may be claimed; "My story" is in the app and is not announced here.
+- **Where the captures are ahead of the app**: the recording screen without the
+  straight line above the microphone (fixed on the app's main branch, after
+  build 52 and the web release) and the dock's circle without its thin pale rim
+  (still in the app). See `tools/capture-app-screens.md`.
 - **Checked** in Chromium at 360 to 1920 px, moving, still, without
   JavaScript, in forced colours and at 200 % text. **Not checked**: Safari,
   Firefox, a real phone, smoothness on a real graphics card, and how the song
   sounds by ear.
-- **Before it goes live**: the captures show the app's Kinetyka look from app
-  commit `3fe684a` with one fix that is still on its way (the dock's round
-  light), so the app should be released first. The owner decides.
 - **Left for the owner**: whether to delete the components of the earlier
   homepages (nothing renders them), and the roadmap lines about Firefox
   recording and desktop apps.

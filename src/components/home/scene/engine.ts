@@ -374,6 +374,12 @@ export class SceneEngine {
       add(ring.back, FRAME_FRAGMENT, kind(1), at(cx + dx, cy + dy, z - 0.01));
       add(lens.back, BACK_FRAGMENT, { ...mark, ...kind(3), uLens: { value: [cx + dx, cy + dy] } }, at(cx + dx, cy + dy, z - 0.0185));
     }
+
+    // ogl only warns when a graphics driver refuses a shader, and draws a hole. Without all of them the still page stays.
+    this.scene.traverse((node) => {
+      const program = (node as Mesh).program?.program;
+      if (program && !gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error("A shader did not link.");
+    });
   }
 }
 

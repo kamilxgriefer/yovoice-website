@@ -6,10 +6,11 @@ import { AppShot, type AppShotKind } from "@/components/marketing/app-shot";
 import styles from "./tester-build-experience.module.css";
 
 /**
- * A closer look at the current version on /updates: three places in the web
- * app, as they are on a computer. The pictures come from app 3.9.5 (51),
- * drawn by the app's own widgets with sample people (how: see
- * tools/capture-app-screens.md), and the caption says which version they show.
+ * A closer look on /updates at three places in the web app, as they are on a
+ * computer. The pictures are drawn by the app's own widgets with sample people
+ * (how: see tools/capture-app-screens.md). The web app reads 3.9.5 (51) while
+ * the phones have a later number (src/content/current-release.ts), so the
+ * caption says that these are screens of the web app, and of which version.
  * The version in the caption is written out on purpose: it belongs to the
  * pictures, not to whatever version is current when somebody reads the page.
  */
@@ -112,7 +113,7 @@ export function TesterBuildExperience() {
         </div>
       ))}
 
-      <p className={styles.caption}>Screens of YO Voice 3.9.5 (51) in English, with sample people.</p>
+      <p className={styles.caption}>Screens of the web app, version 3.9.5 (51), in English, with sample people.</p>
     </section>
   );
 }

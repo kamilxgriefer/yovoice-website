@@ -20,8 +20,11 @@ test("server types preserve approved order, ownership allowance and what is not 
     assert.ok(template.scene && template.description && template.privacy);
   }
   for (const id of ["friends", "family", "company"]) {
-    assert.match(serverTemplates.find((template) => template.id === id)!.privacy, /Invite-only/);
+    // The app refuses to make these public, and /safety says so.
+    assert.equal(serverTemplates.find((template) => template.id === id)!.privacy, "Invite-only, never public");
   }
+  // An event shows how many are coming, not their names.
+  assert.doesNotMatch(serverTemplates.flatMap((template) => template.tools).join(" "), /\bwho is coming\b/i);
   const podcast = serverTemplates.find((template) => template.id === "podcast");
   assert.ok(podcast);
   // Podcast recording is still switched off in the app. The page says so in
@@ -199,7 +202,7 @@ test("Premium and Updates do not turn a planned allowance into a paid or shipped
   assert.doesNotMatch(faq, /since Build \d+/i);
   // The current build comes from current-release.ts, so the answer cannot
   // name a build the ledger has moved past, and no next step is announced.
-  assert.match(faq, /people who already test them have version \$\{currentRelease\.version\}/);
+  assert.match(faq, /the newest test version is \$\{currentRelease\.version\}/);
   assert.doesNotMatch(faq, /nextReleaseCandidate/);
   // No Room or Club data was migrated, so the answer promises no carry-over.
   assert.match(faq, /Rooms and Clubs were replaced by Servers on 13 September 2026/);
@@ -283,6 +286,8 @@ test("the one looping motion on /servers can be paused and is absent with reduce
   assert.match(css, /@media \(scripting: none\) \{[\s\S]*?\.speaking i \{ animation: none; \}/);
   assert.doesNotMatch(landing, /Pause motion/);
   assert.match(deck, /onClick=\{\(\) => signals\.setPaused\(!signals\.paused\)\}/);
+  // The deck leaves on sign-in pages; when it is back, its switch still tells the truth.
+  assert.match(deck, /const \[paused, setPaused\] = useState\(\(\) => signals\.paused\);/);
   assert.match(layout, /<SoundDeck \/>/);
   // Every other animation waits for the same preference.
   for (const match of css.matchAll(/^.*\banimation(?:-name)?: (?!none).*$/gm)) {
@@ -290,6 +295,15 @@ test("the one looping motion on /servers can be paused and is absent with reduce
     const query = before.lastIndexOf("@media (prefers-reduced-motion: no-preference) {");
     assert.ok(query > -1 && !/\n\}/.test(before.slice(query)), match[0].trim());
   }
+});
+
+test("on a phone the people come in below the words, never across them", async () => {
+  const css = await readFile("src/components/servers/servers-landing.module.css", "utf8");
+  const circle = css.match(/^\.circle \{([^}]*)\}/m)?.[1] ?? assert.fail(".circle");
+  // Room above the circle: 2.5rem and one person. A person starts --from and half their own size above it.
+  assert.match(circle, /margin: calc\(2\.5rem \+ var\(--disc\)\) auto/);
+  assert.match(circle, /--from: calc\(2rem \+ var\(--disc\) \/ 2\);/);
+  assert.match(css, /@keyframes gather \{\s*from \{ translate: calc\(-50% \+ var\(--from\) \* cos\(var\(--a\)\)\) calc\(-50% \+ var\(--from\) \* sin\(var\(--a\)\)\); \}/);
 });
 
 test("all five rooms stand open when scripts are off", async () => {

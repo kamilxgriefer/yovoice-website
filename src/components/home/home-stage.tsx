@@ -217,10 +217,13 @@ export function HomeStage({ className }: { className?: string }) {
       loading = true;
       const canvas = document.createElement("canvas");
       canvas.addEventListener("webglcontextlost", () => {
-        if (live) {
-          failed = true;
-          handBack();
-        }
+        // Stopping a scene gives its context back; only one still wanted can be lost, on the page or before it.
+        if (gone || !(live || waiting || loading)) return;
+        failed = true;
+        root.dataset.still = "";
+        waiting?.stop();
+        waiting = null;
+        handBack();
       });
       try {
         const { Director } = await import("./scene/director");

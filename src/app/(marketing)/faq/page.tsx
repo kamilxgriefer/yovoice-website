@@ -29,7 +29,7 @@ const groups: FaqGroup[] = [
         id: "phone-apps",
         question: "Can I get YO Voice on my phone?",
         answer:
-          `Not from a store yet. The iPhone and Android apps are in testing, and people who already test them have version ${currentRelease.version}. Everyone can use YO Voice in a browser today. To record a voice message there, use Chrome, Edge or Safari. There are no Windows or macOS installers.`,
+          `Not from a store yet. The iPhone and Android apps are in testing, and the newest test version is ${currentRelease.version}. Everyone can use YO Voice in a browser today. To record a voice message there, use Chrome, Edge or Safari. There are no Windows or macOS installers.`,
         links: [{ href: "/download", label: "Where YO Voice runs" }],
       },
       {
