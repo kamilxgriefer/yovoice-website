@@ -179,7 +179,9 @@ homepage's scene lighting and short focus pulls (see "Scroll cinema").
 
 - Chrome is thin: a 56 px fixed header (`--header-height`, which grows with
   the visitor's text size so its controls and focus rings stay inside it), 14 px links, one
-  primary action ("Open YO Voice"). Pages pad their top by the header height
+  primary action ("Open YO Voice"). Its actions are 36 px pills
+  (`.header-action`), centred above the 4 px strip of light with 8 px of air on
+  both sides (owner, 2026-12-22). Pages pad their top by the header height
   rather than by a hard-coded 80 px.
 - One accent. Highlighted words in section headings use solid `--accent`.
   Gradient text exists only on the hero headline ("your voice.", see "Scene

@@ -291,7 +291,8 @@ img { user-select: none; -webkit-user-drag: none; }
 /* Primary — the app's kinetic pill: the first two stops of the gradient and
    an ink label. One name and one look for the main action on every page. */
 .premium-button {
-  background: var(--action);
+  /* From the outer edge: measured from inside the transparent border the gradient starts over under it, as a sliver of the other end's colour. */
+  background: var(--action) border-box;
   color: var(--ink);
   font-weight: 750;
 }
@@ -327,6 +328,11 @@ img { user-select: none; -webkit-user-drag: none; }
 }
 .premium-button-ghost:hover { color: var(--foreground); background: var(--surface); }
 .premium-button-ghost:active { transform: scale(.98); }
+
+/* In the header the actions are smaller, so the pill floats in the bar instead
+   of filling it down to the strip of light. What a finger can hit stays tall. */
+.header-action { position: relative; min-height: 2.25rem; padding: .375rem 1.0625rem; }
+.header-action::after { content: ""; position: absolute; inset: -.4375rem 0; border-radius: inherit; }
 
 /* A small heading over a list (FAQ groups, contents, dates): sentence case. */
 .eyebrow { font-size: .9375rem; font-weight: 600; line-height: 1.4; color: var(--text-tertiary); }

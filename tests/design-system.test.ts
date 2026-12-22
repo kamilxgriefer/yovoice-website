@@ -77,7 +77,7 @@ test("text on the voice colours is ink, and every text token passes on every sur
 
   for (const selector of ["premium-button", "chip-active", "release-build-orb"]) {
     const rule = new RegExp(`\\.${selector} \\{([^}]*)\\}`).exec(css)?.[1] ?? assert.fail(selector);
-    assert.match(rule, /background: var\(--(?:primary|action)\);/);
+    assert.match(rule, /background: var\(--(?:primary|action)\)(?: border-box)?;/);
     assert.match(rule, /color: var\(--ink\);/);
   }
   // The same for text set on it with utility classes, as on Premium's badge.
@@ -157,4 +157,21 @@ test("keyboard skip link retains explicit contrast above the anchor reset", asyn
   assert.match(layout, /focus:translate-y-0/);
   assert.match(css, /\.skip-link\s*\{[^}]*background:\s*#fff;/s);
   assert.match(css, /\.skip-link\s*\{[^}]*color:\s*#211629;/s);
+});
+
+test("the header's actions float above the strip of light, and the action gradient starts at the button's edge", async () => {
+  const [css, header, lightBar] = await Promise.all(
+    ["src/app/globals.css", "src/components/layout/site-header.tsx", "src/components/brand/light-bar.module.css"].map((path) => readFile(path, "utf8")),
+  );
+  const strip = Number(lightBar.match(/\.bar \{[^}]*height: (\d+)px/)?.[1]);
+  const bar = Number(css.match(/--header-height: max\((\d+)px/)?.[1]);
+  const action = Number(css.match(/\.header-action \{[^}]*min-height: ([\d.]+)rem/)?.[1]) * 16;
+  assert.ok((bar - strip - action) / 2 >= 8, "8px of air above and below the button");
+  assert.match(header, new RegExp(`h-\\[var\\(--header-height\\)\\][^"]*pb-\\[${strip}px\\]`), "the row is centred above the strip");
+  // Every pill in the row has the small size, also when somebody is signed in.
+  const row = header.slice(header.indexOf("<nav className={`${DESKTOP_ROW}"), header.indexOf("ref={mobileToggleRef}"));
+  assert.equal(row.match(/premium-button/g)?.length, 5);
+  assert.equal(row.match(/premium-button(-ghost)? \$\{ACTION\}/g)?.length, 5);
+  // Measured from inside the transparent border, the gradient repeats under it as a sliver of the other colour.
+  assert.match(css, /\.premium-button \{[^}]*background: var\(--action\) border-box;/);
 });
