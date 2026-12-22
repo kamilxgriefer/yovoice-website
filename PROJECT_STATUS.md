@@ -9,6 +9,25 @@ referenced from navigation or the footer exists, has real content, and
 every link/CTA resolves to something real. This document tracks what
 changed in this pass and what's intentionally deferred.
 
+## The homepage no longer shakes on a phone (December 22, 2026)
+
+The owner filmed the live homepage in Chrome on an iPhone: while it scrolled,
+the whole pinned picture jumped by up to 10 pixels a frame, and the header did
+not. Every layer that jumped was `position: sticky`; the header is `fixed`.
+
+- **Fix**: on touch screens the moving page's frames are `fixed`, and the two
+  window heights are held in pixels while the browser's bars come and go.
+  Rules: `docs/design/design-system.md`, "Steady under a finger".
+- **Fewer long frames**: with the processor slowed four times and the song on,
+  the longest frame of a whole scroll fell from 167–250 ms to 67–117 ms (three
+  runs of each version, side by side).
+- **Found on the way and fixed**: Back from another page now returns to the
+  same moment of the homepage; a quick flick no longer shows a strip of an old
+  scene at the edge of the ordinary sections.
+- **Measured** in Chromium only: with bars that resize the page, 10 to 18 of 40
+  steps used to move against the finger, now none. **Not checked**: Safari and
+  a real iPhone, where the shaking itself happens; it cannot be reproduced here.
+
 ## The whole site in Kinetyka, a new homepage and the owner's song (December 22, 2026) — live since December 22, 2026
 
 Published on the owner's word, from branch `claude/practical-euler-pboaeq`. The

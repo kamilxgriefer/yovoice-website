@@ -6,6 +6,7 @@ import { signals, type Scene } from "@/lib/pulse";
 
 import s from "./home.module.css";
 import type { Director } from "./scene/director";
+import { TOUCH, keepScreen } from "./screen";
 
 /**
  * The one client part of the homepage. The server's page is complete; this
@@ -29,6 +30,8 @@ import type { Director } from "./scene/director";
 
 const CALM = "(prefers-reduced-motion: reduce)";
 const ROOM = "(min-width: 20rem) and (min-height: 32rem)";
+/** The same height in pixels, for the one a touch screen keeps. */
+const LOWEST = 512;
 /** Sections in page order: the element that starts each, and what the sound calls it. */
 const SECTIONS: readonly [selector: string, scene: Scene][] = [
   ['[data-mark="start"]', "start"],
@@ -45,6 +48,8 @@ const AT = ["", "--at-how-it-works", "--at-chats", "--at-servers"];
 /** Sections whose colour is bright: over them the light under the header is only a line. */
 const BRIGHT: readonly Scene[] = ["record", "live", "rules", "questions"];
 const MEMORY = "yo-home-place";
+/** How many pixels a pinned scene may be off its start for the swap to pass unseen. */
+const UNSEEN = 16;
 const HANDS = ["wheel", "touchstart", "pointerdown", "keydown"];
 
 const saveData = () => (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData === true;
@@ -85,15 +90,14 @@ type Landing = { s: number; top: (root: HTMLElement) => number };
 function landing(root: HTMLElement, back: Spot | null): Landing | null {
   if (back) return { s: back.s, top: (now) => tops(now)[back.section] + back.past };
   const y = scrollY;
-  const near = innerHeight * 0.12;
   if (y < innerHeight * 0.08) return { s: 0, top: () => y };
   const before = tops(root);
-  const section = sectionAt(before, y + near);
+  const section = sectionAt(before, y + UNSEEN);
   const past = y - before[section];
   const top = (now: HTMLElement) => tops(now)[section] + (section < PINNED ? 0 : past);
   if (section >= PINNED) return { s: Infinity, top };
   // A pinned scene and its still picture are the same only where they start.
-  return Math.abs(past) <= near ? { s: Number.parseFloat(getComputedStyle(root).getPropertyValue(AT[section])) || 0, top } : null;
+  return Math.abs(past) <= UNSEEN ? { s: Number.parseFloat(getComputedStyle(root).getPropertyValue(AT[section])) || 0, top } : null;
 }
 
 export function HomeStage({ className }: { className?: string }) {
@@ -105,6 +109,7 @@ export function HomeStage({ className }: { className?: string }) {
     const holder = layer.current;
     const calm = matchMedia(CALM);
     const room = matchMedia(ROOM);
+    const touch = matchMedia(TOUCH);
 
     let gone = false;
     let live: Director | null = null;
@@ -112,10 +117,10 @@ export function HomeStage({ className }: { className?: string }) {
     let loading = false;
     let failed = false;
     let idle = 0;
-    let queued = 0;
     /** Where the sections begin, and where the page ends. */
     let marks: number[] = [];
     let foot = 0;
+    let letGo = keepScreen(root);
     const measure = () => {
       marks = tops(root);
       foot = document.documentElement.scrollHeight;
@@ -132,13 +137,14 @@ export function HomeStage({ className }: { className?: string }) {
     /** The place whose pictures were asked for before a handover. */
     let asked = -1;
 
-    const mayMove = () => !failed && !calm.matches && room.matches && !saveData();
+    // The kept height is the lowest the window has been, so bars that come and go cannot switch the page back and forth.
+    const tooLow = () => Number.parseFloat(root.style.getPropertyValue("--short")) < LOWEST;
+    const mayMove = () => !failed && !calm.matches && room.matches && !tooLow() && !saveData();
 
     if (!mayMove()) root.dataset.still = "";
 
     // -------------------------------------------------------------- the section, for the sound and for the header's light
     const report = () => {
-      queued = 0;
       const y = scrollY;
       signals.setScene(SECTIONS[sectionAt(marks, y + innerHeight * 0.5)][1]);
       // In the moving page a colour has reached the header a third of a screen before its scene stands; the last one leaves it late.
@@ -259,7 +265,8 @@ export function HomeStage({ className }: { className?: string }) {
       if (location.pathname === here) lastY = scrollY;
       settle();
       whenIdle();
-      if (!queued) queued = requestAnimationFrame(report);
+      // Now, before anything of this frame is written: a frame later the page would have to be laid out for it.
+      report();
     };
     const onResize = () => {
       held ??= lastY;
@@ -273,7 +280,16 @@ export function HomeStage({ className }: { className?: string }) {
         handBack();
       } else void load();
     };
+    /** A keyboard taken off a tablet: the layers hold to the window in the other way from now on. */
+    const onPointer = () => {
+      letGo();
+      letGo = keepScreen(root);
+      live?.layout();
+      measure();
+    };
     const sizes = new ResizeObserver(() => {
+      // Called once more as the page leaves: everything would measure zero, and the visitor's place be lost.
+      if (!root.isConnected || !root.offsetWidth) return;
       if (live) {
         const next = live.size;
         if (next !== size) {
@@ -314,8 +330,11 @@ export function HomeStage({ className }: { className?: string }) {
     root.addEventListener("focusin", onFocus);
     calm.addEventListener("change", onChange);
     room.addEventListener("change", onChange);
+    touch.addEventListener("change", onPointer);
     sizes.observe(root);
     sizes.observe(holder);
+    // The visible height can change alone, where the tallest one already is the screen's.
+    sizes.observe(root.querySelector("[data-probe]")!);
     for (const hand of HANDS) addEventListener(hand, onHand, { passive: true, once: true });
     settle();
     report();
@@ -330,7 +349,6 @@ export function HomeStage({ className }: { className?: string }) {
       if (patient) cancelIdleCallback(soon as number);
       else clearTimeout(soon);
       clearTimeout(idle);
-      cancelAnimationFrame(queued);
       if (live) remember(spot());
       stopListening();
       removeEventListener("scroll", onScroll);
@@ -340,7 +358,9 @@ export function HomeStage({ className }: { className?: string }) {
       root.removeEventListener("focusin", onFocus);
       calm.removeEventListener("change", onChange);
       room.removeEventListener("change", onChange);
+      touch.removeEventListener("change", onPointer);
       sizes.disconnect();
+      letGo();
       waiting?.stop();
       // Stopping gives the graphics context back, which must not count as losing it.
       const running = live;

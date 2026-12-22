@@ -9,7 +9,7 @@ import { Finder } from "./elements";
 import { SceneEngine, type SceneFrame } from "./engine";
 import { inOut5, poseAt, seg, type PoseKey } from "./math";
 import { BODY } from "./device";
-import { px, py, type Act, type Now, type Page } from "./page";
+import { SPARE, px, py, type Act, type Now, type Page } from "./page";
 import { nearer, pathOfThePhone, risingPhone, standing } from "./poses";
 import { ribbon } from "./ribbons";
 import type { ScreenName } from "./textures";
@@ -18,8 +18,8 @@ import { Voice } from "./voice";
 
 /** Sharpness steps down when frames take too long; after the last one the ribbon goes too. */
 const SHARPNESS = [1.75, 1.25, 1];
-/** Longer than 1/30 s: a phone that saves power gives 30 frames a second, however little there is to draw. */
-const SLOW_FRAME = 1000 / 26;
+/** Well over 1/30 s: a phone that saves power gives 30 frames a second, and misses a few, however little there is to draw. */
+const SLOW_FRAME = 1000 / 22;
 /** The light of the header's strip passes once every 3.2 seconds. Here it goes round the phone. */
 const LAP = 3.2;
 const LIGHT_AT_REST = 0.3;
@@ -32,8 +32,9 @@ function screensAt(s: number, { record, chats, servers, end }: Page["at"]): Scre
   if (s < servers - 0.6) return ["record", "thread", "live"];
   if (s < servers + 0.4) return ["thread", "live", typeScreen(0)];
   if (s < end + 0.2) {
-    const i = typeAt(s - servers);
-    return [...new Set<ScreenName>([i < 1 ? "live" : typeScreen(i - 1), typeScreen(i), typeScreen(i + 1)])];
+    // Fetched in the quiet middle of a type, two ahead: never while the next colour opens.
+    const i = typeAt(s - servers - 0.3);
+    return [...new Set<ScreenName>([i < 1 ? "live" : typeScreen(i - 1), typeScreen(i), typeScreen(i + 1), typeScreen(i + 2)])];
   }
   return [typeScreen(4), "start"];
 }
@@ -93,10 +94,11 @@ export class Director {
 
   /** Everything heavy happens here, while the still page is on screen. `s` is where the visitor will be, in screens. */
   static async create(root: HTMLElement, canvas: HTMLCanvasElement, s: number): Promise<Director> {
-    const small = innerWidth < 1000;
+    // The phone's screen is about half as wide as a small window, drawn at no more than 1.75: more pixels would only be shrunk again.
+    const captureWidth = innerWidth < 500 ? 640 : innerWidth < 1000 ? 828 : 1170;
     // A plain screen gets a little more than one pixel per pixel; a dense one never more than 1.75.
     const cap = Math.min(SHARPNESS[0], Math.max(devicePixelRatio, innerWidth > 2000 ? 1 : 1.5));
-    const engine = await SceneEngine.create(canvas, { dpr: cap, captureWidth: small ? 828 : 1170, first: screensAt(s, placesOf(root))[0] });
+    const engine = await SceneEngine.create(canvas, { dpr: cap, captureWidth, first: screensAt(s, placesOf(root))[0] });
     const director = new Director(root, engine, cap);
     await director.prepare(s);
     return director;
@@ -161,11 +163,14 @@ export class Director {
     const mark = (id: string) => (this.find.one(`[data-mark="${id}"]`).getBoundingClientRect().top - top) / layer.height;
     const runway = this.find.one("[data-runway]").getBoundingClientRect().height / layer.height;
     const front = this.find.one('[data-part="loud"]').parentElement!;
+    const style = getComputedStyle(root);
+    const is = (name: string) => style.getPropertyValue(name).trim() === "1";
     const page: Page = {
       width: layer.width,
       height: layer.height,
       visible: probe.height,
-      narrow: getComputedStyle(root).getPropertyValue("--narrow").trim() === "1",
+      narrow: is("--narrow"),
+      fixed: is("--fixed"),
       k: probe.width / 100,
       o: probe.top - layer.top,
       eye: Number.parseFloat(getComputedStyle(front).perspective) || 2600,
@@ -235,7 +240,7 @@ export class Director {
     if (!this.running || document.hidden) return;
     const { page } = this;
     const y = scrollY;
-    const covered = y >= this.tops.rules && y + page.height <= this.tops.get;
+    const covered = y >= this.tops.rules + SPARE * page.height && y + (1 + SPARE) * page.height <= this.tops.get;
     if (covered || y >= this.tops.end) {
       this.jumped = true;
       this.last = 0;
@@ -250,7 +255,7 @@ export class Director {
     const { paused } = signals;
     if (!paused) this.time += dt;
     this.voice.tick(this.time, dt, paused);
-    this.watchSpeed(passed);
+    this.watchSpeed(passed, y);
 
     const target = y / page.height;
     const before = this.s;
@@ -278,7 +283,7 @@ export class Director {
     const { page, engine, voice, time, s, tilt } = this;
     const { at, k, height } = page;
     const e = (y - this.tops.get) / height;
-    const last = e > -1;
+    const last = e > -1 - SPARE;
 
     // Where the phone stands, how it breathes, and where the visitor points.
     const pose = last ? risingPhone(page, e) : poseAt(this.path, s);
@@ -368,10 +373,12 @@ export class Director {
   }
 
   /** Steps down for good when frames stay slow. Pauses between frames do not count. */
-  private watchSpeed(passed: number) {
+  private watchSpeed(passed: number, y: number) {
     if (passed > 250) return;
-    this.slow += (passed - this.slow) * 0.03;
-    if (this.slow < SLOW_FRAME || this.time < 2) return;
+    // The share of slow frames, not their average: one long frame says nothing about the graphics card.
+    this.slow += (Number(passed > SLOW_FRAME) - this.slow) * 0.03;
+    // And another sharpness only while nothing scrolls: it takes a frame of its own.
+    if (this.slow < 0.25 || this.time < 2 || y / this.page.height !== this.s) return;
     this.slow = 0;
     if (this.sharp < SHARPNESS.length - 1) {
       this.sharp++;

@@ -722,7 +722,7 @@ function CheckoutConfirmationState({
   const pending = !timedOut && !needsSignIn;
 
   return (
-    <div className="mx-auto flex min-h-[62vh] w-full max-w-[560px] flex-col items-center justify-center px-5 pb-16 pt-28 text-center">
+    <div className="mx-auto flex min-h-[62svh] w-full max-w-[560px] flex-col items-center justify-center px-5 pb-16 pt-28 text-center">
       <div className="flex size-16 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface)]">
         {pending ? (
           <span

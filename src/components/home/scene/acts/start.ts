@@ -87,13 +87,13 @@ export class StartAct implements Act {
 
   draw(now: Now, cue: Cue) {
     const { page, s, r, time, voice, frame } = now;
-    const { narrow, height } = page;
+    const { narrow, fixed, height } = page;
     const gone = s > page.at.record + 0.02;
     cue("land", this.since > 0 && !gone);
 
     // The words make way: the first line and "your" to the left, "voice." to the right.
     const leave = in2(seg(s, 0.06, narrow ? 0.84 : 0.76));
-    this.words.show(gone ? 0 : 1, narrow ? `translate3d(0,${(-s * height).toFixed(1)}px,0)` : "");
+    this.words.show(gone ? 0 : 1, narrow && !fixed ? `translate3d(0,${(-s * height).toFixed(1)}px,0)` : "");
     if (!gone) {
       if (!narrow) {
         this.rows.one.style.transform = leave ? `translate3d(${(-leave * page.width * 1.05).toFixed(1)}px,0,0)` : "";

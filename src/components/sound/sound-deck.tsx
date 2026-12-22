@@ -46,7 +46,7 @@ function Deck() {
   const turned = useRef<Turned>(null);
   /** How often the music was switched on: the song's title runs once each time. */
   const [starts, setStarts] = useState(0);
-  const engraving = useRef<SVGGElement>(null);
+  const engraving = useRef<SVGSVGElement>(null);
   const id = useId();
 
   useEffect(() => {
@@ -150,17 +150,18 @@ function Deck() {
               <stop offset=".68" stopColor="#ffd9ac" />
               <stop offset=".95" stopColor="#3de0ff" />
             </linearGradient>
-            <path id={`${id}-circle`} d="M40 40m-26.5 0a26.5 26.5 0 1 1 53 0a26.5 26.5 0 1 1 -53 0" />
           </defs>
           <circle cx="40" cy="40" r="39" fill={`url(#${id}-body)`} />
           <circle cx="40" cy="40" r="36.5" fill="#0b0420" />
-          <g ref={engraving} className={s.engraving}>
-            <text textLength="160.9" lengthAdjust="spacing" transform="rotate(12 40 40)">
-              <textPath href={`#${id}-circle`}>KEEP PLAYING · KEEP PLAYING ·</textPath>
-            </text>
-          </g>
           <circle className={s.top} cx="40" cy="40" r="21" fill={`url(#${id}-top)`} />
           <path className={s.sign} d={playing ? "M35.5 32v16M44.5 32v16" : "M36 31.5v17l13.5-8.5z"} />
+        </svg>
+        {/* A picture of its own, so that turning it draws nothing again. */}
+        <svg ref={engraving} className={s.engraving} viewBox="0 0 80 80" aria-hidden="true">
+          <path id={`${id}-circle`} fill="none" d="M40 40m-26.5 0a26.5 26.5 0 1 1 53 0a26.5 26.5 0 1 1 -53 0" />
+          <text textLength="160.9" lengthAdjust="spacing" transform="rotate(12 40 40)">
+            <textPath href={`#${id}-circle`}>KEEP PLAYING · KEEP PLAYING ·</textPath>
+          </text>
         </svg>
       </button>
       <span className={s.rim} aria-hidden="true" />
