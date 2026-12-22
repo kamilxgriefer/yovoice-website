@@ -302,7 +302,41 @@ mail-action and recovery pages keep the accounts panel with its three rings.
   ("Back", "Back to password") returns focus to the button or the password
   field that led there.
 
-## Spatial homepage (2026-12-19)
+## The homepage (2026-12-22)
+
+The owner chose direction B, "Loud and colourful", of three working
+prototypes, and then sent the song that plays behind it. The page lives in
+`src/components/home/`.
+
+- **One sentence, acted out.** "Say it with your voice." is followed by the
+  product doing it: Press. / Say it. / Send., one thread per person, "Drop in
+  live.", the five Server types, "Your people, your rules.", the questions,
+  and "Your turn". The words are in `copy.ts`, the people in `people.ts`, the
+  Server types in `places.ts`; nowhere else.
+- **One phone, always real.** The phone is a lit 3D object (ogl, WebGL 2) with
+  the app's own screens on its glass. It turns and moves between scenes and is
+  never swapped for a drawing. What steps out of it (a message, a person on
+  the wheel, an event card) is a part of that same screen.
+- **Colour floods the window** from the thing that was touched: magenta to
+  orange out of the microphone, cyan for a live channel, each Server type in
+  its app colour. A field opens and closes as a whole circle.
+- **The page is complete without any of it.** `home.tsx` is a still page on the
+  server; `home-stage.tsx` takes it over only when motion is allowed, WebGL 2
+  is there and the pictures have loaded, at the exact pixel the still page
+  stands on, and hands it back when motion is switched off. Scrolling is
+  always the browser's own.
+- **It dances to the song.** Letters, waveforms, rings, friends and the
+  phone's light read `src/lib/pulse.ts`. Without music the same parts breathe
+  on a quiet clock, so nothing depends on sound.
+- **The still phones** (`home-*.webp`) are the scene's own first frames, baked
+  by `tools/bake-home-phones.mjs`. Run it again after a pose, a light or a
+  capture changes. They are imported in `pictures.ts`, so their address
+  changes with their contents.
+- Pinned by `tests/homepage.test.ts` and `tests/homepage-sound.test.ts`. The
+  sections below describe earlier homepages; their components are no longer
+  rendered and wait for the owner's word before they are deleted.
+
+## Spatial homepage (2026-12-19, superseded)
 
 The owner rejected the living voice orb the evening it shipped ("słabo to
 wygląda") and asked for "a futuristic version of the internet", with the
@@ -313,7 +347,7 @@ replaces the whole homepage body (`src/components/spatial/`):
 
 - One sticky stage (`spatial-stage.tsx`, engine `spatial-engine.ts`, ogl,
   WebGL 2) behind the whole page: a lit 3D phone with the real English build
-  45 captures on its glass (recipe in `tools/capture-build45-en.md`), its
+  45 captures on its glass (recipe in `tools/capture-app-screens.md`), its
   reflection in the floor, a sea of points that carries voice rings, a
   waveform on the horizon, orbit rings and dust. Scrolling flies through it:
   the phone makes a full turn between chapters and changes its screen, each
@@ -375,7 +409,7 @@ B's top of the page (below):
   headline's one-time word reveal is the homepage's only keyframes.
 - Real screens (`real-screens.tsx`): three English build 45 captures (Start,
   Chats, Servers; the app's preview harness, dark, sample people; recipe in
-  `tools/capture-build45-en.md`) in phone frames, captioned "Real screens
+  `tools/capture-app-screens.md`) in phone frames, captioned "Real screens
   from YO Voice · sample people". Product previews are real captures again;
   the HTML-drawn poster, dock and Chats list of sketch B are gone from the
   page (`start-poster.tsx` stays unused, like `start-phone.tsx`).

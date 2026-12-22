@@ -44,12 +44,12 @@ test("every chapter of the scene has its section, in the same order", async () =
   assert.match(await source(STAGE), /if \(sections\.length !== CHAPTERS\.length\) return;/);
 });
 
-test("the screens are the English build 45 captures, and nothing else is loaded", async () => {
+test("the screens are the English app captures, and nothing else is loaded", async () => {
   const chapters = await source(CHAPTERS);
   for (const file of CAPTURE_FILES) {
-    const info = await stat(`public/screenshots/build-45/${file}`);
+    const info = await stat(`public/screenshots/build-51/${file}`);
     assert.ok(info.size > 20_000, `${file} is too small to be a capture`);
-    assert.ok(chapters.includes(`/screenshots/build-45/${file}`), `${file} is not a chapter's screen`);
+    assert.ok(chapters.includes(`/screenshots/build-51/${file}`), `${file} is not a chapter's screen`);
   }
   assert.equal(chapters.match(/\/screenshots\//g)?.length, CAPTURE_FILES.length);
   // The stage and the engine take their pictures from that list only.

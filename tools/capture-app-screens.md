@@ -105,3 +105,7 @@ makes them from these files, so run it again after the captures change.
    delete `.next/dev/cache/images` and look in a fresh browser window.
 7. Stop the server from step 3 and remove the worktree:
    `git -C ../yovoice worktree remove --force <app>`.
+
+The five `*-phone-en.webp` files in the same folder are an earlier set, taken
+from app commit `5f96df28` with `tools/capture-app-screens.mjs` (Chrome on
+Windows, port 8751). Only the retired spatial homepage uses them.

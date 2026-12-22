@@ -1,6 +1,6 @@
 # YO Voice Website — Project Status
 
-_Last updated: September 27, 2026_
+_Last updated: December 22, 2026_
 
 ## Summary
 
@@ -8,6 +8,33 @@ The marketing website at yovoice.app is now feature-complete: every page
 referenced from navigation or the footer exists, has real content, and
 every link/CTA resolves to something real. This document tracks what
 changed in this pass and what's intentionally deferred.
+
+## The whole site in Kinetyka, a new homepage and the owner's song (December 22, 2026) — on a branch, not live
+
+Branch `claude/practical-euler-pboaeq`. The owner asked for a site that is as
+alive as a big messenger's and led by the app's new colours, chose direction B
+("Loud and colourful") of three prototypes, and then sent a song made in Suno.
+
+- **Homepage** (`src/components/home/`): the product acts out its own sentence
+  with a real 3D phone and the app's own screens. Complete as a still page
+  without motion, WebGL or JavaScript. Rules: `docs/design/design-system.md`,
+  "The homepage".
+- **Every other page**: the app's palette, one typeface (Bricolage Grotesque),
+  one headline scale, whole ribbons of light, one motion switch, a new link
+  card (`tools/share-card.mjs`).
+- **Song** (`public/audio/homepage.mp3`, 3:00, 4.06 MB, no tags): plays whole,
+  only after "Keep playing", on every page but sign-in, account and admin.
+  Preparation and measurements: `tools/homepage-track.md`.
+- **Checked** in Chromium at 360 to 1920 px, moving, still, without
+  JavaScript, in forced colours and at 200 % text. **Not checked**: Safari,
+  Firefox, a real phone, smoothness on a real graphics card, and how the song
+  sounds by ear.
+- **Before it goes live**: the captures show the app's Kinetyka look from app
+  commit `3fe684a` with one fix that is still on its way (the dock's round
+  light), so the app should be released first. The owner decides.
+- **Left for the owner**: whether to delete the components of the earlier
+  homepages (nothing renders them), and the roadmap lines about Firefox
+  recording and desktop apps.
 
 ## Sign-in pages in the app's look, and one sign-in for both (December 21, 2026) — live since December 22, 2026 (`e5a540e`)
 
@@ -71,7 +98,7 @@ every route again). No product promise or legal text changed. Details:
 (`498fa05`). Owner's report after the deploy: the screens looked cut off in
 the phone and showed Polish sample names. The five captures were retaken with
 English sample people and Servers, a phone's safe areas, a status bar and a
-home indicator (`tools/capture-build45-en.md`), and the orbit rings now fade
+home indicator (`tools/capture-app-screens.md`), and the orbit rings now fade
 where they pass in front of the phone. Branch `fix/home-captures-en`.
 
 ## Homepage "Żywy głos" (December 19, 2026, evening; superseded)
