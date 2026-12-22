@@ -12,6 +12,7 @@ import { PremiumIdentity } from "@/components/sections/premium-identity";
 import { MagneticCta } from "@/components/ui/magnetic-cta";
 import { premiumShowcaseBenefits } from "@/config/premium";
 import { cn } from "@/lib/utils/cn";
+import yoVoiceSymbol from "@/../public/logos/yo-voice-symbol.png";
 
 const benefitIcons = [Mic, Crown, Sparkles];
 
@@ -117,7 +118,7 @@ export function PremiumSection() {
                     attributes say so too; object-contain keeps the mark's
                     own proportions inside it. */}
                 <Image
-                  src="/logos/yo-voice-symbol.png"
+                  src={yoVoiceSymbol}
                   alt=""
                   width={184}
                   height={184}

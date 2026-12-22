@@ -1,0 +1,155 @@
+.gate { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.5rem; }
+
+.choices { min-width: 0; margin: 0; border: 0; padding: 0; }
+.choices legend { padding: 0; }
+.where { max-width: 30rem; margin: 1rem 0 1.5rem; font-size: 1.125rem; line-height: 1.55; color: var(--text-secondary); }
+.choice {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1.5rem minmax(0, 1fr);
+  column-gap: 1rem;
+  align-items: center;
+  min-height: 3.5rem;
+  border-top: 1px solid var(--border);
+  padding-block: .875rem;
+  cursor: pointer;
+}
+.choice:last-child { border-bottom: 1px solid var(--border); }
+.choice input {
+  width: 1.5rem;
+  height: 1.5rem;
+  margin: 0;
+  appearance: none;
+  border: 2px solid var(--border-strong);
+  border-radius: 999px;
+  background: var(--surface-sunken);
+  cursor: inherit;
+  transition: border-width .2s ease, border-color .2s ease;
+}
+.choice:hover input { border-color: var(--foreground); }
+/* The dot is the border grown inward, so forced colours keep it. */
+.choice input:checked { border: .4375rem solid var(--primary); background: var(--ink); }
+.choice input:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
+.label { font-size: 1.25rem; font-weight: 700; line-height: 1.3; color: var(--text-secondary); transition: color .2s ease; }
+.choice:hover .label, .choice:has(:checked) .label { color: var(--foreground); }
+.detail {
+  grid-column: 2;
+  display: none;
+  margin-top: .25rem;
+  font-size: 1.0625rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+.choice:has(:checked) .detail { display: block; }
+
+/* People on the left, you on the right, their voices between. */
+.stage { container: stage / inline-size; min-width: 0; margin: 0; }
+.stage figcaption { margin-top: 1.25rem; font-size: 1rem; line-height: 1.5; color: var(--text-tertiary); }
+.scene {
+  /* Large text (WCAG 1.4.4): the words may wrap and the rows grow; the discs
+     stay the size of a disc. */
+  --row: 4.25rem;
+  --avatar: min(3rem, 48px);
+  display: grid;
+  grid-template-columns: minmax(0, auto) minmax(40px, 1fr) auto;
+  align-items: center;
+  column-gap: .625rem;
+}
+.people { min-width: 0; margin: 0; padding: 0; list-style: none; }
+.person { display: flex; align-items: center; justify-content: flex-end; gap: .75rem; height: var(--row); text-align: right; transition: opacity .35s ease; }
+.person > span:last-child { order: -1; min-width: 0; }
+.person b { display: block; font-size: 1.0625rem; font-weight: 700; line-height: 1.2; color: var(--foreground); }
+.tie { display: block; font-size: .9375rem; line-height: 1.3; color: var(--text-secondary); }
+
+/* The app's glass avatar (person_glass.dart). */
+.avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--avatar);
+  height: var(--avatar);
+  border-radius: 999px;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--end) 30%, var(--surface-raised)), color-mix(in srgb, var(--start) 12%, var(--surface-sunken)));
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--light) 65%, transparent), inset 0 0 calc(var(--avatar) * .3) color-mix(in srgb, var(--end) 35%, transparent);
+  font-size: calc(var(--avatar) * .44);
+  font-weight: 500;
+  line-height: 1;
+  color: var(--light);
+  transition: filter .35s ease;
+}
+.person[data-hue="teal"] { --start: #0c7e91; --end: #1096a8; --light: #22d3ee; }
+.person[data-hue="amber"] { --start: #c25e0a; --end: #d9740e; --light: #fbbf24; }
+.person[data-hue="pink"] { --start: #c03a9a; --end: #d957b5; --light: #f472b6; }
+.person[data-hue="green"] { --start: #0b8a5f; --end: #0fa37a; --light: #34d399; }
+.person[data-hue="red"] { --start: #e0284f; --end: #f0476a; --light: #fb7185; }
+.person[data-hue="coral"] { --start: #db3f45; --end: #e0622a; --light: #ff8a7a; }
+
+.voices { width: 100%; height: calc(var(--row) * 6); overflow: visible; }
+.voice path {
+  stroke: url(#gate-voice);
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset .7s cubic-bezier(.3, .7, .2, 1) calc(var(--i) * 40ms), opacity .35s ease;
+}
+
+.you {
+  display: grid;
+  place-items: center;
+  width: min(clamp(5rem, 22vw, 8.5rem), 26vw);
+  aspect-ratio: 1;
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--surface-raised), var(--surface-sunken));
+  box-shadow: inset 0 0 0 2px var(--foreground);
+  font-family: var(--font-display), sans-serif;
+  font-size: min(clamp(1.75rem, 7vw, 3rem), 8.5vw);
+  font-stretch: 75%;
+  font-weight: 800;
+  color: var(--foreground);
+}
+
+.reaches, .stopped { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.stopped { display: none; }
+
+/* Whose voice stops short: it draws back to the person and stays there. */
+.gate:has([value="friends"]:checked) .voice:not([data-friend]) path,
+.gate:has([value="follow"]:checked) .voice:not([data-follow]) path,
+.gate:has([value="nobody"]:checked) .voice path { stroke-dashoffset: .86; opacity: .55; }
+.gate:has([value="friends"]:checked) .person:not([data-friend]) .avatar,
+.gate:has([value="follow"]:checked) .person:not([data-follow]) .avatar,
+.gate:has([value="nobody"]:checked) .person .avatar { filter: saturate(.15) brightness(.62); }
+
+.gate:has([value="friends"]:checked) .person:not([data-friend]) .reaches,
+.gate:has([value="follow"]:checked) .person:not([data-follow]) .reaches,
+.gate:has([value="nobody"]:checked) .person .reaches { display: none; }
+.gate:has([value="friends"]:checked) .person:not([data-friend]) .stopped,
+.gate:has([value="follow"]:checked) .person:not([data-follow]) .stopped,
+.gate:has([value="nobody"]:checked) .person .stopped { display: block; }
+
+@media (min-width: 48rem) {
+  .scene { --row: 5.25rem; --avatar: min(4rem, 64px); column-gap: 1rem; }
+  .person { gap: 1rem; }
+  .person b { font-size: 1.25rem; }
+  .tie { font-size: 1.0625rem; }
+}
+@media (min-width: 64rem) {
+  .gate { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: center; gap: clamp(3rem, 5vw, 5.5rem); }
+}
+
+@media (prefers-reduced-motion: reduce) { .voice path, .avatar, .label, .choice input { transition: none; } }
+/* Large text on a narrow screen: a plain list, each person with the answer. */
+@container stage (max-width: 17rem) {
+  .scene { display: block; }
+  .voices, .you, .legend { display: none; }
+  .person { justify-content: flex-start; height: auto; padding-block: .75rem; text-align: left; }
+  .person > span:last-child { order: 0; }
+  .reaches, .stopped { position: static; width: auto; height: auto; clip-path: none; white-space: normal; font-size: .9375rem; line-height: 1.3; }
+  .reaches { display: block; color: var(--audio); }
+  .stopped { color: var(--text-tertiary); }
+}
+
+@media (forced-colors: active) {
+  .gate .person .avatar { filter: none; }
+  .voice path { stroke: CanvasText; }
+  .avatar, .you { border: 1px solid CanvasText; }
+}

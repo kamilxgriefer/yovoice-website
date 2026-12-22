@@ -40,13 +40,13 @@ export const AUTH_MODE_VOICE: Record<
   login: {
     title: "Welcome back.",
     heading: "Welcome back",
-    note: "Sign in to continue to your downloads and account.",
+    note: "Pick up your conversations where you left them.",
     envelope: [0.97, 1, 0.8, 0.46, 0.34, 0.26, 0.14, 0.94, 1, 0.83, 0.51, 0.09],
   },
   register: {
     title: "Join YO Voice.",
     heading: "Join YO Voice",
-    note: "Create an account to download, sign in and launch the app.",
+    note: "Add your people and send your first voice message.",
     envelope: [1, 0.94, 0.71, 0.46, 0.89, 0.8, 0.97, 1, 0.74, 0.49, 0.26, 0.09],
   },
 };

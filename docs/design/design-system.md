@@ -1,6 +1,6 @@
 # YO Voice website design system
 
-Last reviewed: 2026-12-19 (homepage rebuilt as the spatial homepage: one 3D scene with the turning phone)
+Last reviewed: 2026-12-22 (the whole site moved to the app's Kinetyka look)
 
 ## Source of truth
 
@@ -10,20 +10,81 @@ in `lib/core/theme/app_palette.dart`. Website components consume the tokens in
 
 | Role | Website token | Dark value |
 | --- | --- | --- |
-| App background | `--background` | `#080711` |
-| Top background | `--background-top` | `#130A22` |
-| Surface | `--surface` | `#17121F` |
-| Raised surface | `--surface-raised` | `#21192B` |
-| Sunken surface | `--surface-sunken` | `#0C0814` |
-| Primary | `--primary` | `#7B2FF7` |
-| Secondary | `--secondary` | `#C026FF` |
-| Accent/focus | `--accent`, `--focus` | `#D986FF` |
-| Brand cyan | `--brand-cyan` | `#5CE1E6` |
-| Primary text | `--foreground` | `#F8F5FC` |
-| Secondary text | `--text-secondary` | `#B8AFC2` |
-| Tertiary text | `--text-tertiary` | `#958B9F` |
-| Border | `--border` | `#342A43` |
-| Strong border | `--border-strong` | `#7C6790` |
+| App background | `--background` | `#0B0420` |
+| Top background | `--background-top` | `#170A33` |
+| Surface | `--surface` | `#160C2E` |
+| Muted surface | `--surface-muted` | `#100726` |
+| Raised surface | `--surface-raised` | `#21143F` |
+| Sunken surface | `--surface-sunken` | `#08031A` |
+| Voice, first stop | `--primary` | `#FF3D9A` |
+| Voice, middle stop | `--secondary` | `#FF9A3D` |
+| Voice, last stop | `--audio` | `#3DE0FF` |
+| Text on any of the three | `--ink` | `#211629` |
+| Kinetic gradient | `--kinetic` | all three stops, left to right |
+| Main action fill | `--action` | the first two stops |
+| Links, small accents | `--accent` | `#FF7AB8` |
+| Focus | `--focus` | `#3DE0FF` |
+| Primary text | `--foreground` | `#F7F3FF` |
+| Secondary text | `--text-secondary` | `#BCB3D6` |
+| Tertiary text | `--text-tertiary` | `#9A90B8` |
+| Decorative hairline | `--border` | `#33275A` |
+| Edge of a control | `--border-strong` | `#7A6BA8` |
+
+### Kinetyka on the website (2026-12-22)
+
+The owner asked for a site that is alive and carries the app's new colours as
+its leading theme. These rules are the whole look; every page follows them.
+
+- **The night carries the page, the gradient carries the voice.** Magenta to
+  orange to cyan appears on the main action, on the ribbon, on a recording or
+  a sent voice message, and on the live ring. It is not a decoration for
+  borders, icons, cards or headlines.
+- **Ink on colour.** Text and icons on magenta, orange, cyan or any gradient
+  are `--ink`. White measures 3.29, 2.11 and 1.58 to 1 there; ink measures
+  5.27, 8.21 and 10.98.
+- **One family.** Bricolage Grotesque, one variable file
+  (`src/app/fonts/bricolage-grotesque-latin.woff2`, 132 KB), loaded in the
+  root layout. Headlines are narrow and heavy (width 75 %, weight 800); text
+  is set at full width, weight 400 to 650, 17 px on pages and never under
+  15 px in running text.
+- **One headline scale**, in `globals.css` and nowhere else: `.display-hero`
+  (homepage), `.display-page` (every other h1), `.display-section` (h2),
+  `.display-card` (h3), and `.lead` for the paragraph under a headline.
+  Headlines are plain `--foreground`, in sentence case.
+- **No small capitals.** The spaced uppercase label over a section is gone.
+  If a heading needs a label, the heading is not clear yet.
+- **One left edge.** Text, cards and buttons start on `.frame` (1240 px),
+  the edge the header's lockup stands on. Nothing is centred on a page that
+  reads from left to right.
+- **People have colours.** A sample person is a glass avatar: a disc of
+  `--surface-raised` tinted with the person's own hue, a thin ring and the
+  initial in the light tone of that hue. Mia is teal, Marcus amber, Ada pink,
+  Simon blue, Kate violet, Tom green, Zoe red, Leo coral. The same person has
+  the same colour everywhere, and near every group of them the page says
+  "Sample people".
+- **The ribbon** (`PageRibbon`, `AuthRibbon`, the homepage's scene) is always
+  eleven strands in the kinetic gradient. It never passes behind words, and
+  it never ends in a straight cut: it leaves through the window's right edge,
+  and its loose end fades out. The same goes for every glow and blur on the
+  site (owner's rule, 2026-12-22): light is shown whole or not at all.
+- **The corner of every page** (`SoundDeck`, in the root layout) holds one
+  motion switch for the whole site. It writes `data-motion="paused"` on
+  `<html>` and tells `src/lib/pulse.ts`; everything that loops listens to one
+  of the two, and no page draws a switch of its own. The music knob and its
+  display of dots appear beside it once the owner's song is in
+  (`MUSIC` in `src/components/sound/music.ts`, `tools/homepage-track.md`).
+- **The light bar** (`LightBar`) runs along the header's lower edge in the
+  kinetic colours and follows the page's pulse.
+- **The link card** (`public/share-card.jpg`) is drawn by
+  `tools/share-card.mjs` from the real Start screen and the current logo. Run
+  it again when either changes.
+- **Main action.** "Open YO Voice" is the one primary action on every page: a
+  pill (`.premium-button`) in `--action` with an ink label. Others are
+  `.premium-button-secondary`, `.premium-button-ghost` or a link.
+- **Say it once, to a friend.** Release status is one plain sentence per page
+  at most ("On the web today. Phone apps are in testing."). Version and build
+  numbers live on /updates. Copy says what a person does and gets, never
+  "release boundary", "account contract" or "tester build carries".
 
 Success, warning, information and danger messages use paired foreground and
 surface tokens. Product-update statuses use those pairs through
@@ -36,16 +97,16 @@ values for the pinned ones.
 
 | Role | Token | Value |
 | --- | --- | --- |
-| Field and button radius | `--radius-field` | `12px` |
-| Card radius | `--radius-card` | `16px` |
-| Chip and badge radius | `--radius-pill` | `999px` |
+| Field radius | `--radius-field` | `14px` |
+| Card radius | `--radius-card` | `24px` |
+| Button, chip and badge radius | `--radius-pill` | `999px` |
 | Live state | `--live` / `--on-live` | `#FF335C` / `#16040A` |
 | Floating chrome shadow | `--shadow-float` | `0 16px 40px rgba(0,0,0,.42)` |
 | Fixed header height | `--header-height` | `max(56px, 3.5rem)` (grows with the visitor's text size) |
 | Homepage frame | `--frame`, `--gutter`, `--edge` | `1240px`; `1.25rem` / `2rem` from 40rem / `3rem` from 64rem; `max(var(--gutter), (100% - var(--frame)) / 2)` |
 | Homepage opener rhythm | `--opener-top`, `--section-bottom`, `--opener-gap` | header height + `clamp(2rem, 6svh, 4.5rem)`; section foot; opener-to-content gap |
 | Homepage display sizes | `--type-scene`, `--type-column` | `clamp(2.5rem, 1rem + 5vw, 6rem)`, `clamp(2.25rem, 1.25rem + 3vw, 4rem)` |
-| Story-to-Welcome seam | `--seam` | `#12092d` |
+| Story-to-Welcome seam (retired scenes) | `--seam` | `#170a33` |
 
 The `@theme inline` block at the top of `globals.css` maps Tailwind's
 `--color-*` namespace onto these tokens through `var()`, so utilities such as
@@ -60,7 +121,8 @@ homepage's scene lighting and short focus pulls (see "Scroll cinema").
 
 ## Components and shape
 
-- Inter is the shared text and display face.
+- Bricolage Grotesque is the one text and display face (see "Kinetyka on the
+  website").
 - `.panel` is the one card surface: `--surface`, a 1 px `--border` hairline,
   `--radius-card`, no shadow and no blur. The transitional `.glass-panel`
   alias and the `.glass-panel-glow` gradient border were removed once every
@@ -69,8 +131,8 @@ homepage's scene lighting and short focus pulls (see "Scroll cinema").
   any Tailwind utility left on the same element. Only new building blocks that
   must not outrank utilities (`.icon-tile`, `.feature-row`, `.status-alert`)
   live in `@layer components`.
-- Primary actions use `.premium-button` (solid `--primary`, `--radius-field`,
-  48 px, weight 600); lower-emphasis actions use `.premium-button-secondary`
+- Primary actions use `.premium-button` (the `--action` pill, ink label, 48 px,
+  weight 750); lower-emphasis actions use `.premium-button-secondary`
   (`--surface` with a `--border-strong` hairline) or `.premium-button-ghost`
   (no border). The classes own their geometry, so buttons carry only layout
   utilities (`w-full`, `mt-*`, `shrink-0`), not `min-h-*`, `px-*` or `text-*`.

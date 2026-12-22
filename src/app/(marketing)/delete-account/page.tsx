@@ -167,7 +167,7 @@ export default function DeleteAccountPage() {
   return (
     <>
       <PageHero
-        eyebrow="Your account"
+        bend="phrase"
         title="Delete your YO Voice account"
         description="Ask us in the app, on this site or by email. This page says exactly what is removed, what is kept, why it is kept, and how long it takes."
       />

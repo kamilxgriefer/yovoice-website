@@ -1,0 +1,39 @@
+.section { padding-top: clamp(1rem, 3vw, 2.5rem); padding-bottom: clamp(5rem, 9vw, 9rem); }
+.topics, .answers { margin: 0; padding: 0; list-style: none; }
+.topics { border-top: 1px solid var(--border); }
+.topic {
+  display: grid;
+  gap: 1rem;
+  border-bottom: 1px solid var(--border);
+  padding-block: clamp(1.75rem, 4vw, 3.25rem);
+}
+.answer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+  min-height: 3rem;
+  border-radius: 8px;
+  padding-block: .5rem;
+  font-size: 1.125rem;
+  line-height: 1.35;
+  color: var(--text-secondary);
+  transition: color .2s ease;
+}
+.answer svg { color: var(--accent); }
+.answer:hover, .answer:focus-visible { color: var(--foreground); }
+
+.person { padding-top: clamp(4rem, 8vw, 7rem); }
+.person p { margin: 1rem 0 clamp(1.5rem, 3vw, 2.25rem); font-size: 1.125rem; line-height: 1.55; color: var(--text-secondary); }
+
+@media (min-width: 64rem) {
+  .topic { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: 4rem; align-items: start; }
+  /* The first answer sits level with the sentence. */
+  .topic h2 { padding-top: .1em; }
+}
+
+/* The sentence you point at speaks up; it has its own empty line to grow in. */
+@media (min-width: 80rem) and (prefers-reduced-motion: no-preference) {
+  .topic h2 { white-space: nowrap; transition: font-stretch .35s cubic-bezier(.2, .8, .2, 1); }
+  .topic:hover h2, .topic:focus-within h2 { font-stretch: 92%; }
+}

@@ -1,0 +1,189 @@
+/* /features: seven beats, seven layouts, one left edge. */
+.note { margin-top: 1.25rem; max-width: 30rem; color: var(--text-secondary); font-size: 1rem; line-height: 1.5; }
+.open { min-height: 3.5rem; padding-inline: 1.75rem; font-size: 1.125rem; }
+
+/* 1. The wheel has no frame: the picture fades out around the people, so they
+   stand on the page itself. */
+.record { position: relative; padding-bottom: clamp(3rem, 8vw, 7rem); }
+.record h2 { max-width: 10ch; }
+.record :global(.lead) { margin-top: 1.25rem; }
+.wheel {
+  display: block;
+  width: calc(100% + 2 * var(--gutter));
+  max-width: 40rem;
+  height: auto;
+  margin: 0 calc(-1 * var(--gutter));
+}
+@media (min-width: 64rem) {
+  .record { display: grid; grid-template-columns: minmax(0, 23rem) minmax(0, 1fr); align-items: center; column-gap: 3rem; }
+  .wheel { width: calc(100% + var(--gutter)); margin: -4rem calc(-1 * var(--gutter)) 0 0; justify-self: end; }
+}
+/* From here the page has room beside the frame and above the wheel. */
+@media (min-width: 90rem) {
+  .wheel { width: calc(100% + 5rem); max-width: 52rem; margin: -9rem -5rem 0 0; }
+}
+
+/* 2. The editor lies flat and wide; the phone that sends stands at its end. */
+.studio { display: grid; grid-template-columns: minmax(0, 1fr); overflow-x: clip; padding-block: clamp(3rem, 7vw, 6rem); }
+.studioCopy h2 { max-width: 13ch; }
+.studioCopy :global(.lead) { margin-top: 1.25rem; }
+.editor { width: 34rem; max-width: none; height: auto; margin-top: 2.5rem; border-radius: 4.4% / 7.6%; box-shadow: 0 32px 80px rgb(4 0 16 / .55); }
+.sendTo { position: relative; width: min(64vw, 18rem); margin: -2.5rem 0 0 auto; }
+@media (min-width: 64rem) {
+  .studio { grid-template-columns: minmax(0, 1fr) 20.5rem; column-gap: 1.75rem; overflow: visible; }
+  .editor { grid-row: 2; width: 100%; margin-top: 4rem; }
+  .sendTo { grid-column: 2; grid-row: 1 / 3; align-self: end; width: 100%; margin: 0 0 -3.5rem; }
+}
+
+/* 3. The thread stands in the middle, words on both sides of it. */
+.threadBand { overflow: clip; border-block: 1px solid var(--border); background: var(--surface-muted); margin-top: clamp(3rem, 6vw, 5rem); }
+.thread { display: grid; grid-template-columns: minmax(0, 1fr); padding-top: clamp(3.5rem, 7vw, 6rem); }
+.threadPhone { width: min(78vw, 21rem); margin: 2.5rem auto -9rem; grid-row: 3; }
+.threadCopy { margin-top: 1.25rem; }
+@media (min-width: 64rem) {
+  .thread { grid-template-columns: minmax(0, 1fr) 24rem minmax(0, 1fr); align-items: center; column-gap: 4.5rem; }
+  .threadPhone { grid-row: 1; grid-column: 2; width: 24rem; margin: 0 0 -10rem; }
+  .threadCopy { grid-column: 3; margin: 0; }
+}
+
+/* 4. Home runs off the right edge of the page. */
+.home { overflow: clip; padding: clamp(5rem, 9vw, 9rem) 0 clamp(5rem, 9vw, 9rem) var(--edge); }
+.homeCopy { padding-right: var(--gutter); }
+.homeCopy h2 { max-width: 12ch; }
+.homeCopy :global(.lead) { margin-top: 1.25rem; }
+.homeShot { width: 46rem; margin-top: 2.5rem; }
+@media (min-width: 64rem) {
+  .home { display: grid; grid-template-columns: 21rem minmax(0, 1fr); align-items: center; column-gap: 4.5rem; }
+  .homeCopy { padding: 0; }
+  .homeShot { width: max(100% + 4rem, 62rem); margin: 0; }
+}
+
+/* 5. Five Servers on one strip you push sideways. */
+.servers { padding-bottom: clamp(3rem, 6vw, 5rem); }
+.serversCopy :global(.lead) { margin-top: 1.25rem; }
+.serversCopy h2 { max-width: 12ch; }
+.more { display: inline-flex; min-height: 2.75rem; align-items: center; gap: .5rem; margin-top: 1rem; font-size: 1.125rem; font-weight: 600; }
+.strip { container-type: inline-size; margin-top: clamp(2rem, 4vw, 3.5rem); overflow-x: auto; scrollbar-width: thin; scrollbar-color: var(--border-strong) transparent; }
+.strip:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
+.strip ul { display: flex; gap: clamp(1.25rem, 2.6vw, 2.5rem); width: max-content; margin: 0; padding: .5rem var(--gutter) 2rem; padding-inline-start: max(var(--gutter), calc((100cqw - var(--frame)) / 2)); list-style: none; }
+.strip li { width: clamp(14.5rem, 21vw, 18.5rem); }
+.strip h3 { margin-top: 1.5rem; }
+.strip p { margin-top: .5rem; color: var(--text-secondary); font-size: 1.0625rem; line-height: 1.5; }
+@media (min-width: 64rem) {
+  .serversCopy { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: end; column-gap: 4.5rem; }
+  .serversCopy :global(.lead) { margin: 0; }
+}
+
+/* 6. Pick a person: their voice slides under them and takes their colour. */
+.colours { --light: #22d3ee; --start: #0c7e91; --i: 0; padding-block: clamp(3.5rem, 7vw, 6rem); }
+.colours :global(.lead) { margin-top: 1.25rem; max-width: 42rem; }
+.colours:has(input[value="marcus"]:checked) { --light: #fbbf24; --start: #c25e0a; --i: 1; }
+.colours:has(input[value="ada"]:checked) { --light: #f472b6; --start: #c03a9a; --i: 2; }
+.colours:has(input[value="simon"]:checked) { --light: #60a5fa; --start: #2e5bea; --i: 3; }
+.colours:has(input[value="kate"]:checked) { --light: #c084fc; --start: #9b3df0; --i: 4; }
+.colours:has(input[value="tom"]:checked) { --light: #34d399; --start: #0b8a5f; --i: 5; }
+.colours:has(input[value="zoe"]:checked) { --light: #fb7185; --start: #e0284f; --i: 6; }
+.colours:has(input[value="leo"]:checked) { --light: #ff8a7a; --start: #db3f45; --i: 7; }
+.people { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.5rem .75rem; margin: 2.5rem 0 0; border: 0; padding: 0; }
+.people legend { margin-bottom: 1.75rem; color: var(--text-secondary); font-size: 1.0625rem; }
+.people label { position: relative; display: grid; justify-items: center; gap: .75rem; cursor: pointer; font-size: 1.0625rem; font-weight: 600; }
+.people input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.glass {
+  display: grid;
+  place-items: center;
+  width: min(100%, 8rem);
+  aspect-ratio: 1;
+  border: 2px solid var(--light);
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 60%, color-mix(in srgb, var(--start) 14%, var(--surface-raised)), color-mix(in srgb, var(--start) 58%, var(--surface-raised)));
+  color: var(--light);
+  font-size: clamp(1.75rem, 4.4vw, 3.5rem);
+  font-weight: 500;
+  line-height: 1;
+}
+.people input:checked + .glass { outline: 4px solid var(--light); outline-offset: 5px; }
+.people input:focus-visible + .glass { outline: 3px solid var(--focus); outline-offset: 6px; }
+.track { container-type: inline-size; margin-top: 2.5rem; }
+.bubble {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  width: min(100%, 32rem);
+  border: 1px solid color-mix(in srgb, var(--light) 45%, var(--border));
+  border-radius: 2rem 2rem 2rem .6rem;
+  background: var(--surface);
+  padding: 1.25rem 1.5rem;
+  color: var(--foreground);
+  font-size: 1.125rem;
+  font-variant-numeric: tabular-nums;
+}
+.play { display: grid; flex: none; place-items: center; width: 3.5rem; aspect-ratio: 1; border-radius: 50%; background: var(--light); color: var(--ink); }
+.wave { display: flex; flex: 1; min-width: 0; align-items: center; gap: 3px; height: 3.5rem; }
+.wave i { flex: 1; min-width: 2px; border-radius: 9px; background: var(--light); }
+@media (min-width: 64rem) {
+  .people { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 1.75rem; margin-top: 3rem; }
+  .bubble { transform: translateX(calc(var(--i) / 7 * (100cqw - 100%))); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bubble { transition: transform .45s cubic-bezier(.22, 1, .36, 1), border-color .3s ease; }
+  .wave i, .play { transition: background-color .3s ease; }
+  .glass { transition: transform .3s cubic-bezier(.22, 1, .36, 1); }
+  .people label:hover .glass { transform: translateY(-4px); }
+}
+
+/* 7. One chat, three backdrops, and the card that changes them in front. */
+.look { display: grid; grid-template-columns: minmax(0, 1fr); padding-block: 1.5rem clamp(2rem, 4vw, 3rem); }
+.backdrops { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; margin: 2.5rem 0 0; padding: 0; list-style: none; grid-row: 2; }
+.backdrops li:nth-child(2) { grid-row: 1; grid-column: 1 / -1; }
+.backdrops img { display: block; width: 100%; height: auto; aspect-ratio: .735; border-radius: 1.75rem; object-fit: cover; object-position: 50% 50%; box-shadow: 0 0 0 1px var(--border); }
+.backdrops li:nth-child(2) img { aspect-ratio: .9; object-position: 50% 62%; }
+.backdrops li { position: relative; }
+.backdrops p { position: absolute; top: 1.25rem; left: 1.35rem; }
+.lookCopy :global(.lead) { margin-top: 1.25rem; }
+.quick { width: min(100%, 22rem); height: auto; margin: 2.5rem 0 0 auto; filter: drop-shadow(0 32px 48px rgb(4 0 16 / .6)); }
+@media (min-width: 64rem) {
+  .look { grid-template-columns: minmax(0, 1fr) min(25rem, 31vw); column-gap: 5rem; }
+  .backdrops { grid-column: 1 / -1; grid-row: 1; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; margin: 0; }
+  .backdrops li:nth-child(2) { grid-row: auto; grid-column: auto; }
+  .backdrops img, .backdrops li:nth-child(2) img { aspect-ratio: .735; border-radius: 2.25rem; object-position: 50% 69%; }
+  .lookCopy { grid-column: 1; grid-row: 2; margin-top: 4rem; max-width: 38rem; }
+  .quick { grid-column: 2; grid-row: 2; width: 100%; margin: -10.25rem 0 0; }
+}
+
+.also { padding-block: clamp(4rem, 8vw, 7rem); }
+.also dl { margin: 2rem 0 0; }
+.also dl > div { display: grid; gap: .35rem; border-top: 1px solid var(--border); padding-block: 1.35rem; }
+.also dt { font-size: 1.1875rem; font-weight: 650; }
+.also dd { margin: 0; max-width: 40rem; color: var(--text-secondary); font-size: 1.0625rem; line-height: 1.55; }
+@media (min-width: 64rem) {
+  .also { display: grid; grid-template-columns: 22rem minmax(0, 1fr); column-gap: 4.5rem; }
+  .also dl { margin: 0; }
+  .also dl > div { grid-template-columns: 14rem minmax(0, 1fr); align-items: baseline; column-gap: 2rem; }
+}
+
+.end { padding-block: clamp(3rem, 7vw, 6rem) clamp(5rem, 11vw, 10rem); }
+.end .open { margin-top: 2.25rem; }
+.end p { margin-top: 1.25rem; color: var(--text-secondary); font-size: 1.0625rem; }
+
+/* Very large text on a small phone: fewer columns, whole words. */
+@media (max-width: 19rem) {
+  .people { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .backdrops { grid-template-columns: minmax(0, 1fr); }
+  .backdrops li:nth-child(2) { grid-row: auto; }
+}
+
+/* Screens come up the last little way as they enter the page. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .sendTo, .threadPhone { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% cover 40%; }
+    .homeShot { animation: slide linear both; animation-timeline: view(); animation-range: entry 0% cover 45%; }
+    .quick { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% cover 35%; }
+  }
+}
+@keyframes rise { from { transform: translateY(7rem); } to { transform: none; } }
+@keyframes slide { from { transform: translateX(9rem); } to { transform: none; } }
+
+@media (forced-colors: active) {
+  .people input:checked + .glass { outline-color: Highlight; }
+  .glass, .wave i, .play { forced-color-adjust: none; }
+}

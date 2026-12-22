@@ -1,4 +1,8 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
+
+import { SectionNav } from "@/components/marketing/section-nav";
+
+import s from "./legal-document.module.css";
 
 export type LegalSection = {
   id: string;
@@ -6,6 +10,29 @@ export type LegalSection = {
   body: ReactNode;
 };
 
+/** The app's own voice waveform (yo_waveform.dart), 30 bars. */
+const WAVE = [
+  0.3, 0.55, 0.4, 0.75, 0.5, 0.85, 0.45, 0.6, 0.35, 0.7, 0.5, 0.9, 0.4, 0.65, 0.3,
+  0.55, 0.8, 0.45, 0.6, 0.35, 0.5, 0.7, 0.4, 0.85, 0.55, 0.3, 0.65, 0.5, 0.75, 0.4,
+];
+
+function Wave({ className }: { className?: string }) {
+  return (
+    <span className={`${s.wave} ${className ?? ""}`}>
+      {WAVE.map((height, index) => (
+        <span key={index} style={{ "--h": height } as CSSProperties} />
+      ))}
+    </span>
+  );
+}
+
+/**
+ * A long text, set to be read: on the site's left edge, 17 px, 68 characters
+ * to a line, with its contents kept beside it. Above the contents runs a
+ * voice message as long as the page: it fills with the colour of the voice
+ * as you read, the way a message does in a chat (CSS scroll timeline; a
+ * browser without one shows it unplayed).
+ */
 export function LegalDocument({
   updatedOn,
   intro,
@@ -15,52 +42,42 @@ export function LegalDocument({
   intro: ReactNode;
   sections: LegalSection[];
 }) {
+  const contents = sections.map(({ id, title }) => ({ id, title }));
+
   return (
-    <section className="px-5 pb-28 sm:px-8">
-      <div className="mx-auto grid max-w-6xl gap-12 lg:grid-cols-[260px_1fr] lg:gap-16">
-        <nav
-          aria-label="Sections on this page"
-          className="hidden lg:block"
-        >
-          <div className="sticky top-[calc(var(--header-height)+2rem)]">
-            <p className="eyebrow">
-              On this page
-            </p>
-            <ul className="mt-5 space-y-1 border-l border-[var(--border)] pl-4">
-              {sections.map((section) => (
-                <li key={section.id}>
-                  <a
-                    href={`#${section.id}`}
-                    className="focus-ring link-hover-accent block rounded py-1 text-sm transition"
-                  >
-                    {section.title}
-                  </a>
-                </li>
-              ))}
-            </ul>
+    <div className={`frame ${s.layout}`}>
+      <aside className={s.aside}>
+        <div className={s.sticky}>
+          <div className={s.played} aria-hidden="true">
+            <Wave />
+            <Wave className={s.voice} />
           </div>
-        </nav>
-
-        <div className="max-w-3xl">
-          <p className="eyebrow">
-            Last updated {updatedOn}
-          </p>
-          <div className="mt-4 text-base leading-[1.6] text-[var(--text-secondary)]">{intro}</div>
-
-          <div className="mt-12 space-y-12">
-            {sections.map((section) => (
-              <div key={section.id} id={section.id} className="scroll-mt-28">
-                <h2 className="font-[family-name:var(--font-display)] text-2xl font-bold tracking-[-.025em] text-[var(--foreground)]">
-                  {section.title}
-                </h2>
-                <div className="prose-legal mt-4 space-y-4 text-[15px] leading-[1.7] text-[var(--text-secondary)]">
-                  {section.body}
-                </div>
-              </div>
-            ))}
-          </div>
+          <SectionNav label="Sections on this page" items={contents} />
         </div>
-      </div>
-    </section>
+      </aside>
+
+      <article className={s.document}>
+        <p className={s.updated}>Last updated {updatedOn}</p>
+        <div className="lead">{intro}</div>
+
+        <details className={s.contents}>
+          <summary className="focus-ring">On this page</summary>
+          <ul>
+            {contents.map(({ id, title }) => (
+              <li key={id}>
+                <a href={`#${id}`} className="focus-ring">{title}</a>
+              </li>
+            ))}
+          </ul>
+        </details>
+
+        {sections.map((section) => (
+          <section key={section.id} id={section.id} aria-labelledby={`${section.id}-heading`} className={s.section}>
+            <h2 id={`${section.id}-heading`} className="display-card">{section.title}</h2>
+            <div className={`prose-legal ${s.body}`}>{section.body}</div>
+          </section>
+        ))}
+      </article>
+    </div>
   );
 }

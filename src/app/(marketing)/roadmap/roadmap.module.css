@@ -1,0 +1,55 @@
+/* /roadmap: one line of travel. Eleven strands now, five next, one later. */
+.route { padding-bottom: clamp(5rem, 10vw, 9rem); }
+.stage { display: grid; grid-template-columns: min(3rem, 12vw) minmax(0, 1fr); column-gap: min(1.25rem, 5vw); }
+.line { display: block; width: 100%; height: 100%; overflow: visible; }
+.body { padding-bottom: clamp(5rem, 11vw, 10rem); }
+.stage:last-child .body { padding-bottom: 0; }
+.word {
+  font-family: var(--font-display), sans-serif;
+  font-size: clamp(min(5rem, 21vw), 15vw, 13rem);
+  font-stretch: 75%;
+  font-weight: 800;
+  line-height: .8;
+  letter-spacing: -.02em;
+}
+.now { display: grid; grid-template-columns: minmax(0, 1fr); overflow-wrap: break-word; gap: 2rem; margin: 3rem 0 0; padding: 0; list-style: none; }
+.now p { margin-top: .5rem; max-width: 26rem; color: var(--text-secondary); font-size: 1.0625rem; line-height: 1.5; }
+/* The thing the app is for comes first and larger. */
+.now li:first-child h3 { font-size: var(--type-section); }
+.now li:first-child p { max-width: 34rem; font-size: clamp(1.125rem, 1rem + .5vw, 1.375rem); }
+.next { display: grid; grid-template-columns: minmax(0, 1fr); overflow-wrap: break-word; gap: 3.5rem; margin: 3rem 0 0; padding: 0; list-style: none; }
+.next h3 { max-width: 16ch; }
+.next :global(.lead) { margin-top: .9rem; }
+.later { display: grid; gap: 1.25rem; margin: 3rem 0 0; padding: 0; list-style: none; }
+.later li { max-width: 40rem; color: var(--text-secondary); font-size: clamp(1.125rem, 1rem + .5vw, 1.375rem); line-height: 1.45; text-wrap: pretty; }
+.later strong { color: var(--foreground); font-weight: 650; }
+.updates { margin-top: 3rem; }
+
+@media (min-width: 40rem) {
+  .now { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 3rem; }
+  .now li:first-child { grid-column: 1 / -1; }
+}
+@media (min-width: 64rem) {
+  .stage { grid-template-columns: 15rem minmax(0, 1fr); column-gap: 6.5rem; }
+  .now { row-gap: 3rem; margin-top: 4.5rem; }
+  .next { gap: 4.5rem; margin-top: 4.5rem; }
+  .next li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: baseline; column-gap: 3rem; }
+  .next :global(.lead) { margin: 0; }
+  .later { margin-top: 4rem; }
+}
+
+/* The line is drawn as you travel it, with a soft end that leads the way. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .stage { view-timeline: --stage block; }
+    .line {
+      mask: linear-gradient(#000 calc(100% - 9rem), transparent) no-repeat 0 0 / 100% calc(100% + 9rem);
+      animation: route-draw linear both;
+      animation-timeline: --stage;
+      animation-range: entry 0% exit 0%;
+    }
+  }
+}
+@keyframes route-draw { from { mask-size: 100% 0%; } }
+
+@media (forced-colors: active) { .line path { stroke: CanvasText; } }

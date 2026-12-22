@@ -1,0 +1,130 @@
+{
+ "file": "homepage.mp3?v=8a96f177",
+ "bpm": 123.999,
+ "beat": 0.483875,
+ "sampleRate": 48000,
+ "mark": 0.1,
+ "lead": 0.483875,
+ "song": {
+  "bpm": 124.0,
+  "firstDownbeat": 0.0,
+  "bars": 97
+ },
+ "key": {
+  "tonic": "D",
+  "mode": "major"
+ },
+ "loudness": -18.0,
+ "passages": {
+  "drop": {
+   "start": 0.733875,
+   "length": 30.968,
+   "bars": 16,
+   "phase": 0,
+   "wrap": 0.033021,
+   "gain": 0.4385,
+   "from": {
+    "bar": 32,
+    "seconds": 61.935
+   }
+  },
+  "build": {
+   "start": 32.38575,
+   "length": 15.484,
+   "bars": 8,
+   "phase": 0,
+   "wrap": 0.020854,
+   "gain": 0.4645,
+   "from": {
+    "bar": 24,
+    "seconds": 46.452
+   }
+  },
+  "intro": {
+   "start": 48.553625,
+   "length": 15.484,
+   "bars": 8,
+   "phase": 0,
+   "wrap": 0.02525,
+   "gain": 0.5632,
+   "from": {
+    "bar": 0,
+    "seconds": 0.0
+   }
+  },
+  "verse": {
+   "start": 64.7215,
+   "length": 30.968,
+   "bars": 16,
+   "phase": 0,
+   "wrap": 0.010146,
+   "gain": 0.4753,
+   "from": {
+    "bar": 8,
+    "seconds": 15.484
+   }
+  },
+  "soft": {
+   "start": 96.373375,
+   "length": 15.484,
+   "bars": 8,
+   "phase": 0,
+   "wrap": 0.037271,
+   "gain": 0.4447,
+   "from": {
+    "bar": 48,
+    "seconds": 92.903
+   }
+  }
+ },
+ "scenes": {
+  "start": {
+   "play": [
+    "intro",
+    "soft"
+   ]
+  },
+  "record": {
+   "play": [
+    "build",
+    "drop"
+   ]
+  },
+  "chats": {
+   "play": [
+    "verse"
+   ]
+  },
+  "live": {
+   "play": [
+    "drop"
+   ]
+  },
+  "rules": {
+   "play": [
+    "soft",
+    "intro"
+   ]
+  },
+  "questions": {
+   "play": [
+    "soft",
+    "intro"
+   ],
+   "level": 0.85
+  },
+  "get": {
+   "play": [
+    "drop"
+   ]
+  },
+  "page": {
+   "play": [
+    "verse",
+    "soft"
+   ],
+   "level": 0.75,
+   "cut": 3800
+  }
+ }
+}

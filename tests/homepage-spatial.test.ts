@@ -3,14 +3,11 @@ import { readFile, stat } from "node:fs/promises";
 import test from "node:test";
 
 /**
- * The spatial homepage (owner's brief and choices of 2026-12-19): one 3D
- * scene with the turning phone, real English build 45 screens on its glass,
- * and every chapter of the story on the one page as hologram panels. Like the
- * rest of the suite these tests read source. They pin what
- * docs/design/design-system.md ("Spatial homepage") promises: a complete
- * static page underneath, a scene that starts only where it may and stops on
- * request, nothing that listens or phones home, and copy that repeats what
- * the site already says.
+ * The spatial homepage of 2026-12-19. The site stopped rendering it on
+ * 2026-12-22, when the owner chose direction B; what the homepage promises
+ * now is pinned in tests/homepage.test.ts. The files stay in
+ * src/components/spatial until the owner decides their fate, so the checks of
+ * their own code keep running. Delete this file together with that folder.
  */
 
 const HOME = "src/components/spatial/spatial-home.tsx";
@@ -30,10 +27,7 @@ function withoutComments(text: string): string {
     .replace(/^\s*\/\/.*$/gm, " ");
 }
 
-test("the page is the spatial homepage between the header and the footer", async () => {
-  const page = await source("src/app/page.tsx");
-  assert.match(page, /<SiteHeader \/>\s*<main id="main-content">\s*<SpatialHome \/>\s*<\/main>\s*<SiteFooter \/>/);
-  // The words are server-rendered; only the stage runs in the browser.
+test("the words are server-rendered; only the stage runs in the browser", async () => {
   assert.doesNotMatch(await source(HOME), /^\s*["']use client["']/m);
   assert.match(await source(STAGE), /^"use client";/);
 });
@@ -152,31 +146,9 @@ test("decoration stays out of the accessibility tree, and the rail is real navig
   assert.match(stage, /<a href=\{`#\$\{chapter\.id\}`\} data-rail className="focus-ring">/);
 });
 
-test("the homepage does not listen: no microphone, in code or in policy", async () => {
+test("the scene does not listen", async () => {
   for (const file of [HOME, STAGE, ENGINE, CHAPTERS]) {
     assert.doesNotMatch(await source(file), /getUserMedia|AudioContext|MediaRecorder|createAnalyser/, `${file} reaches for audio`);
-  }
-  const { default: config } = await import("../next.config.ts");
-  const entries = await config.headers!();
-  const policies = entries.flatMap((entry) => entry.headers).filter(({ key }) => key.toLowerCase() === "permissions-policy");
-  assert.ok(policies.length > 0);
-  for (const { value } of policies) assert.match(value, /microphone=\(\)/);
-});
-
-test("the answers on the homepage are the FAQ's own", async () => {
-  const [home, faq] = await Promise.all([source(HOME), source("src/app/(marketing)/faq/page.tsx")]);
-  const questions = [...home.matchAll(/question: "([^"]+)"/g)].map((match) => match[1]);
-  const answers = [...home.matchAll(/answer:\s*"([^"]+)"/g)].map((match) => match[1]);
-  assert.equal(questions.length, 6);
-  assert.equal(answers.length, questions.length);
-  for (const text of [...questions, ...answers]) assert.ok(faq.includes(text), `the FAQ does not say: ${text}`);
-  assert.match(home, /<Link href="\/faq"/);
-});
-
-test("the trust chapter links to the documents it names", async () => {
-  const home = await source(HOME);
-  for (const [href, action] of [["/terms", "Terms"], ["/delete-account", "How to delete an account"], ["/privacy", "Privacy Policy"]]) {
-    assert.ok(home.includes(`href: "${href}", action: "${action}"`), `${action} does not lead to ${href}`);
   }
 });
 

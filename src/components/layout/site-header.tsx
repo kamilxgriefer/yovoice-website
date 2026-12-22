@@ -2,9 +2,10 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { LogOut, Menu, X } from "lucide-react";
 
+import { LightBar } from "@/components/brand/light-bar";
 import { BrandLockup } from "@/components/layout/brand-lockup";
 import { siteConfig } from "@/config/site";
 import { useAuth } from "@/hooks/use-auth";
@@ -65,7 +66,7 @@ const FOCUSABLE_SELECTOR =
   'a[href],button:not([disabled]),input,select,textarea,[tabindex]:not([tabindex="-1"])';
 
 const NAV_LINK =
-  "focus-ring inline-flex min-h-11 items-center rounded-xl px-2 text-sm font-medium link-muted transition hover:bg-[var(--surface)]";
+  "focus-ring inline-flex min-h-11 items-center rounded-full px-3 text-[15px] font-medium link-muted transition hover:bg-[var(--surface)]";
 
 /**
  * The row's action buttons are 3rem tall in a 3.5rem bar, a quarter rem
@@ -84,8 +85,24 @@ export function SiteHeader() {
   const mobileToggleRef = useRef<HTMLButtonElement>(null);
   const { user, signOut } = useAuth();
   const router = useRouter();
+  const isHome = usePathname() === "/";
+  const [isScrolled, setIsScrolled] = useState(false);
 
   const closeMenu = useCallback(() => setIsOpen(false), []);
+
+  /**
+   * The homepage fills the window with one colour after another. There the
+   * bar has no ground of its own at the top (the page's night is the ground)
+   * and becomes a dark pill as soon as the page moves under it. The rest is
+   * CSS: "The header on the homepage" in globals.css.
+   */
+  useEffect(() => {
+    if (!isHome) return;
+    const onScroll = () => setIsScrolled(window.scrollY > 12);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [isHome]);
 
   /**
    * While the panel is open it covers the page, so the page must not scroll
@@ -199,8 +216,10 @@ export function SiteHeader() {
   return (
     <header
       ref={headerRef}
-      className="fixed inset-x-0 top-0 z-50 border-b border-[var(--border)] bg-[var(--background)]/92 backdrop-blur-xl"
+      data-home={isHome ? (isOpen ? "open" : isScrolled ? "pill" : "top") : undefined}
+      className="fixed inset-x-0 top-0 z-50 bg-[var(--background)]/92 backdrop-blur-xl"
     >
+      <LightBar className="header-light" />
       <div className="flex h-[var(--header-height)] w-full items-center justify-between gap-4 px-[var(--edge)] min-[72.5rem]:px-[max(2rem,min(max(var(--gutter),calc((100%_-_var(--frame))_/_2)),calc((100%_-_69.5rem)_/_2)))]">
         <BrandLockup variant="compact" priority />
 
@@ -236,9 +255,6 @@ export function SiteHeader() {
               <Link href="/login" className={`premium-button-ghost ${ACTION_RING}`}>
                 Log in
               </Link>
-              <Link href="/register" className={`premium-button-secondary ${ACTION_RING}`}>
-                Create account
-              </Link>
               <Link href={APP_ENTRY_PATH} className={`premium-button ${ACTION_RING}`}>
                 Open YO Voice
               </Link>
@@ -249,7 +265,7 @@ export function SiteHeader() {
         <button
           ref={mobileToggleRef}
           type="button"
-          className={`focus-ring flex size-11 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--surface)] text-white ${MOBILE_ONLY}`}
+          className={`focus-ring flex size-11 items-center justify-center rounded-full border border-[var(--border-strong)] bg-[var(--surface)] text-[var(--foreground)] ${MOBILE_ONLY}`}
           onClick={() => setIsOpen((v) => !v)}
           aria-expanded={isOpen}
           aria-controls="mobile-navigation"
@@ -284,7 +300,7 @@ export function SiteHeader() {
                 key={item.href}
                 href={item.href}
                 onClick={closeMenu}
-                className="focus-ring link-muted flex min-h-14 items-center border-b border-[var(--border)] text-base font-semibold transition"
+                className="focus-ring link-muted flex min-h-14 items-center border-b border-[var(--border)] text-xl font-bold transition"
               >
                 {item.label}
               </Link>
@@ -295,7 +311,7 @@ export function SiteHeader() {
                 <Link
                   href="/account/profile"
                   onClick={closeMenu}
-                  className="focus-ring link-muted flex min-h-14 items-center border-b border-[var(--border)] text-base font-semibold transition"
+                  className="focus-ring link-muted flex min-h-14 items-center border-b border-[var(--border)] text-xl font-bold transition"
                 >
                   My account
                 </Link>
@@ -303,7 +319,7 @@ export function SiteHeader() {
                   type="button"
                   onClick={handleSignOut}
                   disabled={signingOut}
-                  className="focus-ring flex min-h-14 items-center gap-2 border-b border-[var(--border)] text-left text-base font-semibold text-[var(--text-secondary)] transition hover:text-white disabled:opacity-50"
+                  className="focus-ring flex min-h-14 items-center gap-2 border-b border-[var(--border)] text-left text-xl font-bold text-[var(--text-secondary)] transition hover:text-[var(--foreground)] disabled:opacity-50"
                 >
                   <LogOut className="size-4" aria-hidden="true" />
                   {signingOut ? "Signing out…" : "Log out"}
@@ -321,7 +337,7 @@ export function SiteHeader() {
                 <Link
                   href="/login"
                   onClick={closeMenu}
-                  className="focus-ring link-muted flex min-h-14 items-center border-b border-[var(--border)] text-base font-semibold transition"
+                  className="focus-ring link-muted flex min-h-14 items-center border-b border-[var(--border)] text-xl font-bold transition"
                 >
                   Log in
                 </Link>

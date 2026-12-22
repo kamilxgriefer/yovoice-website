@@ -1,9 +1,9 @@
 /**
  * The auth surface's one decoration: a ribbon of eleven strands in the
  * "kinetic" gradient (magenta, orange, cyan) flowing behind the column.
- * Desktop draws it across the viewport from the bottom left to the top right;
- * below `lg` a shorter band runs across the top, behind the brand lockup and
- * the headline. Purely decorative: hidden from assistive technology, never
+ * Desktop draws it from the form's right edge to the top right corner; below
+ * `lg` a shorter band runs across the top, beside the brand lockup. It fades
+ * out before it reaches a word. Purely decorative: hidden from assistive technology, never
  * catches the pointer. The strands draw in once on load (globals.css,
  * `.auth-strand`); with reduced motion they are simply there.
  */
@@ -27,7 +27,7 @@ export function AuthRibbon() {
         className="auth-ribbon auth-ribbon--wide"
       >
         <defs>
-          <linearGradient id="auth-kinetic-wide" gradientUnits="userSpaceOnUse" x1="380" y1="0" x2="1140" y2="0">
+          <linearGradient id="auth-kinetic-wide" gradientUnits="userSpaceOnUse" x1="520" y1="0" x2="1140" y2="0">
             <stop offset="0" stopColor="#FF3D9A" />
             <stop offset=".5" stopColor="#FF9A3D" />
             <stop offset="1" stopColor="#3DE0FF" />

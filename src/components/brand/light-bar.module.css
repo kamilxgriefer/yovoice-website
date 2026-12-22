@@ -1,0 +1,33 @@
+/* The strip sits on the bottom edge of whatever holds it (position: relative
+ * or fixed, with its own stacking context: the light lies behind the words).
+ * Only transforms and opacity move. */
+.bar { position: absolute; inset: auto 0 0; z-index: -1; height: 4px; pointer-events: none; }
+.clip { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; background: linear-gradient(90deg, rgb(61 224 255 / .16), rgb(255 154 61 / .14), rgb(255 61 154 / .2)); }
+.light {
+  position: absolute; inset: 0 auto 0 0; width: 40%; transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, #12a9d6 8%, #3de0ff 17%, #dffaff 25%, #fff 32% 66%, #ffe6cf 73%, #ff9a3d 81%, #ff3d9a 90%, transparent);
+  opacity: calc(.82 + .18 * var(--beat, 1));
+}
+/* What the light throws on its surroundings: above and below the strip. */
+.spill { position: absolute; inset: -54px 0 -120px; overflow: hidden; }
+.glow {
+  position: absolute; inset: 0 auto 0 0; width: 40%; transform: translateX(-100%);
+  background:
+    radial-gradient(27% 62% at 28% 31%, rgb(61 224 255 / .46), rgb(61 224 255 / .14) 48%, transparent),
+    radial-gradient(34% 66% at 50% 31%, rgb(226 214 255 / .34), rgb(226 214 255 / .1) 50%, transparent),
+    radial-gradient(27% 66% at 72% 31%, rgb(255 61 154 / .6), rgb(255 61 154 / .18) 48%, transparent);
+  opacity: calc(.6 + .4 * var(--beat, .5));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .light, .glow { animation: light-bar-run 3.2s cubic-bezier(.42, .06, .36, 1) infinite; }
+  .bar[data-music] .light, .bar[data-music] .glow { animation: none; }
+}
+:global([data-motion="paused"]) .light, :global([data-motion="paused"]) .glow { animation: none; }
+@keyframes light-bar-run {
+  from { transform: translateX(-100%); }
+  46%, to { transform: translateX(260%); }
+}
+@media (forced-colors: active) {
+  .clip { background: CanvasText; height: 1px; }
+  .light, .spill { display: none; }
+}

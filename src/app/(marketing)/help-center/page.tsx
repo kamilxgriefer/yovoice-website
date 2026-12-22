@@ -1,71 +1,74 @@
 import Link from "next/link";
-import {
-  ArrowRight,
-  Crown,
-  Download,
-  Mail,
-  MessageCircle,
-  ShieldCheck,
-  UserCircle,
-} from "lucide-react";
+import { ArrowRight } from "lucide-react";
 
+import { AddressLine } from "@/components/marketing/address-line";
 import { PageHero } from "@/components/marketing/page-hero";
 import { createPageMetadata } from "@/lib/seo/metadata";
 
+import s from "./help-center.module.css";
+
 export const metadata = createPageMetadata({
   title: "Help Center",
-  description: "Guides and answers for getting the most out of YO Voice.",
+  description: "Say what's wrong in your own words and go straight to the answer.",
   path: "/help-center",
 });
 
+// Each topic is what a person would say, and each link is an answer to it.
+// A /faq#… link opens that question; tests/help-and-contact.test.ts checks
+// that every one of them exists.
 const topics = [
   {
-    icon: UserCircle,
-    title: "Account & verification",
-    description:
-      "Registering, verifying your email, resetting your password and managing your profile.",
-    href: "/faq",
-    linkLabel: "Account FAQs",
+    says: "I'm new here.",
+    answers: [
+      { href: "/faq#free", label: "Is YO Voice free?" },
+      { href: "/faq#add-someone", label: "How do I add someone from Chats?" },
+      { href: "/faq#gifs", label: "Can I use GIFs yet?" },
+    ],
   },
   {
-    icon: MessageCircle,
-    title: "Chats & Friends",
-    description:
-      "Adding friends, private media, voice and video calls, and Voice Moments.",
-    href: "/features",
-    linkLabel: "Explore conversations",
+    says: "I can't get in.",
+    answers: [
+      { href: "/forgot-password", label: "Reset your password" },
+      { href: "/faq#verify-email", label: "Do I need to verify my email?" },
+      { href: "/status", label: "Check that the website is up" },
+    ],
   },
   {
-    icon: Crown,
-    title: "Servers",
-    description:
-      "Understand the five server types, what you can do in a Server today, and what is still switched off.",
-    href: "/servers",
-    linkLabel: "Explore Servers",
+    says: "My group needs a place.",
+    answers: [
+      { href: "/faq#create-server", label: "Can I create a Server today?" },
+      { href: "/faq#server-types", label: "What are the five Server types?" },
+      { href: "/faq#server-limit", label: "How many Servers can I own?" },
+    ],
   },
   {
-    icon: Download,
-    title: "Downloads",
-    description:
-      "Getting YO Voice on web today, and what's coming to desktop and mobile.",
-    href: "/download",
-    linkLabel: "Download YO Voice",
+    says: "I want it on my phone.",
+    answers: [
+      { href: "/faq#phone-apps", label: "Can I get YO Voice on my phone?" },
+      { href: "/download", label: "Where YO Voice runs" },
+    ],
   },
   {
-    icon: ShieldCheck,
-    title: "Safety & moderation",
-    description:
-      "Blocking, reporting, server-side eligibility checks and how to report a problem.",
-    href: "/safety",
-    linkLabel: "Read our safety guidelines",
+    says: "My call was bad.",
+    answers: [
+      { href: "/faq#calls", label: "Are calls guaranteed to be smooth?" },
+      { href: "/contact", label: "Tell us what happened" },
+    ],
   },
   {
-    icon: Mail,
-    title: "Still stuck?",
-    description:
-      "Email us directly and a real person will get back to you.",
-    href: "/contact",
-    linkLabel: "Contact support",
+    says: "Someone is bothering me.",
+    answers: [
+      { href: "/faq#block-someone", label: "How do I block someone?" },
+      { href: "/faq#who-can-message", label: "Who can send me messages?" },
+      { href: "/safety#report", label: "Report it to us" },
+    ],
+  },
+  {
+    says: "I want to leave.",
+    answers: [
+      { href: "/delete-account", label: "Delete your account" },
+      { href: "/privacy", label: "What we collect and keep" },
+    ],
   },
 ];
 
@@ -73,27 +76,33 @@ export default function HelpCenterPage() {
   return (
     <>
       <PageHero
-        eyebrow="Help Center"
+        bend="loop"
         title="How can we help?"
-        description="Browse by topic, or jump straight to our FAQ or Contact page."
+        description="Find the sentence that sounds like you and go straight to the answer."
       />
-      <section className="px-5 pb-28 sm:px-8">
-        <div className="mx-auto grid max-w-6xl gap-5 md:grid-cols-2 xl:grid-cols-3">
-          {topics.map(({ icon: Icon, title, description, href, linkLabel }) => (
-            <article key={title} className="panel flex flex-col p-7">
-              <div className="icon-tile">
-                <Icon className="size-[22px]" strokeWidth={1.8} aria-hidden="true" />
-              </div>
-              <h2 className="mt-5 text-lg font-bold text-[var(--foreground)]">{title}</h2>
-              <p className="mt-2 flex-1 text-sm leading-6 text-[var(--text-secondary)]">{description}</p>
-              <Link
-                href={href}
-                className="link-accent focus-ring mt-4 inline-flex min-h-11 items-center gap-2 self-start text-sm font-semibold"
-              >
-                {linkLabel} <ArrowRight className="size-4" aria-hidden="true" />
-              </Link>
-            </article>
+      <section className={`frame ${s.section}`} aria-label="Topics">
+        <ul className={s.topics}>
+          {topics.map(({ says, answers }) => (
+            <li key={says} className={s.topic}>
+              <h2 className="display-section">{says}</h2>
+              <ul className={s.answers}>
+                {answers.map(({ href, label }) => (
+                  <li key={href}>
+                    <Link href={href} className={`${s.answer} focus-ring`}>
+                      {label}
+                      <ArrowRight className="arrow-nudge size-5 shrink-0" aria-hidden="true" />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </li>
           ))}
+        </ul>
+
+        <div className={s.person}>
+          <h2 className="display-section">Still stuck?</h2>
+          <p>Email us directly and a real person will get back to you.</p>
+          <AddressLine email="support@yovoice.app" />
         </div>
       </section>
     </>

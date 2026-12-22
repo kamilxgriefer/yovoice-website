@@ -1,0 +1,71 @@
+.layout {
+  display: grid;
+  gap: clamp(4.5rem, 9vw, 8.5rem);
+  padding-top: clamp(1rem, 3vw, 2.5rem);
+  padding-bottom: clamp(5rem, 9vw, 9rem);
+}
+.when, .note, .partners p { max-width: 38rem; margin-top: 1rem; font-size: 1.125rem; line-height: 1.55; color: var(--text-secondary); }
+.when { min-height: 1.55em; font-variant-numeric: tabular-nums; }
+
+/* The answer, drawn as the voice message it is: grey while the page waits,
+   the colour of the voice when the website speaks, flat when it does not. */
+.wave {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: clamp(5rem, 13vw, 11rem);
+  margin-block: clamp(1.75rem, 4vw, 3rem);
+}
+.wave > span {
+  width: clamp(2px, .5vw, 7px);
+  height: calc(var(--h) * 100%);
+  border-radius: 999px;
+  background: var(--border-strong);
+  opacity: .4;
+  transition: height .4s ease, background-color .3s ease, opacity .3s ease;
+  transition-delay: calc(var(--i) * 9ms);
+}
+.now[data-state="ok"] .wave > span {
+  /* From magenta through orange to cyan, across the whole message. */
+  --at: calc(var(--i) / 59 * 200%);
+  background: color-mix(in srgb, var(--secondary) min(var(--at), 100%), var(--primary));
+  opacity: 1;
+}
+.now[data-state="ok"] .wave > span:nth-child(n+31) {
+  background: color-mix(in srgb, var(--audio) calc(var(--at) - 100%), var(--secondary));
+}
+.now[data-state="down"] .wave > span { height: 4px; background: var(--error); opacity: 1; }
+
+.systems { margin: clamp(1.5rem, 3vw, 2.5rem) 0 0; padding: 0; list-style: none; border-top: 1px solid var(--border); }
+.systems > li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem 1.5rem;
+  border-bottom: 1px solid var(--border);
+  padding-block: 1.375rem;
+}
+.systems h3 { font-size: 1.25rem; font-weight: 700; color: var(--foreground); }
+.systems p { margin-top: .125rem; font-size: 1.0625rem; color: var(--text-secondary); }
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  padding: .5rem .875rem;
+  font-size: .9375rem;
+  font-weight: 650;
+  color: var(--text-secondary);
+}
+.badge[data-tone="success"] { border-color: color-mix(in srgb, var(--success) 38%, transparent); background: var(--success-surface); color: var(--success); }
+.badge[data-tone="error"] { border-color: color-mix(in srgb, var(--error) 38%, transparent); background: var(--danger-surface); color: var(--error); }
+
+.links { display: flex; flex-wrap: wrap; gap: .25rem 2rem; margin-top: 1rem; }
+.links a { display: inline-flex; align-items: center; gap: .5rem; min-height: 2.75rem; border-radius: 8px; font-size: 1.0625rem; font-weight: 650; }
+
+@media (prefers-reduced-motion: reduce) { .wave > span { transition: none; } }
+@media (forced-colors: active) { .wave { display: none; } }

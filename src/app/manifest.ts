@@ -2,14 +2,14 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "YO Voice — Be You",
+    name: "YO Voice",
     short_name: "YO Voice",
     description:
-      "A modern voice platform where communities connect, creators grow and conversations come alive.",
+      "A voice messenger for small groups. Say it with your voice; your people listen when they have a moment.",
     start_url: "/",
     display: "standalone",
-    background_color: "#080711",
-    theme_color: "#080711",
+    background_color: "#0b0420",
+    theme_color: "#0b0420",
     icons: [
       {
         src: "/icons/icon-192.png",

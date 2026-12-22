@@ -32,6 +32,104 @@ export type ProductUpdate = {
 // for history and is never presented as currently available.
 export const productUpdates: readonly ProductUpdate[] = [
   {
+    // Store builds from 89ce6a47; Google Play internal testing published
+    // "51 (3.9.5)" on 20 December 2026 and TestFlight has build 51 in the
+    // internal group (the external group was waiting for beta review, so the
+    // copy says "TestFlight" only). app.yovoice.app moved from 3.8.1+45 to
+    // 3.9.5+51 on 22 December. Evidence: yovoice docs/DEPLOYMENT.md, "Build
+    // 51 (3.9.5+51)" and "Release record, 2026-12-22"; ADR-270, 272, 283, 284.
+    slug: "mobile-build-51-internal-testing",
+    updatedOn: "2026-12-22",
+    status: "testing",
+    eyebrow: "3.9.5 · Internal testing",
+    title: "YO Voice 3.9.5: press Record, talk, tap a person",
+    summary:
+      "YO Voice 3.9.5 (51) brings the new colours and a new way to send your voice. The web app at app.yovoice.app has served it since 22 December 2026. On phones our testers have it through Google Play Internal Testing and TestFlight; this is not a public App Store or Google Play release. Servers stay open to every signed-in account and Podcast recording remains disabled.",
+    highlights: [
+      "Home opens with one headline that counts your new messages and one button that takes you to the latest conversation",
+      "When it is quiet, the headline changes with the moment, and it can mention the weather for a city you type in",
+      "On phones the keyboard no longer comes back after you leave a chat you found by search",
+    ],
+    release: {
+      version: "3.9.5 (51)",
+      stage: "Internal testing",
+      buildNumber: 51,
+    },
+  },
+  {
+    // Web only (app ADR-287, main 80f291fd): deployed on 22 December 2026 and
+    // looked at in production in Chrome. Phone builds do not carry it, and a
+    // small window or enlarged text keeps the whole viewport.
+    slug: "web-app-one-window",
+    updatedOn: "2026-12-22",
+    status: "live",
+    eyebrow: "Web app · On a computer",
+    title: "On a computer, YO Voice is now one compact window",
+    summary:
+      "On a big screen the web app no longer stretches across the whole page. It is one window: a narrow bar on the left, your conversations beside it and the open chat next to them.",
+    highlights: [
+      "Your conversations stay in view while you read and answer",
+      "Home, Chats, Record, Servers and More sit in one narrow bar",
+      "A smaller browser window or enlarged text still gets the whole screen",
+    ],
+  },
+  {
+    // App ADR-274, 278 and 282 (3.9.1 to 3.9.4); in the web app and in the
+    // testers' builds with 3.9.5 (51). The wheel is for phones; on a computer
+    // the picker opens after Stop. Not yet checked on a real phone recording.
+    slug: "record-first-and-studio",
+    updatedOn: "2026-12-22",
+    status: "testing",
+    eyebrow: "Record",
+    title: "Your people gather around the microphone",
+    summary:
+      "On a phone, press Record and tap the microphone: your people appear around it while you talk. Tap one of them and the voice message is sent. Stop first and you can listen to it, edit it or send it to several people at once.",
+    highlights: [
+      "Turn the wheel of people with your thumb to reach the next one",
+      "Edit before you send: trim the ends, cut out a part, change the volume and undo",
+      "Name a recording, save a copy or share it as a file",
+    ],
+  },
+  {
+    // App ADR-272, 273, 277, 279, 280 and 281 (3.9.0 to 3.9.2).
+    slug: "colours-backdrops-quick-settings",
+    updatedOn: "2026-12-22",
+    status: "testing",
+    eyebrow: "Look and settings",
+    title: "New colours, a backdrop of your own and quick settings",
+    summary:
+      "The app is now night violet, with one gradient from magenta through orange to cyan that belongs to the voice. Each person has their own colour, the same on every device, and something quiet can move behind your chats.",
+    highlights: [
+      "Backdrops: Waves, Aurora, Dust, no effect or your own photo, which stays on your device",
+      "Quick settings in one card: do not disturb, sounds, dark, backdrop, voice message volume and microphone",
+      "People without a photo appear as glass circles in their own colour",
+    ],
+  },
+  {
+    // The 1.0 navigation (app ADR-268, 269, 270) and the age question
+    // (ADR-265). Web run of 19 December 2026 read back as 3.8.1+45, and
+    // TestFlight had build 45 in the internal group that day (yovoice
+    // docs/STAN.md, "Build 45, stan 19.12"). No Google Play publication of 45
+    // is recorded, so the entry names only the web app and TestFlight.
+    slug: "mobile-build-45-internal-testing",
+    updatedOn: "2026-12-19",
+    status: "superseded",
+    eyebrow: "3.8.1 · Internal testing",
+    title: "YO Voice 3.8.1 becomes a voice messenger for small groups",
+    summary:
+      "YO Voice 3.8.1 (45) reached the web app at app.yovoice.app and TestFlight on 19 December 2026. It was an internal tester release, not a public App Store or Google Play release. YO Voice 3.9.5 (51) has since replaced it in the web app and TestFlight.",
+    highlights: [
+      "Five places in the bar at the bottom: Home, Chats, Record, Servers and Profile",
+      "Home, Chats, Servers and Profile in a simpler layout, with your people in one row above your chats",
+      "After you sign in, the app asks once for the month and year you were born; YO Voice is for people aged 16 and over",
+    ],
+    release: {
+      version: "3.8.1 (45)",
+      stage: "Internal testing",
+      buildNumber: 45,
+    },
+  },
+  {
     // Website only (commits 00f8148, 0090580, 107bb00); the owner confirmed
     // real Google and Apple sign-in on yovoice.app (yovoice
     // docs/Sessions/2026-09-24-sounds-auth-website.md). The mobile sign-in
@@ -59,13 +157,16 @@ export const productUpdates: readonly ProductUpdate[] = [
     // and web-readback.txt. The softer web sounds were deployed on
     // 2026-09-24 from main@32c9dd9 (Hosting run 36038221140) while
     // version.json stayed 3.0.0 / 34; no phone build carries them yet.
+    // Superseded on 2026-12-22, when 3.9.5 (51) was on Google Play Internal
+    // Testing and the web app; the external TestFlight group has no recorded
+    // approval of a later build, so the sentence names only those two.
     slug: "mobile-build-34-internal-testing",
     updatedOn: "2026-09-19",
-    status: "testing",
+    status: "superseded",
     eyebrow: "3.0.0 · Internal testing",
     title: "YO Voice 3.0.0 is a new look for the whole app",
     summary:
-      "YO Voice 3.0.0 (34) brings one calmer design to the whole app, in Dark and Pearl. It is available to our existing testers: on Google Play Internal Testing (published 19 September 2026), in TestFlight, and in the web app at app.yovoice.app, which serves build 34. Since 24 September the web app also plays a new set of softer sounds. This is an internal tester release, not a public App Store or Google Play release. Servers stay open to every signed-in account and Podcast recording remains disabled.",
+      "YO Voice 3.0.0 (34) brought one calmer design to the whole app, in Dark and Pearl. It reached our existing testers on Google Play Internal Testing (published 19 September 2026), in TestFlight, and in the web app at app.yovoice.app, which served build 34. From 24 September the web app also played a new set of softer sounds. This was an internal tester release, not a public App Store or Google Play release. Servers stayed open to every signed-in account and Podcast recording remained disabled. YO Voice 3.9.5 (51) has since replaced it on Google Play Internal Testing and the web app.",
     highlights: [
       "Home: the YO Voice logo in the greeting, your friends' Moments as a story rail, a Live now row showing channels that are live right now and since when, and your servers as a compact list",
       "Servers and Chats: a compact server list with a server rail beside the channels (on phones, in the Channels sheet), and a slimmer conversation list that shows who is active, with cleaner bubbles, date separators and a lighter message bar",
@@ -577,9 +678,11 @@ export const productUpdates: readonly ProductUpdate[] = [
     ],
   },
   {
+    // Build 8 left the tester channel with the builds after it, so the entry
+    // is history; its text records what was true in August.
     slug: "android-adaptive-icon",
     updatedOn: "2026-08-28",
-    status: "testing",
+    status: "superseded",
     eyebrow: "Android",
     title: "The Android launcher icon has more breathing room",
     summary:

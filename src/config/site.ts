@@ -23,7 +23,7 @@ const social: {
 
 export const siteConfig = {
   name: "YO Voice",
-  tagline: "Be You.",
+  tagline: "Say it with your voice.",
   description:
     "A voice messenger for small groups. Say it with your voice; your people listen when they have a moment.",
   url: "https://yovoice.app",

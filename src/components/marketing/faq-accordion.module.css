@@ -1,0 +1,111 @@
+.layout {
+  position: relative;
+  display: grid;
+  gap: 3rem;
+  padding-top: clamp(1rem, 3vw, 2.5rem);
+  padding-bottom: clamp(5rem, 9vw, 9rem);
+}
+.aside { display: none; }
+.groups { display: grid; gap: clamp(4rem, 7vw, 7rem); min-width: 0; }
+.group { min-width: 0; scroll-margin-top: 1.5rem; }
+.items { margin-top: clamp(1.25rem, 2.5vw, 2rem); border-top: 1px solid var(--border); }
+
+.item { border-bottom: 1px solid var(--border); scroll-margin-top: 1rem; }
+
+.question {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1.25rem;
+  min-height: 4.5rem;
+  border-radius: 12px;
+  padding-block: 1.125rem;
+  list-style: none;
+  cursor: pointer;
+}
+.question::-webkit-details-marker { display: none; }
+.question h3 { text-wrap: pretty; transition: color .2s ease; }
+
+/* Plus while closed, minus while open. */
+.mark {
+  position: relative;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--foreground);
+  transition: background-color .2s ease, border-color .2s ease;
+}
+.mark::before,
+.mark::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 1rem;
+  height: 2px;
+  margin: auto;
+  border-radius: 2px;
+  background: currentColor;
+  transition: rotate .3s cubic-bezier(.2, .8, .2, 1);
+}
+.mark::after { rotate: 90deg; }
+.item[open] .mark::after { rotate: 0deg; }
+.question:hover .mark { border-color: var(--foreground); background: var(--surface-raised); }
+
+/* The answer is the message that comes back: the app's incoming bubble,
+   with its tail towards the one who answers. */
+.answer { padding: .25rem 0 2rem; scroll-margin-top: 9rem; }
+.bubble {
+  width: fit-content;
+  max-width: min(100%, 46rem);
+  border-radius: 28px 28px 28px 8px;
+  background: var(--surface-raised);
+  padding: 1.25rem 1.5rem;
+  font-size: 1.125rem;
+  line-height: 1.6;
+  color: var(--foreground);
+  text-wrap: pretty;
+}
+.address { border-radius: 4px; font-weight: 600; overflow-wrap: anywhere; }
+.links { display: flex; flex-wrap: wrap; gap: 0 1.75rem; margin: .5rem 0 -.375rem; padding: 0; list-style: none; }
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  min-height: 2.75rem;
+  border-radius: 8px;
+  font-size: 1.0625rem;
+  font-weight: 650;
+}
+
+@media (min-width: 48rem) {
+  .bubble { padding: 1.5rem 1.875rem; }
+}
+
+@media (min-width: 64rem) {
+  .layout { grid-template-columns: minmax(0, 15rem) minmax(0, 1fr); gap: clamp(3rem, 6vw, 6.5rem); }
+  .aside { display: block; }
+  .aside > nav { position: sticky; top: calc(var(--header-height) + 2.5rem); }
+  .question { min-height: 5.25rem; }
+}
+
+@supports (interpolate-size: allow-keywords) {
+  @media (prefers-reduced-motion: no-preference) {
+    .item { interpolate-size: allow-keywords; }
+    .item::details-content {
+      block-size: 0;
+      overflow: clip;
+      opacity: 0;
+      transition: block-size .35s cubic-bezier(.2, .8, .2, 1), opacity .25s ease, content-visibility .35s allow-discrete;
+    }
+    .item[open]::details-content { block-size: auto; opacity: 1; }
+    .bubble { translate: 0 .75rem; transition: translate .35s cubic-bezier(.2, .8, .2, 1); }
+    .item[open] .bubble { translate: 0 0; }
+  }
+}
+
+@media (forced-colors: active) {
+  .mark::before, .mark::after { forced-color-adjust: none; background: ButtonText; }
+  .bubble { border: 1px solid CanvasText; }
+}

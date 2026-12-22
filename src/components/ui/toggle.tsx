@@ -30,7 +30,10 @@ export function Toggle({
       )}
     >
       <motion.span
-        className="absolute left-0.5 top-0.5 size-6 rounded-full bg-white"
+        className={cn(
+          "absolute left-0.5 top-0.5 size-6 rounded-full transition-colors duration-300",
+          checked ? "bg-[var(--ink)]" : "bg-[var(--foreground)]",
+        )}
         animate={{ x: checked ? 20 : 0 }}
         transition={{ type: "spring", stiffness: 500, damping: 30 }}
       />

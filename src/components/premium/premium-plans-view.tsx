@@ -45,6 +45,7 @@ import {
   type PremiumPaymentMethod,
 } from "@/lib/premium/billing";
 import type { LocalizedBillingPlan } from "@/lib/premium/billing-contract";
+import yoVoiceSymbol from "@/../public/logos/yo-voice-symbol.png";
 
 const CHECKOUT_CONFIRMATION_TIMEOUT_MS = 15_000;
 
@@ -794,7 +795,7 @@ function PremiumActiveState() {
     <div className="mx-auto flex w-full max-w-[560px] flex-col items-center px-5 pb-24 pt-28 text-center">
       <PremiumRing size={104}>
         <Image
-          src="/logos/yo-voice-symbol.png"
+          src={yoVoiceSymbol}
           alt=""
           width={62}
           height={64}

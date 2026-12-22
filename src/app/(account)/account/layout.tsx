@@ -10,10 +10,12 @@ import { VerifyEmailBanner } from "@/components/auth/verify-email-banner";
 import { useAuth } from "@/hooks/use-auth";
 import { useRequireAuth } from "@/hooks/use-require-auth";
 
+import s from "./account.module.css";
+
 const NAV = [
   { href: "/account/profile", label: "Profile", icon: User },
   { href: "/account/security", label: "Security", icon: Shield },
-  { href: "/account/devices", label: "Devices & Sessions", icon: Monitor },
+  { href: "/account/devices", label: "Devices & sessions", icon: Monitor },
   { href: "/account/notifications", label: "Notifications", icon: Bell },
   { href: "/account/downloads", label: "Downloads", icon: Download },
   // Last, and styled apart from the rest: it is the one entry whose page
@@ -33,7 +35,7 @@ export default function AccountLayout({
   if (loading || !user) {
     return (
       <main id="main-content" className="flex min-h-screen items-center justify-center">
-        <p className="text-sm text-text-tertiary">Loading…</p>
+        <p className="text-text-secondary">Loading…</p>
       </main>
     );
   }
@@ -41,12 +43,12 @@ export default function AccountLayout({
   return (
     <div>
       <SiteHeader />
-      <main id="main-content" className="min-h-screen px-5 pb-24 pt-26 sm:px-8 lg:px-12">
-        <div className="mx-auto max-w-6xl">
+      <main id="main-content" className="min-h-screen pb-24 pt-26">
+        <div className={`frame ${s.account}`}>
           <VerifyEmailBanner />
 
           <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-[240px_1fr]">
-            <nav aria-label="Account navigation" className="flex flex-col gap-1">
+            <nav aria-label="Account navigation" className={s.nav}>
               {NAV.map((item) => {
                 const { href, label, icon: Icon } = item;
                 const danger = "danger" in item && item.danger;
@@ -59,8 +61,8 @@ export default function AccountLayout({
                     // Text colour comes from the unlayered `.account-nav-link*`
                     // classes: the global `a { color: inherit }` outranks any
                     // colour utility on an anchor.
-                    className={`focus-ring flex min-h-12 items-center gap-3 rounded-[var(--radius-field)] border px-3 text-sm font-semibold transition ${
-                      danger ? "mt-3 " : ""
+                    className={`focus-ring flex min-h-12 items-center gap-3 rounded-[var(--radius-field)] border px-3 font-semibold transition ${
+                      danger ? "lg:mt-3 " : ""
                     }${
                       danger
                         ? active
@@ -79,14 +81,14 @@ export default function AccountLayout({
               <button
                 type="button"
                 onClick={() => signOut()}
-                className="focus-ring mt-3 flex min-h-12 items-center gap-3 rounded-[var(--radius-field)] border border-transparent px-3 text-left text-sm font-semibold text-text-secondary transition hover:bg-[var(--surface)] hover:text-white"
+                className="focus-ring flex min-h-12 items-center gap-3 rounded-[var(--radius-field)] border border-transparent px-3 text-left font-semibold text-text-secondary transition hover:bg-[var(--surface)] hover:text-[var(--foreground)] lg:mt-3"
               >
                 <LogOut className="size-5 shrink-0" strokeWidth={1.8} aria-hidden="true" />
                 Sign out
               </button>
             </nav>
 
-            <div>{children}</div>
+            <div className={s.content}>{children}</div>
           </div>
         </div>
       </main>

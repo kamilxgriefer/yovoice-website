@@ -1,0 +1,85 @@
+.jump { margin-top: 2rem; }
+
+.sections {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(6rem, 11vw, 11rem);
+  padding-top: clamp(1.5rem, 4vw, 3rem);
+  padding-bottom: clamp(5rem, 9vw, 9rem);
+}
+.sections section { min-width: 0; }
+.text { max-width: 36rem; font-size: 1.125rem; line-height: 1.6; color: var(--text-secondary); text-wrap: pretty; }
+.text p + p { margin-top: 1rem; }
+.text a, .promises a { border-radius: 4px; color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+.text a:hover, .promises a:hover { color: var(--foreground); }
+h2 + .text { margin-top: 1.25rem; }
+
+.verified { max-width: 44rem; margin-top: clamp(2.5rem, 5vw, 4rem); font-size: clamp(1.25rem, 1.1rem + .6vw, 1.5rem); font-weight: 500; line-height: 1.45; color: var(--foreground); text-wrap: pretty; }
+
+/* Blocking, removing, reporting: the person's screen and the three choices. */
+.enough { display: grid; gap: 3rem; }
+.phone { width: min(82vw, 24rem); margin: 0; }
+.phone img, .window img { display: block; width: 100%; height: auto; border: 1px solid var(--border); }
+.phone img { border-radius: 40px; }
+.phone figcaption, .window figcaption { margin-top: 1rem; font-size: 1rem; color: var(--text-tertiary); }
+.actions { margin: clamp(1.75rem, 3vw, 2.75rem) 0 0; }
+.actions > div { border-top: 1px solid var(--border); padding-block: 1.625rem; }
+.actions > div:last-child { border-bottom: 1px solid var(--border); }
+.actions dd { max-width: 34rem; margin: .625rem 0 0; font-size: 1.125rem; line-height: 1.55; color: var(--text-secondary); text-wrap: pretty; }
+
+.guests { display: grid; gap: 1.25rem; }
+.window { margin: clamp(2rem, 4vw, 3.5rem) 0 0; }
+.window img { border-radius: clamp(12px, 2.2vw, 28px); }
+
+/* Three short lines, each with its explanation: type only. */
+.promises { display: grid; gap: clamp(2.5rem, 5vw, 3.5rem); }
+.promises h2 {
+  font-family: var(--font-display), sans-serif;
+  font-size: var(--type-page);
+  font-stretch: 75%;
+  font-weight: 800;
+  line-height: .92;
+  letter-spacing: -.01em;
+  color: var(--foreground);
+}
+.promises p { max-width: 34rem; margin-top: 1rem; font-size: 1.125rem; line-height: 1.6; color: var(--text-secondary); text-wrap: pretty; }
+
+.rules { display: grid; gap: 2.5rem; }
+.rules ul { margin: 0; padding: 0; list-style: none; }
+.rules li {
+  border-top: 1px solid var(--border);
+  padding-block: 1.5rem;
+  font-size: clamp(1.25rem, 1.1rem + .7vw, 1.625rem);
+  font-weight: 550;
+  line-height: 1.35;
+  color: var(--foreground);
+  text-wrap: pretty;
+}
+.rules li:last-child { border-bottom: 1px solid var(--border); }
+
+/* The one surface on the page: where to turn. */
+.report { scroll-margin-top: 1rem; }
+.reportCard {
+  display: grid;
+  gap: 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: clamp(28px, 4vw, 44px);
+  background: var(--surface);
+  padding: clamp(1.5rem, 5vw, 4.5rem);
+}
+.reportCard .text { margin: 0; }
+.reportCard > :last-child { margin-top: clamp(.75rem, 2vw, 1.75rem); }
+.reportCard > :last-child a { font-size: min(9.2vw, 2.4rem + 1.9vw, 4.5rem); }
+
+@media (min-width: 64rem) {
+  .enough { grid-template-columns: 25rem minmax(0, 1fr); align-items: center; gap: clamp(4rem, 9vw, 9rem); }
+  .phone { width: 25rem; }
+  .guests { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 4rem; }
+  .guests h2 { max-width: 13ch; }
+  .guests .text { margin-top: .25rem; }
+  .promises > div { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: end; gap: 4rem; }
+  .promises p { margin: 0 0 .35rem; }
+  .rules { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 4rem; }
+  .rulesIntro { position: sticky; top: calc(var(--header-height) + 3rem); align-self: start; }
+  .rulesIntro h2 { max-width: 11ch; }
+}

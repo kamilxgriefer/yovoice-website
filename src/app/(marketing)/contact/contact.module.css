@@ -1,0 +1,18 @@
+.section { padding-top: clamp(1rem, 3vw, 2.5rem); padding-bottom: clamp(5rem, 9vw, 9rem); }
+.list { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--border); }
+.row {
+  display: grid;
+  gap: 1.25rem;
+  border-bottom: 1px solid var(--border);
+  padding-block: clamp(2rem, 4vw, 3.25rem);
+}
+.about { max-width: 38rem; font-size: 1.0625rem; line-height: 1.5; }
+.about h2 { font-size: 1.25rem; font-weight: 700; color: var(--foreground); }
+.about p { margin-top: .25rem; color: var(--text-secondary); }
+
+@media (min-width: 64rem) {
+  .row { gap: 1rem; }
+  /* What it is for on one line, then the address: nothing between them. */
+  .about { display: flex; gap: .75rem; max-width: none; }
+  .about h2, .about p { margin: 0; font-size: 1.125rem; line-height: 1.5; }
+}

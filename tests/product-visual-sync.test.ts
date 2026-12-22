@@ -2,50 +2,74 @@ import assert from "node:assert/strict";
 import { access, readFile } from "node:fs/promises";
 import test from "node:test";
 
-// The /updates walkthrough shows YO Voice 3.0.0 (34) desktop captures
-// (2026-09-25, work items W09/W10). They replaced four Polish Build 26 frames;
-// the Yeels frame was removed rather than recaptured, because the preview
-// harness can only draw a placeholder still for Yeel media.
-const walkthroughScreenshotPaths = [
-  "public/screenshots/current/home-wide-slim.webp",
-  "public/screenshots/current/chats-wide-slim.webp",
-  "public/screenshots/current/friends-wide-slim.webp",
-] as const;
+// The /updates pages show YO Voice 3.9.5 (51) as the app's own widgets draw it
+// (tools/capture-app-screens.md). These replaced three frames of 3.0.0 (34) on
+// 2026-12-22, and those had replaced four Polish Build 26 frames.
+const CAPTURES = "public/screenshots/build-51";
 
-test("the /updates walkthrough shows only labelled 3.0.0 captures", async () => {
+/** What a visitor reads: the source without its comments. */
+function withoutComments(source: string): string {
+  return source.replace(/\/\*[\s\S]*?\*\//g, " ").replace(/^\s*\/\/.*$/gm, " ");
+}
+
+/** Every capture a page names, through AppShot (`name`, `image`, `shot`) or a path. */
+function captureNames(source: string): string[] {
+  return [
+    ...[...source.matchAll(/(?:\bname=|\bimage: |\bshot: )"((?:window|record|thread|start|chats|send|servers?|friends|stopped|studio|quick)-[a-z-]+)"/g)].map((m) => m[1]),
+    ...[...source.matchAll(/"\/screenshots\/build-51\/([a-z-]+)\.webp"/g)].map((m) => m[1]),
+  ];
+}
+
+test("the /updates walkthrough shows only labelled 3.9.5 captures", async () => {
   const experience = await readFile(
     "src/components/sections/tester-build-experience.tsx",
     "utf8",
   );
 
-  for (const path of walkthroughScreenshotPaths) {
-    await access(path);
-    assert.ok(experience.includes(path.replace("public", "")), path);
-  }
-  // Every image the walkthrough references is one of those three.
-  const referenced = [...experience.matchAll(/"(\/screenshots\/[^"]+)"/g)].map((m) => m[1]);
-  assert.deepEqual(
-    referenced.sort(),
-    walkthroughScreenshotPaths.map((path) => path.replace("public", "")).sort(),
-  );
+  const images = [...experience.matchAll(/image: "([^"]+)"/g)].map((m) => m[1]);
+  assert.deepEqual(images, ["window-start", "window-chat", "window-server-friends"]);
+  for (const image of images) await access(`${CAPTURES}/${image}.webp`);
+  // No picture reaches the walkthrough by another way.
+  assert.doesNotMatch(experience, /"\/screenshots\//);
 
   const labels = [...experience.matchAll(/label: "([^"]+)"/g)].map((m) => m[1]);
-  assert.deepEqual(labels, ["Home", "Chats", "Friends"]);
+  assert.deepEqual(labels, ["Home", "Chats", "Servers"]);
 
-  // Labelled with the version they were captured in, and nothing older.
-  assert.match(experience, /Interface walkthrough · YO Voice 3\.0\.0/);
-  assert.match(experience, /Captured in YO Voice 3\.0\.0 \(34\)/);
-  assert.match(experience, /app source f71a2ae2, rendered in English by the app&apos;s preview harness on sample data/);
-  assert.doesNotMatch(experience, /Build 26|d1c036b7|fixture-fed|Hub preserved|real desktop Hub|real Hub/i);
-  assert.doesNotMatch(experience, /label: "Yeels"|id: "yeels"|yeels-desktop|Clapperboard|dragNote/);
-  // Never a later build than the one captured.
-  assert.doesNotMatch(experience, /3\.0\.0 \(35\)|3\.0\.1|3\.1\.0|GIPHY/);
-  assert.doesNotMatch(experience, /Build \{currentRelease\.buildNumber\} experience/);
+  // Labelled with the version they were captured in, on the page and for a
+  // screen reader, and nothing older or later.
+  assert.match(experience, /Screens of YO Voice 3\.9\.5 \(51\) in English, with sample people\./);
+  const alts = [...experience.matchAll(/alt: "([^"]+)"/g)].map((m) => m[1]);
+  assert.equal(alts.length, images.length);
+  for (const alt of alts) assert.match(alt, /YO Voice 3\.9\.5/);
+  const words = withoutComments(experience);
+  assert.doesNotMatch(words, /3\.0\.0|Build \d+|3\.9\.[6-9]|3\.10|4\.0|GIPHY|f71a2ae2|89ce6a47/);
+  assert.doesNotMatch(words, /Hub preserved|real desktop Hub|real Hub|Yeel|tester build|preview harness/i);
+  // The label belongs to the pictures, so it may not follow the current build.
+  assert.doesNotMatch(experience, /currentRelease/);
   assert.doesNotMatch(experience, /active users|people online/i);
 
   // The Build 26 frames are gone from disk, not merely unreferenced.
   for (const retired of ["home", "chats", "friends", "servers", "yeels"]) {
     await assert.rejects(() => access(`public/screenshots/build-26/${retired}-desktop.jpg`), retired);
+  }
+});
+
+test("no page of the tour shows an older design as today's app, and every capture exists", async () => {
+  for (const file of [
+    "src/app/(marketing)/download/page.tsx",
+    "src/app/(marketing)/features/page.tsx",
+    "src/app/(marketing)/updates/page.tsx",
+    "src/components/sections/latest-release-spotlight.tsx",
+    "src/components/sections/tester-build-experience.tsx",
+  ]) {
+    const source = await readFile(file, "utf8");
+    assert.doesNotMatch(source, /screenshots\/(?!build-51\/)[a-z0-9-]+\//, file);
+    for (const name of captureNames(source)) await access(`${CAPTURES}/${name}.webp`);
+    // Wherever there are people on a screen, the page says they are samples.
+    if (captureNames(source).length > 0) assert.match(withoutComments(source), /sample people/i, file);
+  }
+  for (const id of ["friends", "community", "podcast", "family", "company"]) {
+    await access(`${CAPTURES}/server-${id}-phone.webp`);
   }
 });
 
@@ -73,60 +97,53 @@ test("tester-build experience keeps the three surfaces keyboard accessible", asy
   assert.match(experience, /ArrowRight/);
   assert.match(experience, /Home/);
   assert.match(experience, /End/);
-  // The counter follows the list, so it cannot claim a fourth surface.
-  assert.match(experience, /0\{index \+ 1\} \/ 0\{surfaces\.length\}/);
+  // Tabs, keys and panels all follow the one list.
+  assert.match(experience, /% surfaces\.length/);
+  assert.equal(experience.match(/surfaces\.map\(/g)?.length, 2);
 });
 
-test("Chats and Friends copy matches what the 3.0.0 frames show", async () => {
+test("walkthrough copy matches what the 3.9.5 frames show", async () => {
   const experience = await readFile(
     "src/components/sections/tester-build-experience.tsx",
     "utf8",
   );
 
-  assert.match(experience, /Add friend and New message/i);
-  assert.match(experience, /All, Online, Requests and Blocked/i);
-  // Friends has no rail row in 3.0.0; the app keeps More lit, and the alt
-  // says so instead of claiming a Friends item that does not exist.
-  assert.match(experience, /the navigation rail with More selected/);
-  // The pre-3.0.0 Chats claim that no frame shows any more.
+  assert.match(experience, /a headline that says 3 new messages, and a wide button that says Listen, Mia/);
+  assert.match(experience, /Chats selected, five conversations with unread counts, and an open chat with Mia/);
+  assert.match(experience, /a Lounge that is live with four sample people, and the Lounge chat beside it/);
+  // Claims of earlier designs that no frame shows any more.
+  assert.doesNotMatch(experience, /All, Online, Requests and Blocked|Add friend and New message|navigation rail with More selected/i);
   assert.doesNotMatch(experience, /call setup and recovery changes are being exercised by internal testers/i);
-  assert.match(
-    experience,
-    /Premium Creator profile after age verification and explicit opt-in/i,
-  );
-  assert.match(
-    experience,
-    /do not use a client-side toggle as proof of eligibility/i,
-  );
+  assert.doesNotMatch(experience, /Premium|Creator/i);
   assert.doesNotMatch(experience, /flawless|zero latency|publicly available/i);
 });
 
-test("feature copy keeps current capabilities and release gates honest", async () => {
+test("feature copy keeps current capabilities honest", async () => {
   const features = await readFile(
     "src/app/(marketing)/features/page.tsx",
     "utf8",
   );
+  const words = withoutComments(features);
 
   assert.match(features, /Friends, Community, Podcast, Family or Company/i);
-  // Servers opened to every signed-in account on 16 September 2026 (app
-  // ADR-197). Visitors get the date, not an internal build number.
-  assert.match(features, /open to every signed-in account since 16 September 2026/i);
-  assert.doesNotMatch(features, /since Build \d+/i);
+  assert.doesNotMatch(words, /Build \d+|backend release gate/i);
+  assert.match(features, /Episode recording is still switched off/i);
   assert.match(features, /on a private Server invites stay with its admins and moderators/i);
   assert.doesNotMatch(features, /sending invites and using its voice/i);
-  assert.doesNotMatch(features, /backend release gate/i);
   assert.match(features, /responsive full-screen viewer/i);
-  assert.doesNotMatch(features, /Yeel|Creator|Premium|Achievement|\/community/i);
-  assert.match(features, /setup, teardown and retry corrections into internal testing/i);
+  assert.doesNotMatch(features, /Yeel|Creator|Premium(?!-button)|Achievement|\/community/i);
+  // The wheel of people is a phone screen; a computer asks after Stop.
+  assert.match(features, /On a phone, your people come up around it while you talk/);
+  // Calls work and are still being checked on real phones; both are said.
+  assert.match(features, /We are still checking calls on real phones/i);
   assert.match(
     features,
     /quality still depends on the devices and network involved/i,
   );
   // GIFs shipped in Build 30 as a first-party catalogue of sixteen originals.
   assert.match(features, /Sixteen original YO Voice GIF animations ship in the app and can be sent in private Chats\./i);
-  assert.doesNotMatch(features, /not available in any build|Build 27 candidate/i);
+  assert.doesNotMatch(features, /not available in any build/i);
   assert.doesNotMatch(features, /GIPHY|Android session continuity|Velvet Prism/i);
-  assert.doesNotMatch(features, /Build 27 (?:is|are) available/i);
   assert.match(
     features,
     /English fallback where specialist screens are still being translated/i,
@@ -135,6 +152,31 @@ test("feature copy keeps current capabilities and release gates honest", async (
     features,
     /one (?:click|prompt).*(?:camera|microphone|notification)/i,
   );
+  assert.equal(features.match(/On the web today\. Phone apps are in testing\./g)?.length, 1);
+});
+
+test("the pages about the app announce no plan the app team keeps to itself", async () => {
+  for (const file of [
+    "src/app/(marketing)/download/page.tsx",
+    "src/app/(marketing)/features/page.tsx",
+    "src/app/(marketing)/about/page.tsx",
+    "src/app/(marketing)/roadmap/page.tsx",
+    "src/app/(marketing)/updates/page.tsx",
+    "src/components/sections/latest-release-spotlight.tsx",
+  ]) {
+    const words = withoutComments(await readFile(file, "utf8"));
+    assert.doesNotMatch(
+      words,
+      /transcri|listen queue|question of the day|weekly recap|voice greeting|Yeel|YO Moments|\bcreators?\b/i,
+      file,
+    );
+    assert.doesNotMatch(words, /end-to-end|encrypt|\d[\d,.]*\s*(?:users|downloads|people use)|tester build|release boundary|account contract/i, file);
+    // No store badges, and nobody is invited to join the testing.
+    assert.doesNotMatch(words, /apps\.apple\.com|play\.google\.com|testflight\.apple\.com|join (?:the )?(?:beta|testing)|become a tester/i, file);
+  }
+  // The roadmap gives no dates.
+  const roadmap = withoutComments(await readFile("src/app/(marketing)/roadmap/page.tsx", "utf8"));
+  assert.doesNotMatch(roadmap, /\b20\d\d\b|\bQ[1-4]\b|\b(?:January|February|March|April|June|July|August|September|October|November|December)\b|next (?:week|month|year)/);
 });
 
 test("the release spotlight on /updates features the confirmed current build without claiming public rollout", async () => {
@@ -143,64 +185,52 @@ test("the release spotlight on /updates features the confirmed current build wit
     "utf8",
   );
 
-  // The six areas of the 3.0.0 English release notes; the first tab is
-  // "Home", the English app label.
-  for (const label of ["Home", "Servers", "Chats", "YO Moments", "Profile", "Sign-in"]) {
-    assert.match(spotlight, new RegExp(`title: "${label}"`), label);
-  }
-  assert.doesNotMatch(spotlight, /Hub preserved|title: "Start"/);
-
+  // The number, the build and the date come from the record and its ledger
+  // entry; the opening disappears rather than show a version without one.
   assert.match(spotlight, /mobile-build-\$\{currentRelease\.buildNumber\}-internal-testing/);
-  // Availability comes from current-release.ts, which says "TestFlight" and
-  // not "both TestFlight groups" for build 34.
-  assert.match(spotlight, /\{currentReleaseAvailability\}/);
-  assert.doesNotMatch(spotlight, /both TestFlight groups/i);
-  assert.match(spotlight, /YO Voice \{currentRelease\.version\} brings one calmer design/);
-  assert.match(spotlight, /in Dark and Pearl/);
-  assert.match(spotlight, /See Build \{currentRelease\.buildNumber\} tester release/);
-  assert.doesNotMatch(spotlight, /Build 2\d\b/);
-  assert.doesNotMatch(spotlight, /nextReleaseCandidate/);
-  assert.match(
-    spotlight,
-    /internal\s+tester release, not a public App Store or Google Play release/i,
-  );
-  assert.match(spotlight, /Servers are open to every signed-in\s+account/i);
-  assert.match(spotlight, /Podcast recording remains disabled/i);
-  assert.doesNotMatch(spotlight, /you can (?:now )?delete your account|processed within/i);
+  assert.match(spotlight, /currentRelease\.version\.split\(" "\)/);
+  assert.match(spotlight, /\{update\.release\.buildNumber\}/);
+  assert.match(spotlight, /dateTime=\{update\.updatedOn\}/);
+  assert.match(spotlight, /if \(!update\?\.release\) return null;/);
+  const words = withoutComments(spotlight);
+  assert.doesNotMatch(words, /\b\d+\.\d+\.\d+\b|\bBuild \d+/);
+
+  // What 3.9.5 changed, with the screens that show it.
+  assert.match(words, /Your people gather around the microphone while you record\./);
+  assert.match(words, /You can edit a recording before you send it\./);
+  assert.match(words, /New colours, backdrops behind your chats and quick settings\./);
+  assert.match(words, /name="record-phone"/);
+  await access(`${CAPTURES}/record-phone.webp`);
+  await access(`${CAPTURES}/quick-settings.webp`);
+  assert.match(words, />Sample people</);
+
+  assert.match(words, /in internal testing,\s+not a public App Store or Google Play release/i);
+  assert.doesNotMatch(words, /both TestFlight groups|nextReleaseCandidate|Hub preserved/i);
+  assert.doesNotMatch(words, /you can (?:now )?delete your account|processed within/i);
   assert.doesNotMatch(
-    spotlight,
-    /matching web release is live|available to everyone|publicly available|GIPHY|Build 27 is available|3\.0\.1|3\.1\.0|\b35\b/i,
+    words,
+    /matching web release is live|available to everyone|publicly available|GIPHY/i,
   );
 });
 
-test("the Servers hero shows the English 3.0.0 server picker, labelled with its source", async () => {
-  const landing = await readFile(
-    "src/components/servers/servers-landing.tsx",
-    "utf8",
-  );
+test("the Servers page shows real 3.9.5 screens, never a drawing or an older frame", async () => {
+  const [landing, explorer] = await Promise.all([
+    readFile("src/components/servers/servers-landing.tsx", "utf8"),
+    readFile("src/components/servers/server-explorer.tsx", "utf8"),
+  ]);
+  const source = `${landing}${explorer}`;
 
-  // The site is English, so its Servers frame is the English capture; the
-  // Polish Build 26 frame was removed from disk on 2026-09-25.
-  // Published under a neutral path: build 35 was never uploaded to a store,
-  // so neither the path nor the caption may name it or its commit.
-  await access("public/screenshots/current/create-server-desktop-slim.webp");
-  assert.match(landing, /screenshots\/current\/create-server-desktop-slim\.webp/);
-  assert.doesNotMatch(landing, /build-35|\(35\)|87a2f996/);
-  assert.doesNotMatch(landing, /screenshots\/build-26\/servers-desktop\.jpg/);
-  assert.match(landing, /width=\{1440\}\s+height=\{800\}/);
-  assert.match(
-    landing,
-    /five choices: For friends, For a community, For a podcast, For family and For a company/,
-  );
-  // "Hub" is an internal component name; visitors get the 3.0.0 wording.
-  assert.doesNotMatch(landing, /\bHub\b|Rooms destination/);
-  assert.match(landing, /server rail beside the channels/);
-  assert.match(landing, /Sample content in the YO Voice app, shown in English/);
-  assert.doesNotMatch(landing, /preview harness|fixture-fed/i);
-  assert.match(landing, /Captured in YO Voice 3\.0\.0/);
-  assert.doesNotMatch(landing, /unchanged in Build 27|reused for Build 27/i);
-  assert.match(landing, /no live account or server\s+connection/i);
-  assert.doesNotMatch(landing, /CSS mockup|concept render/i);
+  assert.match(source, /\/screenshots\/build-51\//);
+  assert.doesNotMatch(source, /screenshots\/(?:current|build-26|build-35)\//);
+  for (const id of ["friends", "community", "podcast", "family", "company"]) {
+    await access(`${CAPTURES}/window-server-${id}.webp`);
+    await access(`${CAPTURES}/server-${id}-phone.webp`);
+  }
+  const words = withoutComments(source);
+  assert.match(words, /Screens show sample people\./);
+  // "Hub" is an internal component name, and no picture claims a live account.
+  assert.doesNotMatch(words, /\bHub\b|Rooms destination|preview harness|fixture-fed/i);
+  assert.doesNotMatch(words, /CSS mockup|concept render|87a2f996|\(35\)/i);
 });
 
 test("no visitor page describes Servers as gated or switched off", async () => {

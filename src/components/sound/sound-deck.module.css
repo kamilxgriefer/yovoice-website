@@ -1,0 +1,48 @@
+.deck {
+  position: fixed; z-index: 45;
+  right: max(20px, env(safe-area-inset-right)); bottom: max(20px, env(safe-area-inset-bottom));
+  display: flex; align-items: center; gap: 6px; padding: 6px 6px 6px 8px;
+  border-radius: 999px; color: var(--foreground);
+  background: linear-gradient(180deg, #1b0f38, #0d0524);
+  box-shadow: inset 0 0 0 1px rgb(150 128 214 / .36), inset 0 1px 0 rgb(255 255 255 / .12), 0 14px 34px rgb(4 0 18 / .55);
+}
+/* Without the song the deck is the motion switch alone. */
+.deck:not([data-music]) { padding: 4px; }
+.deck:not([data-music]) .motion { background: none; box-shadow: none; }
+.motion { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; color: var(--text-secondary); background: rgb(8 3 26 / .6); box-shadow: inset 0 0 0 1px rgb(150 128 214 / .3); }
+.motion svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
+.motion:hover { color: var(--foreground); }
+.display { position: relative; width: 86px; }
+.dots { display: block; width: 86px; aspect-ratio: 19 / 11; }
+/* The whole display is the volume: drag across it, or use the arrow keys. */
+.volume { position: absolute; inset: -4px 0; width: 100%; height: calc(100% + 8px); margin: 0; opacity: 0; cursor: ew-resize; }
+.display:has(.volume:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 12px; }
+.knob { position: relative; width: 72px; height: 72px; border-radius: 50%; box-shadow: 0 6px 16px rgb(4 0 18 / .6); transition: scale .18s ease-out; }
+.knob svg { display: block; width: 100%; height: 100%; }
+.knob:active { scale: .95; }
+.engraving text { fill: #c9b9ff; font: 750 10.5px/1 var(--font-bricolage), system-ui, sans-serif; font-stretch: 75%; letter-spacing: .02em; }
+.engraving { transform-origin: 40px 40px; }
+.top { opacity: .92; transition: opacity .2s; }
+.sign { fill: var(--ink); stroke: var(--ink); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.strip { position: absolute; inset: auto 34px 0; height: 2px; border-radius: 2px; opacity: 0; background: linear-gradient(90deg, transparent, #3de0ff 18%, #fff 38% 62%, #ff9a3d 78%, #ff3d9a 90%, transparent); transition: opacity .3s; }
+.deck[data-state="playing"] .strip { opacity: 1; }
+.deck[data-state="off"] .sign { stroke-width: 2.5; }
+@media (prefers-reduced-motion: no-preference) {
+  .deck[data-state="playing"] .engraving { animation: engraving-turn 15.484s linear infinite; }
+}
+:global([data-motion="paused"]) .engraving { animation-play-state: paused !important; }
+@keyframes engraving-turn { to { transform: rotate(360deg); } }
+@media (max-width: 40rem) {
+  .deck { right: max(12px, env(safe-area-inset-right)); bottom: max(12px, env(safe-area-inset-bottom)); }
+  .deck:not([data-state="playing"], [data-state="loading"]) .display { display: none; }
+  .knob { width: 64px; height: 64px; }
+  /* As small as a finger allows, so it covers little of what is being read. */
+  .deck:not([data-music]) { padding: 0; }
+}
+/* Its button needs a script, and so does everything it could stop. */
+@media (scripting: none) { .deck { display: none; } }
+@media (forced-colors: active) {
+  .deck { border: 1px solid CanvasText; }
+  .top { forced-color-adjust: none; }
+}
+@media print { .deck { display: none; } }

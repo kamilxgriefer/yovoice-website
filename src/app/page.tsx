@@ -1,29 +1,9 @@
 import type { Metadata } from "next";
 
-import { CinemaScrollAnchor } from "@/components/animations/cinema-scroll-anchor";
+import { Home } from "@/components/home/home";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
-import { SpatialHome } from "@/components/spatial/spatial-home";
 
-/**
- * The homepage tells the story of version 1.0 (app ADR-268): a voice
- * messenger for small groups. Its layout is sketch A "Scena", which the owner
- * chose on 2026-12-06 so the site looks like the app's new Start (app
- * ADR-270): the headline and a phone with Start, three steps, the red live
- * band to Servers, a short trust strip and the closing call.
- *
- * Pages and posts, Reels, Creator tools, Achievements and Premium left the
- * app's navigation in 1.0, so they are not sold here either.
- *
- * It moves with the scroll ("scroll cinema 2.0", owner's choice 2026-12-06)
- * on the cinema layer of the previous homepage (`useCinema`, the progress
- * line, the scroll anchor that keeps links and restored positions landing
- * while pinned stages lengthen the page): the hero comes apart in depth, How
- * it works is a pinned stage whose phone follows the steps, the live band
- * floods red, and the rest rises in. Reduced motion, large text on a short
- * window and the server render get the static layout. The previous scenes'
- * files stay in the repository until the owner decides their fate.
- */
 /**
  * The homepage's own canonical. It lives here, not in the root layout, so the
  * routes that set no alternates (/login, /app, /account/*, not-found and so
@@ -36,13 +16,22 @@ export const metadata: Metadata = {
   alternates: { canonical: "/" },
 };
 
+/**
+ * The homepage, "Loud, warm, alive" (direction B, the owner's choice of
+ * 2026-12-22): the sentence as large as the page with a 3D phone driving up
+ * into it, one voice message followed from the button to the answer, the five
+ * kinds of Server, the rules, the questions, and the visitor's turn.
+ *
+ * Everything lives in src/components/home: `home.tsx` is the whole page as
+ * the server sends it, complete without movement; `home-stage.tsx` adds the
+ * movement where the browser and the visitor want it.
+ */
 export default function HomePage() {
   return (
     <div>
-      <CinemaScrollAnchor />
       <SiteHeader />
       <main id="main-content">
-        <SpatialHome />
+        <Home />
       </main>
       <SiteFooter />
     </div>

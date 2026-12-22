@@ -1,0 +1,1416 @@
+diff --git a/lib/dev/redesign_preview.dart b/lib/dev/redesign_preview.dart
+index 284534c..dd596b5 100644
+--- a/lib/dev/redesign_preview.dart
++++ b/lib/dev/redesign_preview.dart
+@@ -47,7 +47,9 @@ import 'package:flutter_localizations/flutter_localizations.dart';
+ 
+ import 'package:yovoice/core/localization/app_localizations.dart';
+ import 'package:yovoice/core/navigation/app_route_observer.dart';
++import 'package:yovoice/core/preferences/app_preferences.dart';
+ import 'package:yovoice/core/presence/presence_service.dart';
++import 'package:yovoice/shared/widgets/backgrounds/kinetic_backdrop.dart';
+ import 'package:yovoice/core/theme/app_palette.dart';
+ import 'package:yovoice/core/theme/app_theme.dart';
+ import 'package:yovoice/features/clubs/data/services/club_chat_service.dart';
+@@ -97,7 +99,11 @@ import 'package:yovoice/firebase_options.dart';
+ import 'package:yovoice/shared/identity/public_identity_repository.dart';
+ import 'package:yovoice/shared/widgets/layout/responsive_content_frame.dart';
+ 
+-const _me = 'preview-me';
++const _me = 'alex-4';
++
++/// Website captures: `?state=quiet` is the populated account with nothing
++/// waiting, every message read and no one live.
++final _quiet = Uri.base.queryParameters['state'] == 'quiet';
+ 
+ /// One data state, applied to the preview surfaces at once.
+ enum _State { populated, empty, loading, error, denied }
+@@ -117,21 +123,14 @@ class _Config {
+   });
+ 
+   factory _Config.fromEnvironment() {
+-    const state = String.fromEnvironment(
+-      'YO_PREVIEW_STATE',
+-      defaultValue: 'populated',
+-    );
+-    const tab = String.fromEnvironment('YO_PREVIEW_TAB', defaultValue: 'home');
+-    const locale = String.fromEnvironment(
+-      'YO_PREVIEW_LOCALE',
+-      defaultValue: 'pl',
+-    );
+-    const theme = String.fromEnvironment(
+-      'YO_PREVIEW_THEME',
+-      defaultValue: 'system',
+-    );
+-    const text = String.fromEnvironment('YO_PREVIEW_TEXT', defaultValue: '100');
+-    const longNames = bool.fromEnvironment('YO_PREVIEW_LONG_NAMES');
++    // Website captures: one build, configured by the address bar.
++    final q = Uri.base.queryParameters;
++    final state = q['state'] ?? 'populated';
++    final tab = q['tab'] ?? 'home';
++    final locale = q['locale'] ?? 'en';
++    final theme = q['theme'] ?? 'dark';
++    final text = q['text'] ?? '100';
++    final longNames = q['long'] == '1';
+     return _Config(
+       state: _State.values.firstWhere(
+         (value) => value.name == state,
+@@ -715,43 +714,43 @@ typedef _Person = ({
+ 
+ const List<_Person> _people = [
+   (
+-    id: 'qa-ola',
+-    short: 'Ola',
++    id: 'mia-3',
++    short: 'Mia',
+     long: 'Aleksandra Ola Wiśniewska',
+     online: true,
+     availability: 'available',
+   ),
+   (
+-    id: 'qa-marek',
+-    short: 'Marek',
++    id: 'marcus-3',
++    short: 'Marcus',
+     long: 'Marek Antoni Nowakowski-Zieliński',
+     online: true,
+     availability: 'busy',
+   ),
+   (
+-    id: 'qa-ada',
++    id: 'ada-9',
+     short: 'Ada',
+     long: 'Ada Lovelace-Kowalczyk',
+     online: true,
+     availability: 'away',
+   ),
+   (
+-    id: 'qa-szymon',
+-    short: 'Szymon',
++    id: 'simon-3',
++    short: 'Simon',
+     long: 'Szymon Bartłomiej Krzyżanowski',
+     online: false,
+     availability: null,
+   ),
+   (
+-    id: 'qa-kasia',
+-    short: 'Kasia',
++    id: 'kate-2',
++    short: 'Kate',
+     long: 'Katarzyna Wiśniewska-Jabłońska',
+     online: true,
+     availability: 'available',
+   ),
+   (
+-    id: 'qa-tomek',
+-    short: 'Tomek',
++    id: 'tom-5',
++    short: 'Tom',
+     long: 'Tomasz Przemysław Wojciechowski',
+     online: false,
+     availability: null,
+@@ -813,8 +812,8 @@ class _HomeFixture {
+       'uid': _me,
+       'displayName': longNames
+           ? 'Aleksandra Nowakowska-Kowalska'
+-          : 'Aleksandra',
+-      'username': 'aleksandra',
++          : 'Alex',
++      'username': 'alex',
+       'availability': 'available',
+     });
+     for (final person in _people) {
+@@ -838,7 +837,7 @@ class _HomeFixture {
+     final now = Timestamp.now();
+     final roomSeeds = <String, Map<String, Object?>>{
+       'qa-live': {
+-        'hostId': 'qa-ola',
++        'hostId': 'mia-3',
+         'hostName': _name(_people[0]),
+         'name': longNames
+             ? 'Wieczorne rozmowy o muzyce, podcastach i wszystkim, co nas dziś poruszyło'
+@@ -856,7 +855,7 @@ class _HomeFixture {
+         'createdAt': now,
+       },
+       'qa-live-2': {
+-        'hostId': 'qa-marek',
++        'hostId': 'marcus-3',
+         'hostName': _name(_people[1]),
+         'name': 'Late night broadcast: stories from the studio floor',
+         'description': 'A weekly English broadcast with listener questions.',
+@@ -873,7 +872,7 @@ class _HomeFixture {
+       },
+       'qa-owned': {
+         'hostId': _me,
+-        'hostName': 'Aleksandra',
++        'hostName': 'Alex',
+         'name': longNames
+             ? 'Twój kanał na serwerze o bardzo długiej nazwie, która musi się zawijać'
+             : 'Twój kanał na serwerze',
+@@ -919,11 +918,10 @@ class _HomeFixture {
+       }
+     }
+     final chatSeeds = <String, (_Person, String, String, int)>{
+-      'qa-chat-1': (_people[0], 'Masz chwilę na rozmowę?', 'text', 2),
++      'qa-chat-1': (_people[0], 'Got a minute to talk?', 'text', 2),
+       'qa-chat-2': (
+         _people[1],
+-        'Wysłałem Ci notatki z wczorajszej rozmowy na serwerze — zerknij, kiedy będziesz '
+-            'mieć chwilę, bo jest tam kilka rzeczy do przegadania.',
++        'Notes from yesterday are in.',
+         'text',
+         0,
+       ),
+@@ -937,12 +935,18 @@ class _HomeFixture {
+       final (person, message, type, unread) = entry.value;
+       await db.doc('conversations/${entry.key}').set({
+         'participantIds': [_me, person.id],
+-        'participantNames': {_me: 'Aleksandra', person.id: _name(person)},
+-        'unreadCounts': {_me: unread},
++        'participantNames': {_me: 'Alex', person.id: _name(person)},
++        'unreadCounts': {_me: _quiet ? 0 : unread},
+         'lastMessage': message,
+         'lastMessageType': type,
+         'lastMessageSenderId': person.id,
+-        'updatedAt': now,
++        'updatedAt': _quiet
++            ? Timestamp.fromDate(
++                now.toDate().subtract(
++                  Duration(minutes: 38 + 55 * chatSeeds.keys.toList().indexOf(entry.key)),
++                ),
++              )
++            : now,
+         'createdAt': now,
+       });
+     }
+@@ -987,10 +991,20 @@ class _HomeFixture {
+         comments: 0,
+         age: const Duration(hours: 6),
+       ),
++      for (final person in [_people[3], _people[4]])
++        _moment(
++          'qa-moment-${person.id}',
++          author: person,
++          caption: 'Good morning',
++          seconds: 15,
++          likes: 1,
++          comments: 0,
++          age: const Duration(hours: 2),
++        ),
+       VoiceMoment(
+         id: 'qa-moment-me',
+         authorId: _me,
+-        authorName: 'Aleksandra',
++        authorName: 'Alex',
+         authorPhotoUrl: null,
+         caption: 'Własna historia',
+         audioUrl: null,
+@@ -1124,7 +1138,7 @@ class _HomeFixture {
+           onCreateRoom: () => _report('create-server'),
+           onOpenNotifications: () => _report('notifications'),
+           onOpenProfile: () => _report('profile'),
+-          unreadNotificationCount: 2,
++          unreadNotificationCount: _quiet ? 0 : 2,
+           onOpenMoment: (m) => _report('moment:${m.id}'),
+           onOpenChain: (m) => _report('chain:${m.first.id}'),
+           onCreateMoment: () => _report('record-moment'),
+@@ -1392,7 +1406,7 @@ class _VoiceFixture {
+     final own = VoiceMoment(
+       id: 'v-own',
+       authorId: _me,
+-      authorName: 'Aleksandra',
++      authorName: 'Alex',
+       authorPhotoUrl: null,
+       caption: 'Własna historia z dzisiejszego poranka',
+       audioUrl: null,
+@@ -1556,7 +1570,7 @@ class _ReelsFixture {
+       ),
+       _ => (
+         _me,
+-        'Aleksandra',
++        'Alex',
+         'Own Yeel — owner actions live in More.',
+         0,
+         false,
+@@ -1787,8 +1801,8 @@ class _PreviewServerRepository implements ServerRepository {
+         id: 'preview-friends',
+         name: longNames
+             ? 'Weekendowa ekipa od rozmów, planów i wspólnych wyjazdów'
+-            : 'Weekendowa ekipa',
+-        description: 'Głos, tekst i plany w jednym miejscu.',
++            : 'Crew',
++        description: 'Voice, text and plans in one place.',
+         ownerId: _me,
+         type: ServerType.friends,
+         privacy: ServerPrivacy.inviteOnly,
+@@ -1802,8 +1816,8 @@ class _PreviewServerRepository implements ServerRepository {
+       ),
+       Server(
+         id: 'preview-podcast',
+-        name: longNames ? 'Studio głosu i rozmów bez skrótów' : 'Studio głosu',
+-        description: 'Odcinki, pytania słuchaczy i rozmowy na żywo.',
++        name: longNames ? 'Studio głosu i rozmów bez skrótów' : 'Studio',
++        description: 'Episodes, listener questions and live talks.',
+         ownerId: _me,
+         type: _liveType == ServerType.friends ? ServerType.podcast : _liveType,
+         privacy: ServerPrivacy.public,
+@@ -1903,12 +1917,12 @@ class _PreviewServerRepository implements ServerRepository {
+   /// `YO_PREVIEW_LIVE_TYPE` picks which server's channel is the live one.
+   @override
+   Stream<List<ServerChannel>> watchChannels(String serverId) {
+-    final live = _state == _State.populated && serverId == _liveServerId;
++    final live = !_quiet && _state == _State.populated && serverId == _liveServerId;
+     return Stream<List<ServerChannel>>.value([
+       ServerChannel(
+         id: serverId == 'preview-podcast' ? 'studio' : 'lounge',
+         serverId: serverId,
+-        name: serverId == 'preview-podcast' ? 'Studio na żywo' : 'Salon',
++        name: serverId == 'preview-podcast' ? 'Stage' : 'Lounge',
+         kind: serverId == 'preview-podcast'
+             ? ServerChannelKind.stage
+             : ServerChannelKind.voice,
+@@ -1985,7 +1999,9 @@ class _PreviewAppState extends State<_PreviewApp> {
+   }
+ 
+   @override
+-  Widget build(BuildContext context) => MaterialApp(
++  Widget build(BuildContext context) => AppBackdropScope(
++    config: const AppBackdropConfig(style: AppBackdropStyle.waves),
++    child: MaterialApp(
+     debugShowCheckedModeBanner: false,
+     theme: AppTheme.lightTheme,
+     darkTheme: AppTheme.darkTheme,
+@@ -2019,14 +2035,22 @@ class _PreviewAppState extends State<_PreviewApp> {
+             ).copyWith(textScaler: const TextScaler.linear(2)),
+             child: child!,
+           )
+-        : child!,
++        // Website captures: the safe areas of a 390 x 844 phone (status bar
++        // and home indicator), so nothing sits under the rounded corners.
++        : MediaQuery(
++            data: MediaQuery.of(context).copyWith(
++              padding: const EdgeInsets.only(top: 47, bottom: 34),
++              viewPadding: const EdgeInsets.only(top: 47, bottom: 34),
++            ),
++            child: child!,
++          ),
+     home: _Shell(
+       key: ValueKey(_fixtures.id),
+       fixtures: _fixtures,
+       config: _config,
+       onConfig: _update,
+     ),
+-  );
++  ));
+ }
+ 
+ class _Shell extends StatefulWidget {
+@@ -2319,7 +2343,7 @@ class _ShellState extends State<_Shell> {
+           YoFloatingNavigationDock(
+             selectedTabIndex: _tab,
+             roomsTabIndex: _serversSlot,
+-            unreadConversationCount: 2,
++            unreadConversationCount: _quiet ? 0 : 4,
+             onDestinationSelected: _select,
+             onVoicePressed: () => unawaited(_openRecord()),
+             onMorePressed: () => unawaited(_openAccount(desktop: false)),
+diff --git a/test/kinetyka/harness.dart b/test/kinetyka/harness.dart
+index d69d307..40ac96f 100644
+--- a/test/kinetyka/harness.dart
++++ b/test/kinetyka/harness.dart
+@@ -26,7 +26,7 @@ Widget kinetykaApp({
+   child: MaterialApp(
+     debugShowCheckedModeBanner: false,
+     theme: AppTheme.darkTheme,
+-    locale: const Locale('pl'),
++    locale: const Locale('en'),
+     supportedLocales: AppLocalizations.supportedLocales,
+     localizationsDelegates: const [
+       AppLocalizationsDelegate(),
+@@ -39,6 +39,8 @@ Widget kinetykaApp({
+         size: size,
+         disableAnimations: reduceMotion,
+         textScaler: TextScaler.linear(textScale),
++        padding: size.width < 700 ? const EdgeInsets.only(top: 47, bottom: 34) : EdgeInsets.zero,
++        viewPadding: size.width < 700 ? const EdgeInsets.only(top: 47, bottom: 34) : EdgeInsets.zero,
+       ),
+       child: app!,
+     ),
+diff --git a/test/kinetyka/site_recording_capture.dart b/test/kinetyka/site_recording_capture.dart
+new file mode 100644
+index 0000000..a7eaaf9
+--- /dev/null
++++ b/test/kinetyka/site_recording_capture.dart
+@@ -0,0 +1,409 @@
++// Website captures of recording, the editor, the list of people and the quick
++// settings (see the website's tools/capture-app-screens.md). Not a *_test.dart
++// file, so the regular suite ignores it.
++//
++//   flutter test test/kinetyka/site_recording_capture.dart \
++//     --dart-define=YO_CAPTURE_DIR=<dir with tone_21s.m4a>
++import 'dart:io';
++import 'dart:ui' as ui;
++
++import 'package:flutter/material.dart';
++import 'package:flutter/rendering.dart';
++import 'package:flutter_test/flutter_test.dart';
++import 'package:yovoice/core/preferences/app_preferences.dart';
++import 'package:yovoice/core/presence/user_availability.dart';
++import 'package:yovoice/core/theme/app_palette.dart';
++import 'package:yovoice/features/home/presentation/widgets/navigation/yo_floating_navigation_dock.dart';
++import 'package:yovoice/features/messages/presentation/quick_voice/quick_voice_controller.dart';
++import 'package:yovoice/features/messages/presentation/quick_voice/quick_voice_recipients.dart';
++import 'package:yovoice/features/messages/presentation/quick_voice/recipient_picker_overlay.dart';
++import 'package:yovoice/features/messages/presentation/quick_voice/record_fan_overlay.dart';
++import 'package:yovoice/features/messages/presentation/quick_voice/studio/voice_copy_save.dart';
++import 'package:yovoice/features/messages/presentation/quick_voice/studio/voice_studio_screen.dart';
++import 'package:yovoice/features/settings/presentation/quick_settings_island.dart';
++import 'package:yovoice/shared/widgets/backgrounds/kinetic_backdrop.dart';
++import 'package:yovoice/shared/widgets/backgrounds/yo_page_background.dart';
++import 'package:yovoice/shared/widgets/profile/user_avatar.dart';
++
++import '../support/material_icons_font.dart';
++import 'harness.dart';
++import 'quick_voice_fakes.dart';
++
++const _out = String.fromEnvironment('YO_CAPTURE_DIR');
++
++/// The same account ids in every harness: a person's colour comes from the id.
++const _friends = {
++  'Mia': ('mia-3', 'Got a minute to talk?'),
++  'Marcus': ('marcus-3', 'Notes from yesterday are in.'),
++  'Ada': ('ada-9', 'Voice message'),
++  'Simon': ('simon-3', 'Voice message'),
++  'Kate': ('kate-2', 'Voice message'),
++  'Tom': ('tom-5', 'See you at six'),
++  'Zoe': ('zoe-6', 'Sending the photos'),
++  'Leo': ('leo', 'Good one'),
++};
++final _names = _friends.keys.toList();
++final _lines = [for (final friend in _friends.values) friend.$2];
++final _people = [
++  for (final entry in _friends.entries)
++    QuickVoiceRecipient(
++      userId: entry.value.$1,
++      displayName: entry.key,
++      conversationId: 'c-${entry.key}',
++    ),
++];
++
++Future<void> _shoot(
++  WidgetTester tester,
++  Size size,
++  String name, {
++  double scale = 3,
++}) async {
++  await tester.runAsync(() async {
++    final layer = tester.binding.renderViews.first.debugLayer! as OffsetLayer;
++    final image = await layer.toImage(Offset.zero & size, pixelRatio: scale);
++    try {
++      final data = await image.toByteData(format: ui.ImageByteFormat.png);
++      final file = File('$_out/$name.png');
++      file.parent.createSync(recursive: true);
++      file.writeAsBytesSync(data!.buffer.asUint8List());
++      // ignore: avoid_print
++      print('wrote ${file.path}');
++    } finally {
++      image.dispose();
++    }
++  });
++}
++
++/// A stand-in Chats page: the app's page background, rows and the dock.
++class _Chats extends StatelessWidget {
++  const _Chats({this.voiceActive = false, this.beadKey, this.overlay});
++
++  final bool voiceActive;
++  final GlobalKey? beadKey;
++  final Widget? overlay;
++
++  @override
++  Widget build(BuildContext context) {
++    final palette = context.appPalette;
++    final theme = Theme.of(context);
++    final wide = MediaQuery.sizeOf(context).width >= 1100;
++    final page = Scaffold(
++      backgroundColor: Colors.transparent,
++      body: YoPageBackground(
++        child: SafeArea(
++          child: Align(
++            alignment: Alignment.topCenter,
++            child: ConstrainedBox(
++              constraints: const BoxConstraints(maxWidth: 720),
++              child: ListView(
++                padding: const EdgeInsets.fromLTRB(20, 28, 20, 0),
++                physics: const NeverScrollableScrollPhysics(),
++                children: [
++                  Text('Chats', style: theme.textTheme.headlineLarge),
++                  const SizedBox(height: 18),
++                  for (var i = 0; i < _names.length; i++)
++                    Padding(
++                      padding: const EdgeInsets.symmetric(vertical: 9),
++                      child: Row(
++                        children: [
++                          UserAvatar(
++                            radius: 24,
++                            userId: _people[i].userId,
++                            displayName: _names[i],
++                          ),
++                          const SizedBox(width: 14),
++                          Expanded(
++                            child: Column(
++                              crossAxisAlignment: CrossAxisAlignment.start,
++                              children: [
++                                Text(
++                                  _names[i],
++                                  style: theme.textTheme.titleMedium,
++                                ),
++                                Text(
++                                  _lines[i],
++                                  style: theme.textTheme.bodyMedium?.copyWith(
++                                    color: palette.textSecondary,
++                                  ),
++                                ),
++                              ],
++                            ),
++                          ),
++                        ],
++                      ),
++                    ),
++                ],
++              ),
++            ),
++          ),
++        ),
++      ),
++      bottomNavigationBar: wide
++          ? null
++          : YoFloatingNavigationDock(
++              selectedTabIndex: 1,
++              unreadConversationCount: 4,
++              onDestinationSelected: (_) {},
++              onVoicePressed: () {},
++              onMorePressed: () {},
++              voiceActive: voiceActive,
++              voiceBeadKey: beadKey,
++            ),
++    );
++    return Stack(children: [page, ?overlay]);
++  }
++}
++
++Widget _app({
++  required Size size,
++  required Widget child,
++  AppBackdropStyle style = AppBackdropStyle.waves,
++  AppPreferencesController? preferences,
++}) => AppBackdropScope(
++  config: AppBackdropConfig(style: style),
++  child: kinetykaApp(
++    size: size,
++    preferences:
++        preferences ??
++        AppPreferencesController(store: MemoryPreferencesStore()),
++    child: child,
++  ),
++);
++
++/// The recorder of the tests, with "My story" on offer as in the real flow.
++({FakeQuickRecorder recorder, QuickVoiceController controller}) _rig() {
++  final recorder = FakeQuickRecorder();
++  return (
++    recorder: recorder,
++    controller: QuickVoiceController(
++      recorderFactory: () => recorder,
++      conversationFor: (person) async => 'c-${person.userId}',
++      enqueue:
++          ({
++            required conversationId,
++            required audio,
++            required durationSeconds,
++          }) async {},
++      publishStory: ({required audio, required durationSeconds}) async {},
++    ),
++  );
++}
++
++Future<void> _frames(WidgetTester tester, int count) async {
++  for (var i = 0; i < count; i++) {
++    await tester.pump(const Duration(milliseconds: 50));
++  }
++}
++
++/// A test whose shadows are real from the first frame. A widget test draws
++/// every shadow as a hard block; switched off only for the picture, the parts
++/// that do not repaint would keep the block. The binding checks the flag
++/// right after the body, so it is put back here and not in a tear-down.
++void _captureWidgets(String name, WidgetTesterCallback body) =>
++    testWidgets(name, (tester) async {
++      debugDisableShadows = false;
++      try {
++        await body(tester);
++      } finally {
++        debugDisableShadows = true;
++      }
++    });
++
++void main() {
++  setUpAll(loadMaterialIconsFont);
++  final tone = File('$_out/tone_21s.m4a').readAsBytesSync();
++
++  void view(WidgetTester tester, Size size) {
++    tester.view.physicalSize = size;
++    tester.view.devicePixelRatio = 1;
++    addTearDown(tester.view.reset);
++  }
++
++  const phone = Size(390, 844);
++
++  _captureWidgets('recording', (tester) async {
++    const size = phone;
++    view(tester, size);
++    final rig = _rig();
++    rig.controller.prepare();
++    final beadKey = GlobalKey();
++    Rect? micRect() {
++      final box = beadKey.currentContext?.findRenderObject();
++      if (box is! RenderBox || !box.hasSize) return null;
++      return box.localToGlobal(Offset.zero) & box.size;
++    }
++
++    await tester.pumpWidget(
++      _app(
++        size: size,
++        child: _Chats(
++          voiceActive: true,
++          beadKey: beadKey,
++          overlay: Positioned.fill(
++            child: RecordFanOverlay(
++              controller: rig.controller,
++              recipients: _people,
++              micRect: micRect,
++              onEdit: () {},
++              onChooseMany: () {},
++              previewPlayerFactory: FakePreviewPlayer.new,
++            ),
++          ),
++        ),
++      ),
++    );
++    await _frames(tester, 14);
++    await _shoot(tester, size, 'mic');
++
++    await tester.tap(find.byKey(const ValueKey('record-fan-mic')));
++    for (var i = 0; i < 48; i++) {
++      rig.recorder.levelsController.add(
++        .2 + .75 * ((i * 37) % 11) / 11 * (.5 + .5 * ((i * 5) % 7) / 7),
++      );
++    }
++    await tester.pump();
++    await tester.pump(const Duration(milliseconds: 160));
++    await _frames(tester, 30);
++    await _shoot(tester, size, 'record');
++    await _shoot(tester, size, 'record_6x', scale: 6);
++
++    await tester.tap(find.byKey(const ValueKey('record-fan-stop')));
++    await _frames(tester, 20);
++    await _shoot(tester, size, 'stopped');
++    await rig.controller.cancel();
++    await _frames(tester, 4);
++  });
++
++  for (final (size, name) in const [
++    (phone, 'studio'),
++    (Size(768, 1024), 'studio_wide'),
++  ]) {
++    _captureWidgets(name, (tester) async {
++      view(tester, size);
++      await tester.pumpWidget(
++        _app(
++          size: size,
++          child: Builder(
++            builder: (context) => Center(
++              child: TextButton(
++                onPressed: () => showVoiceStudio(
++                  context,
++                  audio: BytesClip(tone),
++                  levels: [
++                    for (var i = 0; i < 120; i++)
++                      .15 +
++                          .8 *
++                              (((i * 37) % 11) / 11) *
++                              (.4 + .6 * ((i ~/ 9) % 3) / 2),
++                  ],
++                  services: VoiceStudioServices(
++                    playerFactory: FakePreviewPlayer.new,
++                    saveKind: VoiceCopySaveKind.shareSheet,
++                  ),
++                ),
++                child: const Text('Studio'),
++              ),
++            ),
++          ),
++        ),
++      );
++      await tester.tap(find.text('Studio'));
++      await _frames(tester, 12);
++      final wave = tester.getRect(find.byKey(const ValueKey('studio-wave')));
++      final handle = tester.getCenter(
++        find.byKey(const ValueKey('studio-handle-start')),
++      );
++      await tester.dragFrom(handle, Offset(wave.width * .08, 0));
++      await _frames(tester, 4);
++      await tester.dragFrom(
++        Offset(wave.left + wave.width * .42, wave.center.dy),
++        Offset(wave.width * .18, 0),
++      );
++      await tester.enterText(
++        find.byKey(const ValueKey('studio-name')),
++        'Birthday wishes for Mia',
++      );
++      FocusManager.instance.primaryFocus?.unfocus();
++      await _frames(tester, 8);
++      await _shoot(tester, size, name);
++    });
++  }
++
++  _captureWidgets('quick settings', (tester) async {
++    const size = phone;
++    view(tester, size);
++    await tester.pumpWidget(
++      _app(
++        size: size,
++        child: Builder(
++          builder: (context) => Stack(
++            children: [
++              const _Chats(),
++              Align(
++                alignment: Alignment.center,
++                child: TextButton(
++                  onPressed: () => showQuickSettingsIsland(
++                    context,
++                    availability: Stream.value(UserAvailability.available),
++                    setAvailability: (_) async {},
++                    onOpenAllSettings: () {},
++                    onOpenBackdrop: () {},
++                  ),
++                  child: const Text('open'),
++                ),
++              ),
++            ],
++          ),
++        ),
++      ),
++    );
++    await tester.tap(find.text('open'));
++    await _frames(tester, 16);
++    await _shoot(tester, size, 'quick_settings');
++  });
++
++  _captureWidgets('send to', (tester) async {
++    const size = phone;
++    view(tester, size);
++    final rig = _rig();
++    await rig.controller.start();
++    for (var i = 0; i < 60; i++) {
++      rig.recorder.levelsController.add(.15 + .8 * ((i * 53) % 17) / 17);
++    }
++    await tester.pump();
++    await rig.controller.stopToChoose();
++    await tester.pumpWidget(
++      _app(
++        size: size,
++        child: Builder(
++          builder: (context) => Stack(
++            children: [
++              const _Chats(),
++              Align(
++                alignment: Alignment.center,
++                child: TextButton(
++                  onPressed: () => showRecipientPicker(
++                    context,
++                    controller: rig.controller,
++                    recipients: _people,
++                  ),
++                  child: const Text('open'),
++                ),
++              ),
++            ],
++          ),
++        ),
++      ),
++    );
++    await tester.tap(find.text('open'));
++    await _frames(tester, 16);
++    await tester.tap(find.byKey(const ValueKey('recipient-tile-marcus-3')));
++    await tester.tap(find.byKey(const ValueKey('recipient-tile-ada-9')));
++    // Long enough for the light of the taps (700 ms) to go out.
++    await _frames(tester, 24);
++    await _shoot(tester, size, 'send_to');
++    await rig.controller.cancel();
++    await _frames(tester, 10);
++  });
++}
+diff --git a/test/server_independent_qa_support.dart b/test/server_independent_qa_support.dart
+index e9ae778..8089345 100644
+--- a/test/server_independent_qa_support.dart
++++ b/test/server_independent_qa_support.dart
+@@ -81,7 +81,7 @@ Server qaServer(
+   String? name,
+ }) => Server(
+   id: 's',
+-  name: name ?? 'Po godzinach',
++  name: name ?? switch (type) { ServerType.friends => 'Crew', ServerType.community => 'Book club', ServerType.podcast => 'Late radio', ServerType.family => 'Family', ServerType.company => 'North studio' },
+   description: '',
+   ownerId: 'owner',
+   type: type,
+@@ -143,8 +143,8 @@ List<ServerChannel> qaChannels(
+           id: seeds[i].seedKey,
+           serverId: 's',
+           name: longNames
+-              ? qaLongChannelName(seeds[i].polishName)
+-              : seeds[i].polishName,
++              ? qaLongChannelName(seeds[i].englishName)
++              : seeds[i].englishName,
+           kind: seeds[i].kind,
+           position: i,
+           access: seeds[i].restricted
+diff --git a/test/server_templates_test.dart b/test/server_templates_test.dart
+index 35ce9e5..a5cc7ad 100644
+--- a/test/server_templates_test.dart
++++ b/test/server_templates_test.dart
+@@ -28,7 +28,7 @@ import 'server_test_support.dart';
+ Server boardServer(ServerType type, {bool held = false, int members = 8}) =>
+     Server(
+       id: 's',
+-      name: type == ServerType.family ? 'Nasz dom' : 'Po godzinach',
++      name: type == ServerType.family ? 'Home' : 'Crew',
+       description: '',
+       ownerId: 'owner',
+       type: type,
+@@ -57,7 +57,7 @@ List<ServerChannel> boardChannels(
+       ServerChannel(
+         id: seeds[i].seedKey,
+         serverId: 's',
+-        name: seeds[i].polishName,
++        name: seeds[i].englishName,
+         kind: seeds[i].kind,
+         position: i,
+         roomId: seeds[i].kind.isMedia ? 'room-${seeds[i].seedKey}' : null,
+@@ -98,31 +98,10 @@ Finder get leaveControl => find.byKey(const ValueKey('server-session-leave'));
+ 
+ /// Four people the provider reports, one of them speaking — board 01's 2×2.
+ const foursome = [
+-  ServerMediaParticipant(
+-    identity: 'owner',
+-    name: 'Owner',
+-    isLocal: true,
+-    isMicrophoneEnabled: true,
+-  ),
+-  ServerMediaParticipant(
+-    identity: 'u2',
+-    name: 'Maja',
+-    isLocal: false,
+-    isSpeaking: true,
+-    isMicrophoneEnabled: true,
+-  ),
+-  ServerMediaParticipant(
+-    identity: 'u3',
+-    name: 'Ola',
+-    isLocal: false,
+-    isMicrophoneEnabled: true,
+-  ),
+-  ServerMediaParticipant(
+-    identity: 'u4',
+-    name: 'Bartek',
+-    isLocal: false,
+-    isMicrophoneEnabled: false,
+-  ),
++  ServerMediaParticipant(identity: 'alex-4', name: 'Alex', isLocal: true, isMicrophoneEnabled: true),
++  ServerMediaParticipant(identity: 'mia-3', name: 'Mia', isLocal: false, isSpeaking: true, isMicrophoneEnabled: true),
++  ServerMediaParticipant(identity: 'ada-9', name: 'Ada', isLocal: false, isMicrophoneEnabled: true),
++  ServerMediaParticipant(identity: 'simon-3', name: 'Simon', isLocal: false, isMicrophoneEnabled: false),
+ ];
+ 
+ void main() {
+diff --git a/test/site_window_capture.dart b/test/site_window_capture.dart
+new file mode 100644
+index 0000000..9f2df27
+--- /dev/null
++++ b/test/site_window_capture.dart
+@@ -0,0 +1,500 @@
++// Website captures of the web app's window (Start and a chat) and of one phone
++// conversation over three backdrops (see the website's
++// tools/capture-app-screens.md). Not a *_test.dart file, so the regular suite
++// ignores it. MainShell is not pumpable (it builds Firebase services itself),
++// so this composes the same production widgets its branches compose. Every
++// account, conversation and Server below is a sample.
++//
++//   flutter test test/site_window_capture.dart --dart-define=YO_CAPTURE_DIR=<dir>
++//
++// The kicker and the message times come from the real clock: run it with a TZ
++// in which it is 9:41 (the first check below fails otherwise).
++import 'dart:io';
++import 'dart:ui' as ui;
++
++import 'package:cloud_firestore/cloud_firestore.dart';
++import 'package:cloud_functions/cloud_functions.dart';
++import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
++import 'package:firebase_auth_mocks/firebase_auth_mocks.dart';
++import 'package:flutter/material.dart';
++import 'package:flutter/rendering.dart';
++import 'package:flutter/services.dart';
++import 'package:flutter_localizations/flutter_localizations.dart';
++import 'package:flutter_test/flutter_test.dart';
++
++import 'package:yovoice/core/localization/app_localizations.dart';
++import 'package:yovoice/core/theme/app_theme.dart';
++import 'package:yovoice/features/friends/data/services/friend_service.dart';
++import 'package:yovoice/features/home/data/services/home_feed_service.dart';
++import 'package:yovoice/features/home/presentation/widgets/desktop/desktop_conversation_pane.dart';
++import 'package:yovoice/features/home/presentation/widgets/desktop/desktop_home.dart';
++import 'package:yovoice/features/home/presentation/widgets/desktop/desktop_nav_rail.dart';
++import 'package:yovoice/features/home/presentation/widgets/desktop/desktop_sidebar.dart';
++import 'package:yovoice/features/messages/data/services/message_service.dart';
++import 'package:yovoice/features/messages/presentation/screens/chat_screen.dart';
++import 'package:yovoice/features/messages/presentation/screens/messages_screen.dart';
++import 'package:yovoice/features/profile/data/services/follow_service.dart';
++import 'package:yovoice/features/profile/data/services/profile_service.dart';
++import 'package:yovoice/features/rooms/data/services/room_service.dart';
++import 'package:yovoice/features/moments/data/models/voice_moment.dart';
++import 'package:yovoice/features/servers/data/models/server.dart';
++import 'package:yovoice/features/servers/data/models/server_type.dart';
++import 'package:yovoice/features/servers/data/models/server_channel.dart';
++import 'package:yovoice/features/servers/data/services/server_service.dart';
++import 'package:yovoice/core/preferences/app_preferences.dart';
++import 'package:yovoice/shared/widgets/backgrounds/kinetic_backdrop.dart';
++import 'package:yovoice/shared/widgets/layout/responsive_content_frame.dart';
++
++const _out = String.fromEnvironment('YO_CAPTURE_DIR');
++const _me = 'alex-4';
++
++/// (account id, name, last message, unread). The same ids in every harness: a
++/// person's colour comes from the id.
++const _people = [
++  ('mia-3', 'Mia', 'Voice message', 2),
++  ('marcus-3', 'Marcus', 'That was fun, again tomorrow?', 0),
++  ('ada-9', 'Ada', 'Voice message', 0),
++  ('simon-3', 'Simon', 'Sending the photos in a sec', 1),
++  ('kate-2', 'Kate', 'See you at six', 0),
++];
++final _capture = GlobalKey();
++
++String _materialFontRoot() {
++  final configured = Platform.environment['FLUTTER_ROOT'];
++  final candidates = [
++    if (configured != null) '$configured/bin/cache/artifacts/material_fonts',
++  ];
++  var directory = File(Platform.resolvedExecutable).parent;
++  while (directory.parent.path != directory.path) {
++    candidates.add('${directory.path}/bin/cache/artifacts/material_fonts');
++    directory = directory.parent;
++  }
++  return candidates.firstWhere(
++    (path) => File('$path/MaterialIcons-Regular.otf').existsSync(),
++  );
++}
++
++Future<void> _loadRealFonts() async {
++  Future<ByteData> read(String path) async {
++    final bytes = Uint8List.fromList(File(path).readAsBytesSync());
++    return ByteData.view(bytes.buffer);
++  }
++
++  await (FontLoader(
++    'Bricolage Grotesque',
++  )..addFont(read('assets/fonts/BricolageGrotesque-Variable.ttf'))).load();
++  await (FontLoader('Inter')
++        ..addFont(read('assets/fonts/InterVariable.ttf'))
++        ..addFont(read('assets/fonts/InterVariable-Italic.ttf')))
++      .load();
++  await (FontLoader(
++    'MaterialIcons',
++  )..addFont(read('${_materialFontRoot()}/MaterialIcons-Regular.otf'))).load();
++}
++
++Future<FakeFirebaseFirestore> _seed() async {
++  final db = FakeFirebaseFirestore();
++  final now = DateTime.now();
++  await db.collection('users').doc(_me).set(<String, Object?>{
++    'uid': _me,
++    'displayName': 'Alex',
++    'username': 'alex',
++    'availability': 'available',
++  });
++  for (final (index, (other, name, last, unread)) in _people.indexed) {
++    final ids = <String>[_me, other]..sort();
++    await db.collection('users').doc(other).set(<String, Object?>{
++      'uid': other,
++      'displayName': name,
++      'username': name.toLowerCase(),
++      'isOnline': index != 3,
++      'availability': index == 3 ? null : 'available',
++      'lastSeen': Timestamp.fromDate(now),
++      'lastActiveAt': Timestamp.fromDate(now),
++    });
++    await db.collection('socialPresence').doc(other).set(<String, Object?>{
++      'isOnline': index != 3,
++      if (index != 3) 'availability': 'available',
++      'lastSeen': Timestamp.fromDate(now),
++    });
++    await db.collection('publicProfiles').doc(other).set(<String, Object?>{
++      'uid': other,
++      'displayName': name,
++      'username': name.toLowerCase(),
++    });
++    await db.collection('users').doc(_me).collection('friends').doc(other).set(
++      <String, Object?>{'friendId': other, 'createdAt': Timestamp.now()},
++    );
++    await db.collection('conversations').doc('chat-$index').set(
++      <String, Object?>{
++        'schemaVersion': 2,
++        'pairKey': ids.join('_'),
++        'participantIds': ids,
++        'participantNames': {_me: 'Alex', other: name},
++        'participantEmails': {_me: '', other: ''},
++        'participantPhotoUrls': <String, String>{},
++        'unreadCounts': {_me: unread, other: 0},
++        'readSequences': {_me: 0, other: 0},
++        'typing': <String, Object?>{},
++        'lastMessage': last,
++        'lastMessageId': 'm1',
++        'lastMessageSequence': 1,
++        'lastMessageType': (index == 0 || index == 2) ? 'voice' : 'text',
++        'lastMessageSenderId': other,
++        'updatedAt': Timestamp.fromDate(
++          now.subtract(Duration(minutes: 4 + index * 37)),
++        ),
++        'createdAt': Timestamp.fromDate(now.subtract(const Duration(days: 3))),
++        'archivedBy': <String>[],
++        'mutedBy': <String>[],
++      },
++    );
++  }
++  final thread = <(bool, String, String, int)>[
++    (false, 'text', 'Got a minute to talk?', 0),
++    (true, 'voice', '', 14),
++    (false, 'voice', '', 23),
++    (true, 'text', 'Yes! See you at six.', 0),
++    (false, 'voice', '', 8),
++  ];
++  for (final (i, (mine, type, text, seconds)) in thread.indexed) {
++    await db
++        .collection('conversations')
++        .doc('chat-0')
++        .collection('messages')
++        .doc('t$i')
++        .set(<String, Object?>{
++          'conversationId': 'chat-0',
++          'senderId': mine ? _me : 'mia-3',
++          'type': type,
++          'content': text,
++          'sequence': i + 1,
++          'sentAt': Timestamp.fromDate(
++            now.subtract(Duration(minutes: 30 - i * 5)),
++          ),
++          'readBy': <String>[_me, 'mia-3'],
++          if (type == 'voice') 'mediaUrl': 'https://example.test/v$i.m4a',
++          if (type == 'voice') 'durationSeconds': seconds,
++        });
++  }
++  return db;
++}
++
++class _NoFunctions implements FirebaseFunctions {
++  @override
++  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
++}
++
++/// Every friend has a Voice Moment nobody has heard yet: the kinetic ring.
++class _Feed extends HomeFeedService {
++  _Feed({super.firestore, super.auth});
++
++  @override
++  Stream<List<VoiceMoment>> watchSocialMoments({int limit = 40}) =>
++      Stream.value([
++        for (final (index, (id, name, _, _)) in _people.indexed)
++          VoiceMoment(
++            id: 'moment-$id',
++            authorId: id,
++            authorName: name,
++            authorPhotoUrl: null,
++            caption: 'Good morning',
++            audioUrl: null,
++            durationSeconds: 12 + index * 4,
++            likeCount: 0,
++            commentCount: 0,
++            isPublished: true,
++            createdAt: DateTime.now().subtract(Duration(hours: index + 1)),
++            expiresAt: DateTime.now().add(const Duration(hours: 12)),
++            schemaVersion: 2,
++            status: 'published',
++            hasAuthorizedMedia: true,
++          ),
++      ]);
++}
++
++/// The two Servers of the phone pictures, nobody live.
++class _Servers implements ServerRepository {
++  @override
++  String get currentUserId => _me;
++
++  @override
++  Stream<List<Server>> watchMyServers() => Stream.value([
++    for (final (id, name, type) in const [
++      ('crew', 'Crew', ServerType.friends),
++      ('studio', 'Studio', ServerType.podcast),
++    ])
++      Server(
++        id: id,
++        name: name,
++        description: '',
++        ownerId: _me,
++        type: type,
++        privacy: ServerPrivacy.inviteOnly,
++        defaultLanguage: 'English',
++        memberCount: 8,
++        defaultChannelId: 'general',
++        schemaVersion: 1,
++        templateVersion: 1,
++        activationState: 'active',
++      ),
++  ]);
++
++  @override
++  Stream<List<ServerChannel>> watchChannels(String serverId) =>
++      Stream.value(const []);
++
++  @override
++  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
++}
++
++Widget _localized({
++  required Widget home,
++  AppBackdropStyle style = AppBackdropStyle.waves,
++}) => RepaintBoundary(
++  key: _capture,
++  // The app installs the person's backdrop around everything; its default is
++  // the waves. Without it a page shows the static scenery, which nobody sees
++  // in the real app unless they turned the backdrop off.
++  child: AppBackdropScope(
++    config: AppBackdropConfig(style: style),
++    child: MaterialApp(
++      debugShowCheckedModeBanner: false,
++      theme: AppTheme.darkTheme,
++      locale: const Locale('en'),
++      supportedLocales: AppLocalizations.supportedLocales,
++      localizationsDelegates: const <LocalizationsDelegate<dynamic>>[
++        AppLocalizationsDelegate(),
++        GlobalMaterialLocalizations.delegate,
++        GlobalWidgetsLocalizations.delegate,
++        GlobalCupertinoLocalizations.delegate,
++      ],
++      home: home,
++    ),
++  ),
++);
++
++Widget _desktop({
++  required bool start,
++  required FakeFirebaseFirestore db,
++  required MockFirebaseAuth auth,
++  required DesktopChatPaneController controller,
++}) {
++  final messages = MessageService(
++    firestore: db,
++    auth: auth,
++    functions: _NoFunctions(),
++  );
++  final profiles = ProfileService(firestore: db, auth: auth);
++  final root = start
++      ? DesktopHome(
++          currentUserId: _me,
++          unreadNotificationCount: 3,
++          showRecentConversations: false,
++          onSeeAllRooms: () {},
++          onViewAllFriends: () {},
++          onStartRoom: () {},
++          onOpenMoment: (_) {},
++          onCreateMoment: () {},
++          onSeeAllMoments: () {},
++          onOpenConversation: (_) {},
++          onSeeAllChats: () {},
++          onOpenClubs: () {},
++          roomService: RoomService(firestore: db, auth: auth),
++          friendService: FriendService(firestore: db, auth: auth),
++          followService: FollowService(firestore: db, auth: auth),
++          profileService: profiles,
++          feedService: _Feed(firestore: db, auth: auth),
++          messageService: messages,
++          serverRepository: _Servers(),
++        )
++      : DesktopChatsEmptyPane(onNewMessage: () {});
++  return Scaffold(
++    body: Row(
++      children: [
++        DesktopNavRail(
++          active: start ? DesktopNavItem.home : DesktopNavItem.chats,
++          unreadConversationCount: 2,
++          unreadNotificationCount: 3,
++          profileService: profiles,
++          onSelect: (_) {},
++          onCreateRoom: () {},
++          onCreateMoment: () {},
++          onOpenProfile: () {},
++          onOpenProfileSettings: () {},
++        ),
++        Expanded(
++          child: Row(
++            children: [
++              DesktopConversationsColumn(
++                child: MessagesScreen(
++                  messageService: messages,
++                  friendService: FriendService(firestore: db, auth: auth),
++                  auth: auth,
++                  firestore: db,
++                  inDesktopColumn: true,
++                ),
++              ),
++              Expanded(
++                child: DesktopContentPane(
++                  controller: controller,
++                  root: ResponsiveContentFrame(
++                    width: ResponsiveContentWidth.workbench,
++                    child: root,
++                  ),
++                ),
++              ),
++            ],
++          ),
++        ),
++      ],
++    ),
++  );
++}
++
++Future<void> _settle(WidgetTester tester) async {
++  await tester.runAsync(
++    () => Future<void>.delayed(const Duration(milliseconds: 300)),
++  );
++  for (var i = 0; i < 14; i++) {
++    await tester.pump(const Duration(milliseconds: 120));
++  }
++}
++
++Future<void> _shoot(WidgetTester tester, String name, double scale) async {
++  final now = DateTime.now();
++  expect('${now.hour}:${now.minute}', '9:41', reason: 'run with another TZ');
++  await tester.runAsync(() async {
++    final boundary =
++        _capture.currentContext!.findRenderObject()! as RenderRepaintBoundary;
++    final image = await boundary.toImage(pixelRatio: scale);
++    try {
++      final data = await image.toByteData(format: ui.ImageByteFormat.png);
++      final file = File('$_out/$name.png');
++      file.parent.createSync(recursive: true);
++      file.writeAsBytesSync(data!.buffer.asUint8List());
++      // ignore: avoid_print
++      print('wrote ${file.path}');
++    } finally {
++      image.dispose();
++    }
++  });
++}
++
++/// A test whose shadows are real from the first frame. A widget test draws
++/// every shadow as a hard block; switched off only for the picture, the parts
++/// that do not repaint would keep the block. The binding checks the flag
++/// right after the body, so it is put back here and not in a tear-down.
++void _captureWidgets(String name, WidgetTesterCallback body) =>
++    testWidgets(name, (tester) async {
++      debugDisableShadows = false;
++      try {
++        await body(tester);
++      } finally {
++        debugDisableShadows = true;
++      }
++    });
++
++void main() {
++  setUpAll(() async {
++    // The chat makes an audio player; without a platform it would fail the
++    // test after the picture is written.
++    TestDefaultBinaryMessengerBinding
++        .instance
++        .defaultBinaryMessenger
++        .allMessagesHandler = (channel, handler, message) =>
++        channel.startsWith('xyz.luan/audioplayers')
++        ? Future.value(const StandardMethodCodec().encodeSuccessEnvelope(null))
++        : handler?.call(message);
++    await _loadRealFonts();
++  });
++
++  ChatScreen chat(FakeFirebaseFirestore db, MockFirebaseAuth auth) =>
++      ChatScreen(
++        conversationId: 'chat-0',
++        otherUserId: 'mia-3',
++        otherDisplayName: 'Mia',
++        otherEmail: '',
++        otherPhotoUrl: '',
++        messageService: MessageService(
++          firestore: db,
++          auth: auth,
++          functions: _NoFunctions(),
++        ),
++        firestore: db,
++        auth: auth,
++        profileService: ProfileService(firestore: db, auth: auth),
++      );
++
++  MockFirebaseAuth signedIn() => MockFirebaseAuth(
++    signedIn: true,
++    mockUser: MockUser(uid: _me, displayName: 'Alex'),
++  );
++
++  void view(WidgetTester tester, Size size) {
++    tester.view.physicalSize = size;
++    tester.view.devicePixelRatio = 1;
++    addTearDown(tester.view.reset);
++  }
++
++  for (final start in const [true, false]) {
++    final name = start ? 'window_start' : 'window_chat';
++    _captureWidgets(name, (tester) async {
++      view(tester, const Size(1280, 800));
++      final db = await _seed();
++      final auth = signedIn();
++      final controller = DesktopChatPaneController();
++      addTearDown(controller.dispose);
++      await tester.pumpWidget(
++        _localized(
++          home: _desktop(
++            start: start,
++            db: db,
++            auth: auth,
++            controller: controller,
++          ),
++        ),
++      );
++      await _settle(tester);
++      if (!start) {
++        controller.open(conversationId: 'chat-0', chat: chat(db, auth));
++        await _settle(tester);
++      }
++      await _shoot(tester, name, 2);
++      tester.takeException();
++    });
++  }
++
++  // The longer waits let the backdrop drift until it lies well behind the text.
++  for (final (style, name, waits) in const [
++    (AppBackdropStyle.waves, 'thread', 0),
++    (AppBackdropStyle.aurora, 'thread_aurora', 120),
++    (AppBackdropStyle.dust, 'thread_dust', 88),
++  ]) {
++    _captureWidgets(name, (tester) async {
++      view(tester, const Size(390, 844));
++      final db = await _seed();
++      final auth = signedIn();
++      const insets = EdgeInsets.only(top: 47, bottom: 34);
++      await tester.pumpWidget(
++        _localized(
++          style: style,
++          home: Builder(
++            builder: (context) => MediaQuery(
++              data: MediaQuery.of(
++                context,
++              ).copyWith(padding: insets, viewPadding: insets),
++              child: chat(db, auth),
++            ),
++          ),
++        ),
++      );
++      await _settle(tester);
++      for (var i = 0; i < waits; i++) {
++        await tester.pump(const Duration(milliseconds: 100));
++      }
++      await _shoot(tester, name, 3);
++      tester.takeException();
++    });
++  }
++}
+diff --git a/test/slim_servers_capture.dart b/test/slim_servers_capture.dart
+index 76f8327..cb0a354 100644
+--- a/test/slim_servers_capture.dart
++++ b/test/slim_servers_capture.dart
+@@ -106,6 +106,7 @@ Future<void> _loadRealFonts() async {
+   final inter = FontLoader('Inter')
+     ..addFont(Future.value(_read('assets/fonts/InterVariable.ttf')));
+   await inter.load();
++  await (FontLoader('Bricolage Grotesque')..addFont(Future.value(_read('assets/fonts/BricolageGrotesque-Variable.ttf')))).load();
+   final roboto = FontLoader('Roboto');
+   for (final face in const [
+     'Roboto-Regular.ttf',
+@@ -146,19 +147,19 @@ List<Server> _servers({bool held = false}) => [
+   boards.boardServer(ServerType.friends, members: 12, held: held),
+   _server(
+     'k',
+-    'Klub książki',
++    'Book club',
+     ServerType.community,
+     members: 184,
+-    description: 'Co miesiąc jedna książka i jedna długa rozmowa o niej.',
++    description: 'One book a month, one long talk about it.',
+   ),
+-  _server('r', 'Rodzina Nowaków', ServerType.family, members: 6),
+-  _server('p', 'Nocne audycje', ServerType.podcast, members: 42),
+-  _server('f', 'Studio Północ', ServerType.company, members: 23),
++  _server('r', 'Family', ServerType.family, members: 6),
++  _server('p', 'Late radio', ServerType.podcast, members: 42),
++  _server('f', 'North studio', ServerType.company, members: 23),
+ ];
+ 
+ final _liveSince = ServerChannelLiveness(
+   isLive: true,
+-  startedAt: DateTime(2026, 9, 19, 19, 40),
++  startedAt: DateTime(2026, 12, 22, 9, 12),
+ );
+ 
+ Widget _directory({List<Server>? servers, TestServerRepository? repository}) =>
+@@ -234,7 +235,7 @@ Future<void> _render(
+       key: captureKey,
+       child: MaterialApp(
+         debugShowCheckedModeBanner: false,
+-        locale: const Locale('pl'),
++        locale: const Locale('en'),
+         theme: theme,
+         supportedLocales: AppLocalizations.supportedLocales,
+         localizationsDelegates: const [
+@@ -248,6 +249,8 @@ Future<void> _render(
+             data: MediaQuery.of(context).copyWith(
+               size: size,
+               disableAnimations: true,
++              padding: size.width < 700 ? const EdgeInsets.only(top: 47, bottom: 34) : EdgeInsets.zero,
++              viewPadding: size.width < 700 ? const EdgeInsets.only(top: 47, bottom: 34) : EdgeInsets.zero,
+               textScaler: TextScaler.linear(textScale),
+               highContrast: highContrast,
+             ),
+@@ -274,7 +277,7 @@ Future<void> _settle(WidgetTester tester) async {
+   }
+ }
+ 
+-double _pixelRatio(double width) => width <= 768 ? 2 : 1;
++double _pixelRatio(double width) => width <= 768 ? 3 : 2;
+ 
+ /// Decodes every image on screen for real (the fake clock never lets an
+ /// asset finish loading), so a frame never shows an empty logo slot.
+@@ -981,7 +984,7 @@ Future<void> _connect(
+ ) async {
+   await tester.tap(find.byKey(const ValueKey('server-join')));
+   await _settle(tester);
+-  connector.links.single.setRoster(qa.qaRoster);
++  connector.links.single.setRoster(boards.foursome);
+   await _settle(tester);
+   final microphone = find.byKey(const ValueKey('server-dock-microphone'));
+   if (microphone.evaluate().isNotEmpty) {

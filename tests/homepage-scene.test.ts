@@ -10,12 +10,12 @@ import test from "node:test";
  * the surfaces that left the app's navigation are not sold here.
  */
 
-/** What the homepage renders since the spatial rebuild (owner, 2026-12-19). */
+/** Where the homepage's words are since direction B (owner, 2026-12-22). */
 const HOME_FILES = [
   "src/app/page.tsx",
-  "src/components/spatial/spatial-home.tsx",
-  "src/components/spatial/spatial-chapters.ts",
-  "src/components/spatial/spatial-stage.tsx",
+  "src/components/home/home.tsx",
+  "src/components/home/copy.ts",
+  "src/components/home/parts.tsx",
   "src/components/sections/how-it-works-copy.ts",
 ];
 /**
@@ -77,7 +77,8 @@ test("the phone is a labelled illustration that invents no people, counts or liv
 });
 
 test("the two ways in go where they say", async () => {
-  const sources = await read(["src/components/spatial/spatial-home.tsx", "src/components/sections/home-scene.tsx"]);
+  // The homepage's own are pinned in tests/homepage.test.ts.
+  const sources = await read(["src/components/sections/home-scene.tsx"]);
   for (const [file, source] of sources) {
     for (const match of source.matchAll(/<Link href=\{?"?([^"}\s]+)"?\}?[^>]*>[\s\S]*?<\/Link>/g)) {
       const [whole, href] = match;
@@ -87,9 +88,6 @@ test("the two ways in go where they say", async () => {
     assert.match(source, /Get the app/);
     assert.match(source, /Open in your browser/);
   }
-  // Phone apps are in testing: the hero says so next to the button.
-  const hero = await readFile("src/components/spatial/spatial-home.tsx", "utf8");
-  assert.match(hero, /phone apps in testing/);
 });
 
 test("an age on the homepage matches the Terms, or there is none", async () => {
@@ -115,8 +113,8 @@ test("scroll cinema 2.0: every moving scene has a static twin and moves only wit
   }
   // Nothing plays on its own: no timers, frames or triggered animations in
   // these scenes (Reveal and the hero depth layers are the cinema's own).
-  // The spatial homepage's one moving part is its stage, behind the gates
-  // pinned by tests/homepage-spatial.test.ts.
+  // The homepage's one moving part is its stage, behind the gates pinned by
+  // tests/homepage.test.ts.
   for (const [file, source] of sources) {
     assert.doesNotMatch(source, /setInterval|setTimeout|requestAnimationFrame|\banimate\(|autoPlay/, `${file} moves on its own`);
   }
@@ -139,12 +137,10 @@ test("scroll cinema 2.0: every moving scene has a static twin and moves only wit
   assert.match(phone, /role="img"/);
   assert.match(phone, /Illustration: the people are placeholders\./);
 
-  const [page, cinema, css] = await Promise.all([
-    readFile("src/app/page.tsx", "utf8"),
+  const [cinema, css] = await Promise.all([
     readFile("src/components/animations/cinema.ts", "utf8"),
     readFile("src/app/globals.css", "utf8"),
   ]);
-  assert.match(page, /<CinemaScrollAnchor \/>/);
   assert.match(cinema, /CINEMA_QUERY =\s*"\(prefers-reduced-motion: no-preference\)/);
   const scene = css.slice(css.indexOf("Scene homepage"));
   assert.doesNotMatch(scene, /@keyframes|animation:/);

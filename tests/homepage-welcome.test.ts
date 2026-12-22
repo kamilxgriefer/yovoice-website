@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { access, readFile } from "node:fs/promises";
+import path from "node:path";
 import test from "node:test";
 
 /**
@@ -34,8 +35,8 @@ function withoutComments(source: string): string {
 }
 
 /**
- * Every component file the homepage renders, found by following local `@/`
- * imports out of `src/app/page.tsx`. Data modules under `src/content` and
+ * Every component file the homepage renders, found by following local
+ * imports (`@/`, relative and dynamic) out of `src/app/page.tsx`. Data modules under `src/content` and
  * `src/config` are walked through but not scanned: they legitimately hold the
  * exact build numbers that /updates and /download render. What matters for
  * the homepage is that no component *reaches into* them for one, which the
@@ -57,8 +58,8 @@ async function homepageComponentSources(): Promise<Map<string, string>> {
     }
     seen.set(file, source);
 
-    for (const match of source.matchAll(/from\s+"@\/([^"]+)"/g)) {
-      const base = `src/${match[1]}`;
+    for (const [, to] of source.matchAll(/(?:from\s+|import\(\s*)"((?:@\/|\.)[^"]+)"/g)) {
+      const base = to.startsWith("@/") ? `src/${to.slice(2)}` : path.posix.join(path.posix.dirname(file), to);
       for (const candidate of [`${base}.tsx`, `${base}.ts`, `${base}/index.tsx`]) {
         try {
           await readFile(candidate, "utf8");
@@ -86,9 +87,10 @@ test("the homepage tree is discovered through real imports, not a hand-written l
   assert.ok(components.size >= 6, `only ${components.size} homepage components found`);
   for (const expected of [
     "src/app/page.tsx",
-    "src/components/spatial/spatial-home.tsx",
-    "src/components/spatial/spatial-stage.tsx",
-    "src/components/spatial/spatial-chapters.ts",
+    "src/components/home/home.tsx",
+    "src/components/home/copy.ts",
+    "src/components/home/home-stage.tsx",
+    "src/components/home/scene/director.ts",
     "src/components/sections/how-it-works-copy.ts",
     "src/components/layout/site-header.tsx",
     "src/components/layout/site-footer.tsx",
@@ -170,8 +172,7 @@ test("the homepage does not invite the public into the closed tester programme",
 });
 
 test("in-page links to the homepage point at sections it actually renders", async () => {
-  const [home, site, footer] = await Promise.all([
-    readFile("src/app/page.tsx", "utf8"),
+  const [site, footer] = await Promise.all([
     readFile("src/config/site.ts", "utf8"),
     readFile("src/components/layout/site-footer.tsx", "utf8"),
   ]);
@@ -187,18 +188,7 @@ test("in-page links to the homepage point at sections it actually renders", asyn
   for (const anchor of anchors) {
     assert.ok(ids.has(anchor), `the navigation links to /#${anchor}, which the homepage does not render`);
   }
-
-  // The spatial homepage (owner, 2026-12-19): one component holds every
-  // chapter, in the order of the app's own tabs and then the way in.
-  assert.match(home, /<main id="main-content">\s*<SpatialHome \/>\s*<\/main>/);
-  const spatial = components.get("src/components/spatial/spatial-home.tsx")!;
-  const order = ['id="start"', 'id="inside"', 'id="chats"', 'id="how-it-works"', 'id="servers"', 'id="your-rules"', 'id="get"'];
-  let cursor = -1;
-  for (const element of order) {
-    const at = spatial.indexOf(element);
-    assert.ok(at > cursor, `${element} is missing or out of order on the homepage`);
-    cursor = at;
-  }
+  // Which sections there are, and their order, is pinned in tests/homepage.test.ts.
 });
 
 test("only the homepage ends on the \"Be You.\" finale", { skip: RETIRED }, async () => {

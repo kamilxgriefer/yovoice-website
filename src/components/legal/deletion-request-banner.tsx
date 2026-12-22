@@ -27,11 +27,11 @@ export function DeletionRequestBanner() {
   if (params.get("requested") !== "1") return null;
 
   return (
-    <div className="mx-auto max-w-3xl px-5 sm:px-8">
+    <div className="frame">
       <div
         role="status"
         data-tone="success"
-        className="status-alert"
+        className="status-alert max-w-3xl"
       >
         <CheckCircle2 aria-hidden="true" />
         <p>
