@@ -1,22 +1,28 @@
 # The song behind the site
 
-`public/audio/homepage.mp3` and `homepage.json` are what the sound deck plays.
-Both are written by `tools/prepare-homepage-track.py`; do not edit them by
-hand. They are not there yet: the site waits for the owner's own track, and
-until then the deck shows the motion switch only (`MUSIC` in
-`src/components/sound/music.ts`).
+The sound deck in the corner of every page plays one song, the owner's own
+"Talk the Night Through": from its first second to its last, a bar of silence,
+and again. It is never cut, and nothing on a page moves its place.
+
+| File | What it is |
+| --- | --- |
+| `public/audio/homepage.mp3` | The music, exactly as it was encoded, with every tag, picture and lyric taken out |
+| `src/components/sound/song.json` | Its title and what was measured: length, beat, first downbeat, first sound, key, level |
+
+Both are written by `tools/prepare-homepage-track.py`; do not edit them by hand.
 
 ## Putting in a new song
 
-1. A finished song of 2 to 4 minutes with a steady beat, an intro, a build and
-   a drop, as WAV or a good MP3. Keep its licence with the project papers.
+1. A finished song with a steady beat, as an MP3 (a WAV first:
+   `ffmpeg -i song.wav -map 0:a -c:a libmp3lame -q:a 2 song.mp3`). Keep its
+   licence with the project papers, and the original file outside the
+   repository: it may carry names.
 2. Install once: ffmpeg, and `pip install numpy scipy`.
-3. `python3 tools/prepare-homepage-track.py song.wav public/audio --dry` only
-   reports: tempo, first downbeat, key, a chart of the song's energy, the
-   passages it would use, and how each loop closes.
-4. Run it again without `--dry`, listen to the site scene by scene, commit the
-   two files together (the JSON names the MP3 by its contents) with `MUSIC`
-   set to `true`.
+3. `python3 -I tools/prepare-homepage-track.py song.mp3 --dry` only reports.
+4. `python3 -I tools/prepare-homepage-track.py song.mp3 --title "Its Name"`
+   writes the two files. Listen to the site page by page, then commit them
+   together: the address of the song carries a mark of its contents (`?v=`),
+   and browsers keep it for a year (`next.config.ts`).
 
 When it guesses wrong:
 
@@ -24,38 +30,34 @@ When it guesses wrong:
 | --- | --- |
 | Tempo (half or double) | `--bpm 124` |
 | The beat that starts a bar | `--start 12.38`, the second of any first beat |
-| A passage | `--use drop=32:16`: name, first bar, bars (4, 8 or 16), as in the chart; repeat for more |
 
-`CLICK` next to a passage means its loop can be heard closing: move it by four
-bars with `--use`. The notes at the end say when the tool is not sure.
+A song whose tempo wanders is refused: the lights could not follow it.
 
-## What plays where
+## What the page does to it
 
-| Passage | Scenes (`src/lib/pulse.ts`) |
+The part of the page the visitor is in (`Scene` in `src/lib/pulse.ts`) is a
+room the song is heard in: a level, a low-pass and a little more or less bass.
+The numbers are `ROOMS` in `src/components/sound/player-score.ts`.
+
+| Scenes | Room |
 | --- | --- |
-| `intro`, then `soft` | `start` |
-| `build`, then `drop` | `record`; a message sent lets the drop in at the next bar |
-| `verse` | `chats` |
-| `drop` | `live`, `get` (or `outro`, if one is given with `--use`) |
-| `soft`, then `intro` | `rules`, `questions` |
-| `verse`, then `soft`, quieter and darker | `page`: every other page |
+| `start`, `chats` | Open and clear, -18 LUFS at the deck's normal volume |
+| `record` | Behind a door: the visitor is speaking. A message sent opens it on the next beat |
+| `live`, `get` | The fullest: 1 dB more, and a little more bass |
+| `rules`, `questions` | A little back |
+| `page`: every other page | Further back, softer |
 
-This table is `SCENES` in the tool. A scene whose passage is missing plays the
-nearest one.
+A change always lands on a bar line. Small sounds in the song's key mark a
+message that lands or is sent (`player-moments.ts`), about 12 dB under the song.
 
-## How it stays in time
+## How the picture stays in time
 
-- Every passage is stretched by a hair (well under a hundredth of a semitone
-  for a steady song) so that a beat is a whole number of samples at 48 kHz.
-- Each one is stored with the beat before it (`lead`, for the change of
-  passage) and loops from just before its last bar line (`wrap`), where the
-  end was melted into that same lead.
-- The first 0.25 s hold one short pulse that is never played: browsers put
-  different amounts of silence in front of an MP3, and the pulse tells the
-  player how much (`mark`).
-- `gain` brings the drop to -18 LUFS at the deck's normal volume, the calm
-  passages up to 4 dB below it.
+The song streams through one `<audio>` element into Web Audio. Its
+`currentTime` moves in steps and browsers disagree about where an MP3 begins,
+so the player finds the song's first sound in what it plays (`sound` in
+`song.json`), counts from there on the audio clock, and takes the delay of the
+speakers off. It needs a song that begins from silence; the tool says so when
+it does not.
 
-The player is `src/components/sound/player.ts` (sound), `player-score.ts` (bar
-lines and scenes), `player-moments.ts` (the small sounds, in the song's key).
-Checks: `tests/homepage-sound.test.ts`.
+The player is `src/components/sound/player.ts`, its ear `player-ear.ts`, the
+arithmetic `player-score.ts`. Checks: `tests/homepage-sound.test.ts`.

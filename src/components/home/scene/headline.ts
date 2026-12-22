@@ -91,15 +91,16 @@ export class Headline {
   draw({ time, since, from, page, voice }: { time: number; since: number; from: number; page: Page; voice: Voice }) {
     const talking = time % EVERY;
     // Letters stand in fixed places, close together on a phone: there they grow less.
-    const wider = page.narrow ? 4 : 8;
+    const wider = page.narrow || voice.music ? 4 : 8;
     for (const letter of this.letters) {
       let swell = 0;
       let thin = 0;
       if (voice.music) {
         const beatsAgo = (voice.count - BEAT_OF[letter.word] + 4) % 4;
-        const ago = voice.since + beatsAgo * 0.484 - letter.index * 0.035;
-        swell = ago > 0 ? Math.exp(-ago * 5.5) * (1 - Math.exp(-ago * 40)) * (0.55 + 0.6 * voice.level) : 0;
-        thin = bump((ago - 0.42) / 0.2) * 0.5;
+        const ago = voice.since + beatsAgo * voice.gap - letter.index * 0.03;
+        swell = ago > 0 ? Math.exp(-ago * 5) * (1 - Math.exp(-ago * 45)) * (0.95 + 0.5 * voice.level) : 0;
+        // The others lean back, so the word on the beat stands out.
+        thin = 0.7 * clamp((ago - 0.2) / 0.2);
       } else {
         const ago = talking - letter.spoken - 0.2;
         swell = bump(ago / 0.15);
@@ -120,7 +121,8 @@ export class Headline {
 
       const weight = Math.round((800 - 230 * clamp(thin)) / 10) * 10;
       const stretch = Math.round(clamp(letter.stretch + wider * swell - 6 * thin, 75, 100) * 2) / 2;
-      const tall = 1 + 0.12 * swell;
+      const tall = 1 + (voice.music && !page.narrow ? 0.16 : 0.12) * swell;
+      if (voice.music) jump -= Math.min(1, swell) * (page.narrow ? 3 : 9) * page.k;
       const style = `${weight}|${stretch}|${jump.toFixed(1)}|${tall.toFixed(3)}`;
       if (style === letter.style) continue;
       letter.style = style;

@@ -11,7 +11,9 @@ import { HomeStage } from "./home-stage";
 import s from "./home.module.css";
 import { At, Avatar, Microphone, Part, RecordButton, RecordingCapsule, Seat, Stamp, TextMessage, Typing, VoiceMessage, standStyle } from "./parts";
 import { ON_WHEEL, type PersonId } from "./people";
+import { PHONES } from "./pictures";
 import { CIRCLE_OF_PEOPLE, PLACES, STANDS, inCircle, onWheel, type StandName } from "./places";
+import { SERVER_PARTS } from "./server-parts";
 import { StillRibbon } from "./still-ribbon";
 
 /**
@@ -49,12 +51,13 @@ const DOWN = 1.52;
  * After a change to a stand, a capture or a shader, bake them again:
  * `node tools/bake-home-phones.mjs`.
  */
-function StillPhone({ name, picture = name, eager }: { name: StandName; picture?: string; eager?: boolean }) {
+function StillPhone({ name, eager }: { name: StandName; eager?: boolean }) {
   const source = (narrow: boolean) => {
-    const { h } = STANDS[name][narrow ? "narrow" : "wide"];
+    const form = narrow ? "narrow" : "wide";
+    const { h } = STANDS[name][form];
     return getImageProps({
       alt: "",
-      src: `/screenshots/build-51/home-${picture}${narrow ? "-narrow" : ""}.webp`,
+      src: PHONES[name][form],
       width: Math.round(h * ACROSS),
       height: Math.round(h * DOWN),
       sizes: `${Math.round((h * ACROSS) / (narrow ? 3.9 : 14.4))}vw`,
@@ -79,7 +82,7 @@ const Actions = () => (
       Open YO Voice
     </Link>
     <Link href="/download" className={`${s.button} ${s.ghost}`}>
-      Get it on your phone
+      Use it on your phone
     </Link>
   </p>
 );
@@ -147,6 +150,8 @@ function Record() {
   return (
     <section className={`${s.scene} ${s.recording}`} aria-labelledby="how-heading">
       <Mark id="how-it-works" />
+      {/* The first word is already there in the night, and the colour turns it to ink: the scene puts a copy of it here. */}
+      <Layer className={`${s.words} ${s.early}`} data-early hidden />
       {/* The light at the edge of the opening circle: cyan outside, white inside. */}
       <Layer className={s.rimCool} data-field="rim-cool" hidden />
       <Layer className={s.rimHot} data-field="rim-hot" hidden />
@@ -274,19 +279,26 @@ function Servers() {
       </div>
       <p className="sr-only">On the screen: the Lounge of a Server with four people in it, Mia speaking. There are five types of Server:</p>
       <ol className={s.types}>
-        {serverTemplates.map(({ id, name, headline }) => (
-          <li key={id} className={`${s.layer} ${s.type}`} data-type={id} style={{ "--field": SERVER_FIELDS[id] } as CSSProperties}>
-            <div className={s.drop}>
-              <h3 className={s.loud} data-name={id}>
-                {name}.
-              </h3>
-              <p className={s.body}>{headline}</p>
-            </div>
-            <div className={s.typePhone} aria-hidden="true">
-              <StillPhone name="live" picture={`server-${id}`} />
-            </div>
-          </li>
-        ))}
+        {serverTemplates.map(({ id, name, headline }) => {
+          const Shown = SERVER_PARTS[id];
+          return (
+            <li key={id} className={`${s.layer} ${s.type}`} data-type={id} style={{ "--field": SERVER_FIELDS[id] } as CSSProperties}>
+              <div className={s.drop} data-words={id}>
+                <h3 className={s.loud} data-name={id}>
+                  {name}.
+                </h3>
+                <p className={s.body}>{headline}</p>
+              </div>
+              {/* The moving page lifts the part into the layer in front of its phone. */}
+              <div className={s.typePhone} aria-hidden="true">
+                <StillPhone name={id} />
+                <Part name={id}>
+                  <Shown />
+                </Part>
+              </div>
+            </li>
+          );
+        })}
       </ol>
     </section>
   );
@@ -420,18 +432,20 @@ function Get() {
 
 export function Home() {
   return (
-    <div className={s.home} data-home>
-      <Layer className={s.sky} data-sky hidden />
-      <HomeStage className={`${s.layer} ${s.canvas}`} />
-      <Start />
-      <Record />
-      <Chats />
-      <Servers />
-      {/* The length of the scroll while everything above is pinned to the window. */}
-      <div className={s.runway} aria-hidden="true" data-runway />
-      <Rules />
-      <Questions />
-      <Get />
+    <div className={s.room}>
+      <div className={s.home} data-home>
+        <Layer className={s.sky} data-sky hidden />
+        <HomeStage className={`${s.layer} ${s.canvas}`} />
+        <Start />
+        <Record />
+        <Chats />
+        <Servers />
+        {/* The length of the scroll while everything above is pinned to the window. */}
+        <div className={s.runway} aria-hidden="true" data-runway />
+        <Rules />
+        <Questions />
+        <Get />
+      </div>
     </div>
   );
 }

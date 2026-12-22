@@ -10,18 +10,12 @@ import test from "node:test";
  * the surfaces that left the app's navigation are not sold here.
  */
 
-/** Where the homepage's words are since direction B (owner, 2026-12-22). */
-const HOME_FILES = [
-  "src/app/page.tsx",
-  "src/components/home/home.tsx",
-  "src/components/home/copy.ts",
-  "src/components/home/parts.tsx",
-  "src/components/sections/how-it-works-copy.ts",
-];
 /**
- * The sketch A scenes the homepage showed before it. Their files stay in the
- * repository until the owner decides their fate, so the checks of their own
- * code keep running.
+ * The sketch A scenes the homepage showed before direction B (owner,
+ * 2026-12-22). Their files stay in the repository until the owner decides
+ * their fate, so the checks of their own code keep running. What the living
+ * homepage promises is pinned in tests/homepage.test.ts; this file can go
+ * together with the scenes.
  */
 const SCENE_FILES = [
   "src/components/hero/start-phone.tsx",
@@ -31,7 +25,6 @@ const SCENE_FILES = [
   "src/components/sections/stage-phone.tsx",
   "src/components/sections/live-band.tsx",
 ];
-const CHROME_FILES = ["src/components/layout/site-header.tsx", "src/components/layout/site-footer.tsx", "src/config/site.ts"];
 
 function withoutComments(source: string): string {
   return source
@@ -43,8 +36,8 @@ function withoutComments(source: string): string {
 const read = async (files: string[]) =>
   new Map(await Promise.all(files.map(async (file) => [file, withoutComments(await readFile(file, "utf8"))] as const)));
 
-test("the homepage, header and footer do not sell what left the app in 1.0", async () => {
-  const sources = await read([...HOME_FILES, ...SCENE_FILES, ...CHROME_FILES]);
+test("the scenes do not sell what left the app in 1.0", async () => {
+  const sources = await read(SCENE_FILES);
   const retired = /\b(?:Premium|Achievements?|Reels?|Yeels?|Creators?|Creator Studio|Clubs?)\b/;
   const retiredRoutes = /["'`]\/(?:premium|achievements|community|features|clubs)\b/;
   for (const [file, source] of sources) {
@@ -53,8 +46,8 @@ test("the homepage, header and footer do not sell what left the app in 1.0", asy
   }
 });
 
-test("the homepage promises nothing the app's main branch does not do yet", async () => {
-  const sources = await read([...HOME_FILES, ...SCENE_FILES]);
+test("the scenes promise nothing the app's main branch does not do yet", async () => {
+  const sources = await read(SCENE_FILES);
   // ADR-268 stages 2-6: the play-all queue, text under voice messages, the
   // question of the day, the weekly recap and the voice greeting.
   const planned =
@@ -90,9 +83,9 @@ test("the two ways in go where they say", async () => {
   }
 });
 
-test("an age on the homepage matches the Terms, or there is none", async () => {
+test("an age in the scenes matches the Terms, or there is none", async () => {
   const [sources, terms] = await Promise.all([
-    read([...HOME_FILES, ...SCENE_FILES]),
+    read(SCENE_FILES),
     readFile("src/app/(marketing)/terms/page.tsx", "utf8"),
   ]);
   const termsAge = terms.match(/at least (\d+) years old/)?.[1];

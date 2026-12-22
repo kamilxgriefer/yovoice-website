@@ -1,48 +1,62 @@
 .deck {
+  --knob: 72px;
   position: fixed; z-index: 45;
   right: max(20px, env(safe-area-inset-right)); bottom: max(20px, env(safe-area-inset-bottom));
-  display: flex; align-items: center; gap: 6px; padding: 6px 6px 6px 8px;
+  display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 14px;
   border-radius: 999px; color: var(--foreground);
-  background: linear-gradient(180deg, #1b0f38, #0d0524);
-  box-shadow: inset 0 0 0 1px rgb(150 128 214 / .36), inset 0 1px 0 rgb(255 255 255 / .12), 0 14px 34px rgb(4 0 18 / .55);
 }
-/* Without the song the deck is the motion switch alone. */
-.deck:not([data-music]) { padding: 4px; }
-.deck:not([data-music]) .motion { background: none; box-shadow: none; }
-.motion { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; color: var(--text-secondary); background: rgb(8 3 26 / .6); box-shadow: inset 0 0 0 1px rgb(150 128 214 / .3); }
+.plate {
+  position: absolute; z-index: -1; inset: 0; border-radius: 999px;
+  background: linear-gradient(180deg, #1b0f38, #0d0524);
+  box-shadow: inset 0 0 0 1px rgb(150 128 214 / .36), inset 0 1px 0 rgb(255 255 255 / .12), 0 4px 18px rgb(4 0 18 / .5);
+  transition: left .32s cubic-bezier(.3, .7, .2, 1);
+}
+/* While the song plays, the light of the header's strip runs in the plate's
+   own edge: brightest underneath, gone before it reaches the top. */
+.rim { position: absolute; inset: 0; opacity: 0; pointer-events: none; transition: opacity .5s, left .32s cubic-bezier(.3, .7, .2, 1); mask-image: linear-gradient(to top, #000 6%, rgb(0 0 0 / .5) 24%, transparent 72%); }
+.rim::before {
+  content: ""; position: absolute; inset: 0; padding: 2px; border-radius: 999px;
+  background: linear-gradient(90deg, #12a9d6, #3de0ff 20%, #fff 40% 58%, #ffe6cf 66%, #ff9a3d 78%, #ff3d9a 94%);
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+.deck[data-state="playing"] .rim { opacity: 1; }
+.motion { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; color: var(--text-secondary); background: #070217; box-shadow: inset 0 0 0 1px rgb(150 128 214 / .2), inset 0 2px 5px rgb(0 0 0 / .6); transition: color .15s, opacity .2s; }
 .motion svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
 .motion:hover { color: var(--foreground); }
-.display { position: relative; width: 86px; }
+/* A small dark screen, let into the plate. */
+.display { position: relative; width: 86px; border-radius: 12px; background: #070217; box-shadow: inset 0 0 0 1px rgb(150 128 214 / .2), inset 0 2px 5px rgb(0 0 0 / .6); transition: opacity .2s; }
 .dots { display: block; width: 86px; aspect-ratio: 19 / 11; }
 /* The whole display is the volume: drag across it, or use the arrow keys. */
 .volume { position: absolute; inset: -4px 0; width: 100%; height: calc(100% + 8px); margin: 0; opacity: 0; cursor: ew-resize; }
-.display:has(.volume:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 12px; }
-.knob { position: relative; width: 72px; height: 72px; border-radius: 50%; box-shadow: 0 6px 16px rgb(4 0 18 / .6); transition: scale .18s ease-out; }
+.display:has(.volume:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
+.knob { position: relative; width: var(--knob); height: var(--knob); border-radius: 50%; box-shadow: 0 2px 8px rgb(4 0 18 / .6); transition: scale .18s ease-out; }
+.knob:focus-visible, .motion:focus-visible { outline-offset: 1px; }
 .knob svg { display: block; width: 100%; height: 100%; }
 .knob:active { scale: .95; }
-.engraving text { fill: #c9b9ff; font: 750 10.5px/1 var(--font-bricolage), system-ui, sans-serif; font-stretch: 75%; letter-spacing: .02em; }
 .engraving { transform-origin: 40px 40px; }
-.top { opacity: .92; transition: opacity .2s; }
+.engraving text { fill: #c9b9ff; font: 750 10.5px/1 var(--font-bricolage), system-ui, sans-serif; font-stretch: 75%; letter-spacing: .02em; }
 .sign { fill: var(--ink); stroke: var(--ink); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
-.strip { position: absolute; inset: auto 34px 0; height: 2px; border-radius: 2px; opacity: 0; background: linear-gradient(90deg, transparent, #3de0ff 18%, #fff 38% 62%, #ff9a3d 78%, #ff3d9a 90%, transparent); transition: opacity .3s; }
-.deck[data-state="playing"] .strip { opacity: 1; }
-.deck[data-state="off"] .sign { stroke-width: 2.5; }
-@media (prefers-reduced-motion: no-preference) {
-  .deck[data-state="playing"] .engraving { animation: engraving-turn 15.484s linear infinite; }
-}
-:global([data-motion="paused"]) .engraving { animation-play-state: paused !important; }
-@keyframes engraving-turn { to { transform: rotate(360deg); } }
+.deck[data-state="off"] .sign, .deck[data-state="failed"] .sign { stroke-width: 2.5; }
+/* The open menu covers the page, never the one thing that stops the sound. */
+:global(html:has(#mobile-navigation)) .deck { z-index: 60; }
 @media (max-width: 40rem) {
-  .deck { right: max(12px, env(safe-area-inset-right)); bottom: max(12px, env(safe-area-inset-bottom)); }
-  .deck:not([data-state="playing"], [data-state="loading"]) .display { display: none; }
-  .knob { width: 64px; height: 64px; }
-  /* As small as a finger allows, so it covers little of what is being read. */
-  .deck:not([data-music]) { padding: 0; }
+  .deck { --knob: 60px; padding-left: 12px; right: max(12px, env(safe-area-inset-right)); bottom: max(12px, env(safe-area-inset-bottom)); }
+  .deck[data-state="off"] .display { display: none; }
 }
-/* Its button needs a script, and so does everything it could stop. */
+@media (max-width: 64rem), (max-height: 30rem) {
+  /* While the visitor reads on, and beside the open menu, only the knob stays out, always in the same
+     place. The rest keeps its place for the keyboard: focus brings it back. */
+  .deck:is([data-tucked], :global(html:has(#mobile-navigation)) *):not(:has(:focus-visible)) :is(.motion, .display) { opacity: 0; pointer-events: none; }
+  .deck:is([data-tucked], :global(html:has(#mobile-navigation)) *):not(:has(:focus-visible)) :is(.plate, .rim) { left: calc(100% - var(--knob) - 12px); }
+  .deck:is([data-tucked], :global(html:has(#mobile-navigation)) *):not(:has(:focus-visible)) { pointer-events: none; }
+  .knob { pointer-events: auto; }
+}
+@media (prefers-reduced-motion: reduce) { .plate, .rim, .motion, .display, .knob { transition: none; } }
+/* Its buttons need a script, and so does everything they could stop. */
 @media (scripting: none) { .deck { display: none; } }
 @media (forced-colors: active) {
-  .deck { border: 1px solid CanvasText; }
-  .top { forced-color-adjust: none; }
+  .plate { border: 1px solid CanvasText; }
+  .rim { display: none; }
+  .display, .knob svg { forced-color-adjust: none; }
 }
 @media print { .deck { display: none; } }

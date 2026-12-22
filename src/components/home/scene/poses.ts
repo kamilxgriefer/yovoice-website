@@ -1,5 +1,6 @@
 import { STANDS, type StandName } from "../places";
-import { TYPE_EVERY, FIRST_TYPE } from "./acts/servers";
+import { AWAY, CLOSES, floating } from "./acts/record";
+import { FIRST_TYPE, TYPE_EVERY, TYPES } from "./acts/servers";
 import { in2, inOut, linear, out3, poseAt, seg, type Pose, type PoseKey } from "./math";
 import { px, py, type Page } from "./page";
 
@@ -22,18 +23,28 @@ export function pathOfThePhone(page: Page, startY: number): readonly PoseKey[] {
   const record = standing(page, "record");
   const chats = standing(page, "chats");
   const live = standing(page, "live");
+  const last = standing(page, TYPES[TYPES.length - 1]);
   const turned = (pose: Pose, ry: number, change: Partial<Pose> = {}): Pose => ({ ...pose, ry, ...change });
+  const below = turned(chats, 322, { y: height + chats.h * 0.7, rx: 22, rz: -8 });
+  const CLOSED = C + CLOSES[1];
+  // Its top edge waits under the message until that has let go of the field: from then on it lies in front of the phone.
+  const message = floating(page);
+  const peeking = turned(chats, 336, { y: message.y + 30 * message.unit + 40 * k + chats.h / 2, rx: 12, rz: -4 });
   const band = turned(standing(page, "start"), 12, { rx: 2, rz: -1.6 });
 
   // On a phone the words stand right above the device: there it stays under them.
   const rise = narrow ? 0 : 1;
 
-  const types: PoseKey[] = [0, 1, 2, 3, 4].flatMap((i): PoseKey[] => {
+  // Under every new colour it steps to the other side and leans into the turn.
+  const types: PoseKey[] = TYPES.flatMap((id, i): PoseKey[] => {
     const at = S + FIRST_TYPE + i * TYPE_EVERY;
-    const side = i % 2 ? -1 : 1;
+    const pose = standing(page, id);
+    const settled = turned(pose, 360 + pose.ry);
+    const side = Math.sign(pose.ry);
     return [
-      [at + 0.1, turned(live, 360 + side * 13, { h: live.h * (1 + 0.03 * rise), rx: 4, rz: side * 1.4 })],
-      [at + 0.3, turned(live, 360 + side * 5, { rx: 3, rz: side * 0.6 })],
+      [at + 0.24, turned(pose, 360 + pose.ry + side * 7, { h: pose.h * 1.02, rz: pose.rz + side * 1.2 })],
+      [at + 0.36, settled],
+      [at + TYPE_EVERY - 0.02, turned(pose, 360 + pose.ry - side * 4)],
     ];
   });
 
@@ -53,11 +64,13 @@ export function pathOfThePhone(page: Page, startY: number): readonly PoseKey[] {
     [R + 0.82, turned(record, 367, { rx: 1, rz: -1.5 })],
     [R + 1.08, turned(record, 355)],
     [R + 1.2, turned(record, 357, { rx: -3, y: record.y + 10 * k, h: record.h * 0.985 })],
-    [R + 1.4, turned(record, 361)],
+    [R + 1.34, turned(record, 361)],
     // Down and away as the field closes, and back up as a close look at the thread.
-    [C - 0.4, turned(record, 408, { x: record.x + 60 * k, y: height + record.h * 0.75, h: record.h * 1.1, rx: -24, rz: 16 }), in2],
-    [C - 0.39, turned(chats, 322, { y: height + chats.h * 0.7, rx: 22, rz: -8 })],
-    [C, turned(chats, 355), out3],
+    [C + AWAY - 0.06, turned(record, 408, { x: record.x + 60 * k, y: height + record.h * 0.75, h: record.h * 1.1, rx: -24, rz: 16 }), in2],
+    // Out of sight; the screen changes at AWAY.
+    [C + AWAY + 0.01, below],
+    [CLOSED, peeking, out3],
+    [C, turned(chats, 355)],
     [C + 0.45, turned(chats, 353, { y: chats.y - rise * 26 * k })],
     [C + 0.92, turned(chats, 357, { y: chats.y - rise * 34 * k })],
     // The camera draws back to the Lounge; on a phone not before the new colour covers the words above it.
@@ -67,8 +80,7 @@ export function pathOfThePhone(page: Page, startY: number): readonly PoseKey[] {
     [S + 0.62, turned(live, 368, { rz: 1.6 })],
     ...types,
     // The orange sheet slides over it.
-    [E, turned(live, 364)],
-    [E + 1, turned(live, 342, { y: live.y - height * 0.06 * rise, rx: -6, rz: -3 }), linear],
+    [E + 1, turned(last, 344, { y: last.y - height * 0.06 * rise, rx: -6, rz: -3 }), linear],
   ];
 }
 

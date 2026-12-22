@@ -166,6 +166,13 @@ export function Seat({ letter, name, muted, talking }: { letter: string; name: s
   );
 }
 
+export const MicrophoneSign = () => (
+  <svg viewBox="0 0 24 24">
+    <path d="M12 14.2a3.1 3.1 0 0 0 3.1-3.1V5.1a3.1 3.1 0 0 0-6.2 0v6a3.1 3.1 0 0 0 3.1 3.1Z" />
+    <path d={CAPSULE_ARMS} />
+  </svg>
+);
+
 /** The app's microphone, the full stop of "Your turn". */
 export const Microphone = () => (
   <span className={s.microphone}>
@@ -173,10 +180,7 @@ export const Microphone = () => (
     <i />
     <i />
     <span className={s.disc}>
-      <svg viewBox="0 0 24 24">
-        <path d="M12 14.2a3.1 3.1 0 0 0 3.1-3.1V5.1a3.1 3.1 0 0 0-6.2 0v6a3.1 3.1 0 0 0 3.1 3.1Z" />
-        <path d={CAPSULE_ARMS} />
-      </svg>
+      <MicrophoneSign />
     </span>
   </span>
 );

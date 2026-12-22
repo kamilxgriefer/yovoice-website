@@ -1,4 +1,4 @@
-import { Bars, seconds, setText, type Field, type Finder, type Part, type Words } from "../elements";
+import { Bars, Hop, Words, seconds, setText, type Field, type Finder, type Part } from "../elements";
 import type { Point } from "../engine";
 import { back, clamp, in2, inOut, inOut5, lerp, out3, seg, spring } from "../math";
 import { px, py, type Act, type Cue, type Now, type Page } from "../page";
@@ -10,14 +10,25 @@ import { ON_WHEEL } from "../../people";
  * the scene stands complete (`r`).
  */
 const OPENS = [-0.46, -0.04] as const;
+/**
+ * The first word is there before any colour, in white on the night, and the
+ * opening circle turns it to ink. On a phone it comes down over the device
+ * while that is still turning; on a computer it rises into the room the hero's
+ * words leave, waits under them and takes their place.
+ */
+const EARLY = [-0.78, -0.5] as const;
+const RISES = { from: [-0.8, -0.5], on: [-0.4, -0.06], enters: 660, waits: 436 } as const;
 const SAY = 0.32;
 const SEND = 1;
 const TURNS = [0.4, 0.92] as const;
 const TAP = [1.08, 1.28] as const;
 const FLIES = [1.12, 1.36] as const;
-const LEAVES = [1.38, 1.7] as const;
-/** From the next scene (`c`): the field closes into the message it was all along. */
-const CLOSES = [-0.72, -0.32] as const;
+const LEAVES = [1.34, 1.6] as const;
+/** From the next scene (`c`): the words make room for one message as wide as the page, and the field closes into it. */
+export const FILLS = [-0.7, -0.62] as const;
+export const CLOSES = [-0.64, -0.32] as const;
+/** The phone is below the window: there it changes from the recording to the thread. */
+export const AWAY = -0.5;
 
 /** Undoes part of the phone's turn, so a part leaves its glass and then faces the visitor. */
 const facing = (pose: { rx: number; ry: number }, share: number) =>
@@ -30,6 +41,8 @@ export class RecordAct implements Act {
   private readonly matte: HTMLElement;
   private readonly words: Words;
   private readonly steps: HTMLElement[];
+  private readonly hop: Hop;
+  private readonly early: Words;
   private readonly hub: Part;
   private readonly rings: HTMLElement[];
   private readonly capsule: Part;
@@ -48,6 +61,8 @@ export class RecordAct implements Act {
     this.matte = find.one("[data-matte]");
     this.words = find.words("record");
     this.steps = [...find.root.querySelectorAll<HTMLElement>("[data-step]")];
+    this.hop = new Hop(this.steps.map((step) => step.querySelector<HTMLElement>("h3")!));
+    this.early = new Words(find.one("[data-early]"));
     this.hub = find.part("hub");
     this.rings = [...this.hub.node.querySelectorAll<HTMLElement>("i")];
     this.capsule = find.part("capsule");
@@ -59,6 +74,17 @@ export class RecordAct implements Act {
   }
 
   layout() {
+    const { node } = this.early;
+    if (!node.firstChild) {
+      const copy = this.words.node.cloneNode(true) as HTMLElement;
+      copy.querySelector("h2")?.remove();
+      copy.querySelectorAll("[data-step]").forEach((step, i) => {
+        if (i) step.remove();
+        else for (const name of ["data-now", "data-said"]) step.toggleAttribute(name, true);
+      });
+      for (const name of ["data-words", "style"]) copy.removeAttribute(name);
+      node.replaceChildren(copy);
+    }
     // Everyone on the wheel is laid out at the size of its ends.
     const [, one] = this.people;
     for (const person of this.people) person.unit = one.unit;
@@ -67,6 +93,9 @@ export class RecordAct implements Act {
   release() {
     for (const field of [this.hot, this.rimCool, this.rimHot]) field.release();
     this.words.release();
+    this.hop.release();
+    this.early.release();
+    this.early.node.replaceChildren();
     this.matte.removeAttribute("style");
     for (const step of this.steps) for (const name of ["data-now", "data-said"]) step.removeAttribute(name);
     this.badge.removeAttribute("style");
@@ -78,15 +107,27 @@ export class RecordAct implements Act {
     const on = r > -0.52 && c < 0.02;
     const open = seg(r, ...OPENS);
     const shut = seg(c, ...CLOSES);
+    const step = r < SAY ? 0 : r < SEND ? 1 : 2;
     cue("open", open > 0.02);
     cue("pick", r > TAP[0] + 0.04);
     cue("send", r > FLIES[1]);
 
+    this.hop.draw((i) => (on && i === step ? now.voice.beat : 0));
     frame.press = Math.sin(Math.PI * seg(r, -0.52, -0.34));
     this.field(now, open, shut, on);
-    this.words.show(on ? 1 - seg(shut, 0, 0.12) : 0);
+    const words = on ? 1 - seg(c, FILLS[0] - 0.05, FILLS[0] + 0.02) : 0;
+    if (page.narrow) {
+      const comes = out3(seg(r, ...EARLY));
+      this.words.show(words);
+      this.early.show(open < 1 ? comes * 1.4 : 0, comes < 1 ? `translate3d(0,${((comes - 1) * 74 * page.k).toFixed(1)}px,0) scaleY(${lerp(0.4, 1, comes).toFixed(3)})` : "");
+    } else {
+      // White and ink are one word: they rise together.
+      const low = lerp(lerp(RISES.enters, RISES.waits, out3(seg(r, ...RISES.from))), 0, inOut(seg(r, ...RISES.on)));
+      const rise = low > 0.05 ? `translate3d(0,${(low * page.k).toFixed(1)}px,0)` : "";
+      this.words.show(words, rise);
+      this.early.show(open < 1 ? seg(r, RISES.from[0], RISES.from[0] + 0.12) : 0, rise);
+    }
 
-    const step = r < SAY ? 0 : r < SEND ? 1 : 2;
     if (step !== this.step) {
       this.step = step;
       this.steps.forEach((node, i) => {
@@ -142,7 +183,7 @@ export class RecordAct implements Act {
     this.closing = true;
     this.rimCool.none();
     this.rimHot.none();
-    frame.screen = c > -0.28 ? "thread" : "record";
+    frame.screen = c > AWAY ? "thread" : "record";
     const q = inOut5(shut);
     const message = floating(page);
     const w = 227 * message.unit;
@@ -170,7 +211,7 @@ export class RecordAct implements Act {
     hub.set(x, y + in2(seg(leave, 0.1, 0.9)) * height * 0.9, lerp(app / hub.unit, 1, off) * (1 + 0.055 * (voice.music ? voice.beat : loud) * off));
     hub.node.style.setProperty("--turn", `${((time * 70) % 360).toFixed(1)}deg`);
     this.rings.forEach((ring, i) => {
-      ring.style.transform = `scale(${(1 + (voice.music ? 0.4 * loud + 0.6 * voice.beat : loud) * (0.1 + 0.12 * i)).toFixed(3)})`;
+      ring.style.transform = `scale(${(1 + (voice.music ? 0.4 * loud + 0.8 * voice.beat : loud) * (0.1 + 0.12 * i)).toFixed(3)})`;
     });
 
     const radius = WHEEL_RADIUS * hub.unit;
@@ -196,6 +237,8 @@ export class RecordAct implements Act {
     this.bars.stretch((i) => 0.55 + 1.15 * voice.at((this.people.length + 22 - i) * (voice.music ? 0.03 : 0.11), 1.3) * (0.4 + 0.6 * lift));
 
     // The people: the wheel turns until Mia stands on top, and a tap sends it to her.
+    // They leave from where the wheel stood, not with the phone that goes down.
+    const hubY = lerp(y, py(page, (page.narrow ? PLACES.hub.narrow : PLACES.hub.wide)[1]), seg(leave, 0, 0.25));
     const turned = inOut(seg(r, ...TURNS)) * 2 * WHEEL_STEP;
     const span = 6 * WHEEL_STEP;
     people.forEach((person, i) => {
@@ -211,11 +254,11 @@ export class RecordAct implements Act {
       const reach = lerp(WHEEL_RADIUS * app, radius, out);
       const rad = (angle * Math.PI) / 180;
       const sway = isMia ? 0.1 : Math.sign(angle || 1) * (0.55 + 0.3 * Math.abs(Math.sin(rad)));
-      let scale = lerp(app / person.unit, 1, out) * (1 + 0.13 * top) * (0.6 + 0.4 * edge);
+      let scale = lerp(app / person.unit, 1, out) * (1 + 0.13 * top + 0.07 * voice.turn(slot) * out) * (0.6 + 0.4 * edge);
       if (isMia) scale *= 1 + 0.3 * back(seg(r, TAP[0], TAP[0] + 0.1), 2.4) * (1 - 0.35 * seg(r, FLIES[1], FLIES[1] + 0.16));
       person.set(
         x + Math.sin(rad) * reach + sway * away * width,
-        y - Math.cos(rad) * reach + Math.sin(time * 1.2 + i * 1.7) * 4 * k * out - (isMia ? 1 : 0.35 + 0.35 * Math.cos(rad)) * height * away,
+        hubY - Math.cos(rad) * reach + Math.sin(time * 1.2 + i * 1.7) * 4 * k * out - (isMia ? 1 : 0.35 + 0.35 * Math.cos(rad)) * height * away,
         scale,
         leave >= 1 ? 0 : edge * clamp(out * 4),
         away * angle * 0.6,

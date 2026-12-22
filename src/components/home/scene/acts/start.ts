@@ -92,7 +92,7 @@ export class StartAct implements Act {
     cue("land", this.since > 0 && !gone);
 
     // The words make way: the first line and "your" to the left, "voice." to the right.
-    const leave = in2(seg(s, 0.08, 0.84));
+    const leave = in2(seg(s, 0.06, narrow ? 0.84 : 0.76));
     this.words.show(gone ? 0 : 1, narrow ? `translate3d(0,${(-s * height).toFixed(1)}px,0)` : "");
     if (!gone) {
       if (!narrow) {
@@ -152,7 +152,7 @@ export class StartAct implements Act {
     loud.set(
       lerp(typing.x - 34 * k, loud.x, clamp(landing * 1.1, 0, 1.03)) + dx * 1.15,
       lerp(typing.y, loud.y, clamp(landing, 0, 1.06)) + dy + Math.sin(time * 0.9 + 0.6) * 3 * k,
-      since > 0 ? lerp(0.12, 1, landing) * (1 + 0.035 * voice.beat) : 0,
+      since > 0 ? lerp(0.12, 1, landing) * (1 + 0.045 * voice.beat) : 0,
       1,
       loud.turn + (1 - clamp(landing)) * 9 + Math.sin(time * 0.6) * 0.4,
       "",
@@ -168,17 +168,19 @@ export class StartAct implements Act {
     // On a phone the message lands on top of the app: its time stamp waits for a clear ground.
     stamp.set(stamp.x + dx, stamp.y + dy, 1, seg(since, 3.7, 4.1) * (narrow ? seg(s, 0.34, 0.46) : 1));
 
-    // Friends lean out from behind the phone to listen.
+    // Friends lean out from behind the phone to listen. On a phone they already do on the still page, and only sway from the hit.
     const stand = narrow ? STANDS.start.narrow : STANDS.start.wide;
     friends.forEach((friend, i) => {
-      const q = spring(since - 0.16 - i * 0.11, 9, 0.5) * (1 - (narrow ? seg(out, 0, 0.5) : inOut(seg(s, 0.02, 0.2))));
+      const heard = since - 0.16 - i * 0.11;
+      const leans = narrow ? 1 - (heard > 0 ? Math.exp(-heard * 4) * Math.sin(heard * 11) * 0.5 : 0) : spring(heard, 9, 0.5);
+      const q = leans * (1 - (narrow ? seg(out, 0, 0.5) : inOut(seg(s, 0.02, 0.2))));
       const ox = friend.x - px(page, stand.x);
       const oy = friend.y - py(page, stand.y);
       const side = Math.sign(ox);
       friend.set(
         pose.x + ox * (0.62 + 0.38 * q),
         pose.y + oy + Math.sin(time * 1.1 + i * 2) * 4 * k,
-        since > 0 && q > 0.01 ? 1 : 0,
+        (narrow || since > 0) && q > 0.01 ? 1 + 0.08 * voice.turn(i + 1) : 0,
         1,
         friend.turn + (1 - q) * side * -24,
       );

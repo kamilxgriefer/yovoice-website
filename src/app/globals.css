@@ -88,7 +88,8 @@
    genuinely new classes that must not outrank utilities go into
    `@layer components` at the end of this file. */
 * { box-sizing: border-box; }
-html { scroll-padding-top: calc(var(--header-height) + 16px); background: var(--background); }
+/* Below: the corner the deck stands in, so nothing that takes the focus lands under it. */
+html { scroll-padding-top: calc(var(--header-height) + 16px); scroll-padding-bottom: 7.5rem; background: var(--background); }
 /* Smooth only for jumps a visitor asks for on the page (a focused in-page
    link, the story rail). A URL fragment on load, scroll restoration and a
    route change jump instantly: on the homepage a smooth scroll would sweep
@@ -506,6 +507,9 @@ img { user-select: none; -webkit-user-drag: none; }
    element it pads, so a full-bleed stage can put its text on the frame. */
 :root {
   --frame: 1240px;
+  /* The homepage is a drawing fitted into the window, so its column follows
+     the window's height; the header and the footer take the same one there. */
+  --home-frame: calc(1.378 * max(100svh, 35rem));
   --gutter: 1.25rem;
   --edge: max(var(--gutter), calc((100% - var(--frame)) / 2));
   --opener-top: calc(var(--header-height) + clamp(2rem, 6svh, 4.5rem));
@@ -519,6 +523,8 @@ img { user-select: none; -webkit-user-drag: none; }
 }
 @media (min-width: 40rem) { :root { --gutter: 2rem; } }
 @media (min-width: 64rem) { :root { --gutter: 3rem; } }
+@media (max-width: 62.49rem), (max-aspect-ratio: 11/10) { :root { --home-frame: min(53rem, max(40rem, 78svh)); } }
+:root:has(header[data-home]) { --frame: var(--home-frame); }
 .frame {
   width: 100%;
   max-width: calc(var(--frame) + 2 * var(--gutter));
@@ -595,13 +601,27 @@ img { user-select: none; -webkit-user-drag: none; }
 /* The header on the homepage (SiteHeader sets `data-home`): no ground at the
    top of the page, where the night shows through; a dark pill once the page
    moves, readable over every colour. With the menu open it is the ordinary
-   bar. The pill reaches a little past the row's content on both sides, so
-   nothing in the row moves, and the row keeps the width of the homepage's own
-   drawing (home.module.css, `--cw`). Without scripts nobody would switch it,
-   so there it is the ordinary bar all the time. */
+   bar. The row stands on the homepage's own column (`--home-frame`), and only
+   where a low window makes that narrower than the row's words does it keep
+   the width they need (`--row`, see site-header.tsx). The pill reaches a
+   little past the row on both sides, so nothing in the row moves. Without
+   scripts nobody would switch it, so there it is the ordinary bar all the
+   time. */
+/* Its column is wider than the site's on a large screen, so the last row of the footer always keeps clear of the deck in the corner. */
+@media (min-width: 64rem) { :root:has(header[data-home]) #footer > :last-child > .frame { padding-bottom: 8rem; } }
+@media (min-width: 72.5rem) {
+  header[data-home] {
+    --row: 53rem;
+    --edge: max(var(--gutter), min(calc((100% - var(--frame)) / 2), calc((100% - var(--row)) / 2)));
+  }
+  header[data-home]:has(a[href="/account/profile"]) { --row: 66rem; }
+}
+@media (min-width: 72.5rem) and (max-height: 40rem) {
+  header[data-home] { --row: 50rem; }
+  header[data-home] nav a { padding-inline: .5rem; }
+}
 @media (scripting: enabled) {
   header[data-home="top"], header[data-home="pill"] {
-    --frame: max(69.5rem, min(100vw - 6rem, 1.378 * max(100svh, 35rem)));
     --pill: calc(var(--edge) - .75rem);
     background: none; -webkit-backdrop-filter: none; backdrop-filter: none;
     transition: translate .35s cubic-bezier(.2,.8,.2,1);
@@ -625,15 +645,26 @@ img { user-select: none; -webkit-user-drag: none; }
     mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
   }
   header[data-home="top"] .header-light > :last-child, header[data-home="pill"] .header-light > :last-child { inset: calc(100% - 58px) 0 -120px; }
-  /* Its glow fades out before the ends and before the top of the pill, so it never stops on a line. */
+  /* Its glow fades out before the ends and before the top of the pill, so it never stops on a line.
+     On a bright colour (home-stage.tsx sets `data-bright`) light only shows as a grey veil: there it stays close to the strip. */
+  :root[data-bright] { --throw: 58px; }
   header[data-home="pill"] .header-light > :last-child {
-    -webkit-mask: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent), linear-gradient(transparent, #000 48px); -webkit-mask-composite: source-in;
-    mask: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent) intersect, linear-gradient(transparent, #000 48px);
+    -webkit-mask: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent), linear-gradient(transparent, #000 48px, #000 var(--throw, 100%), transparent calc(var(--throw, 100%) + 14px)); -webkit-mask-composite: source-in;
+    mask: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent) intersect, linear-gradient(transparent, #000 48px, #000 var(--throw, 100%), transparent calc(var(--throw, 100%) + 14px));
   }
+}
+/* On a phone the light is short, so its glow is low: as tall as on a computer it would stand up like a flame over the headline. */
+@media (scripting: enabled) and (max-width: 40rem) {
+  header[data-home="top"] .header-light > :last-child, header[data-home="pill"] .header-light > :last-child {
+    inset: calc(100% - 34px) 0 -52px;
+    -webkit-mask: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent), linear-gradient(transparent, #000 32px, #000 var(--throw, 100%), transparent calc(var(--throw, 100%) + 10px)); -webkit-mask-composite: source-in;
+    mask: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent) intersect, linear-gradient(transparent, #000 32px, #000 var(--throw, 100%), transparent calc(var(--throw, 100%) + 10px));
+  }
+  :root[data-bright] { --throw: 34px; }
 }
 @media (scripting: enabled) and (min-width: 72.5rem) {
   header[data-home="top"], header[data-home="pill"] {
-    --pill: calc(max(2rem, min(max(var(--gutter), calc((100% - var(--frame)) / 2)), calc((100% - 69.5rem) / 2))) - 1.375rem);
+    --pill: calc(var(--edge) - 1.375rem);
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -686,8 +717,8 @@ img { user-select: none; -webkit-user-drag: none; }
     aspect-ratio: auto;
     margin: 0;
     overflow: hidden;
-    /* Its loose end fades out before it reaches the text. */
-    mask-image: linear-gradient(90deg, transparent, #000 34%);
+    /* Its loose end fades out before it reaches the text, and its upper strands before they reach the header's edge. */
+    mask: linear-gradient(90deg, transparent, #000 34%) intersect, linear-gradient(transparent calc(var(--header-height) + 4px), #000 calc(var(--header-height) + 7rem), #000 calc(100% - 4rem), transparent);
   }
 }
 .page-ribbon__strand { stroke-dasharray: 1; }
@@ -1150,24 +1181,6 @@ img { user-select: none; -webkit-user-drag: none; }
    on them, so that text keeps at least 4.5:1. Three layouts: narrow (one
    column), medium from 48rem (text beside a small phone, steps in three
    columns) and wide from 64rem (the sketch's proportions). */
-.scene-hero {
-  position: relative;
-  isolation: isolate;
-  overflow-x: clip;
-  padding-top: calc(var(--header-height) + clamp(1.75rem, 4.5vw, 3.5rem));
-  padding-bottom: clamp(1rem, 2vw, 1.5rem);
-}
-.scene-hero-glow {
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(70% 55% at 0% 0%, color-mix(in srgb, var(--primary) 24%, transparent), transparent 70%);
-}
-.scene-hero-phone { display: grid; justify-items: center; min-width: 0; }
-.scene-hero-grid {
-  display: grid;
-  gap: 2.75rem;
-  align-items: center;
-}
 .scene-kicker {
   font-size: .75rem;
   font-weight: 800;
@@ -1176,27 +1189,11 @@ img { user-select: none; -webkit-user-drag: none; }
   text-transform: uppercase;
   color: var(--brand-cyan);
 }
-.scene-headline {
-  margin-top: 1rem;
-  font-size: clamp(2.75rem, 1.1rem + 9vw, 3.75rem);
-  font-weight: 900;
-  line-height: .98;
-  letter-spacing: -.035em;
-  color: var(--foreground);
-}
 .scene-gradient {
   background: linear-gradient(90deg, var(--accent), var(--secondary));
   background-clip: text;
   -webkit-background-clip: text;
   color: transparent;
-}
-.scene-lead {
-  margin-top: 1.25rem;
-  max-width: 34rem;
-  font-size: 1.0625rem;
-  line-height: 1.5;
-  color: var(--text-secondary);
-  text-wrap: pretty;
 }
 .scene-actions {
   display: flex;
@@ -1227,12 +1224,6 @@ img { user-select: none; -webkit-user-drag: none; }
 .scene-cta:hover { filter: brightness(1.1); }
 .scene-cta:active { transform: scale(.98); }
 .scene-cta-secondary { font-weight: 700; }
-.scene-note {
-  margin-top: 1rem;
-  font-size: .875rem;
-  line-height: 1.5;
-  color: var(--text-tertiary);
-}
 
 /* The phone: every size inside it follows the figure's width (cqw), so one
    drawing serves all three layouts. */
@@ -1349,7 +1340,6 @@ img { user-select: none; -webkit-user-drag: none; }
 
 /* Sections below the hero. */
 .scene-section { padding-top: clamp(3rem, 2rem + 4vw, 5rem); }
-.scene-section-tight { padding-top: clamp(1rem, .75rem + 1vw, 1.5rem); }
 .scene-section-last { padding-bottom: clamp(4rem, 3rem + 4vw, 6.5rem); }
 .scene-section-title {
   font-size: clamp(1.875rem, 1.2rem + 2.2vw, 2.5rem);
@@ -1464,8 +1454,6 @@ img { user-select: none; -webkit-user-drag: none; }
   .scene-actions { flex-direction: row; flex-wrap: wrap; }
 }
 @media (min-width: 48rem) {
-  .scene-hero-grid { grid-template-columns: minmax(0, 1fr) 16.5rem; gap: 2rem; }
-  .scene-headline { font-size: 4rem; }
   .scene-phone-figure { width: 100%; }
   .scene-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .scene-trust { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -1476,12 +1464,9 @@ img { user-select: none; -webkit-user-drag: none; }
 }
 /* Wide: the sketch's proportions. */
 @media (min-width: 64rem) {
-  .scene-hero-grid { grid-template-columns: minmax(0, 1fr) 21rem; gap: 3rem; }
   .scene-kicker { font-size: .875rem; }
   .scene-phone-kicker { font-size: 3.2cqw; }
   .scene-step-number { font-size: .875rem; }
-  .scene-headline { font-size: 5.25rem; }
-  .scene-lead { font-size: 1.25rem; }
   .scene-actions { margin-top: 2rem; }
   .scene-steps { gap: 1.25rem; }
   .scene-step { padding: 1.75rem; }
@@ -1491,13 +1476,6 @@ img { user-select: none; -webkit-user-drag: none; }
   .scene-trust { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .scene-trust-item { flex-direction: column; gap: .625rem; }
   .scene-end { flex-direction: row; align-items: center; justify-content: space-between; padding: 2.25rem 2.5rem; }
-}
-@media (min-width: 80rem) {
-  .scene-hero-grid { grid-template-columns: minmax(0, 1fr) 23rem; gap: 4rem; }
-  .scene-headline { font-size: 7rem; }
-}
-@media (min-width: 90rem) {
-  .scene-headline { font-size: 7.5rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   .scene-cta, .scene-live-action { transition: none; }
@@ -1678,29 +1656,11 @@ img { user-select: none; -webkit-user-drag: none; }
 }
 
 /* ── Start poster homepage (sketch B "Start na plakacie", owner's choice 2026-12-19) ──
-   The app's Start at poster size beside the headline, the app's dock as the
-   page's table of contents, and a Chats chapter. Sample-content pictures are
+   The app's Start at poster size. Its headline, dock and Chats chapter left
+   the page with their rules. Sample-content pictures are
    labelled images with a caption (`start-poster.tsx`). Fills under white text
    are darkened with black so the text keeps at least 4.5:1, like the Scene
    block above. Nothing here moves on its own. */
-.poster-grid {
-  display: grid;
-  grid-template-areas: "copy" "people" "servers";
-  gap: 2.5rem;
-  align-items: start;
-}
-.poster-copy { grid-area: copy; min-width: 0; }
-.poster-people-slot { grid-area: people; min-width: 0; }
-.poster-servers-slot { grid-area: servers; min-width: 0; }
-.poster-headline {
-  font-size: clamp(2.5rem, 1.2rem + 4vw, 4.25rem);
-  font-weight: 900;
-  line-height: 1;
-  letter-spacing: -.04em;
-  color: var(--foreground);
-  text-wrap: balance;
-}
-.poster-lead { margin-top: 1.25rem; }
 .poster-title {
   margin-top: .75rem;
   font-size: clamp(3.5rem, 1rem + 11vw, 8.75rem);
@@ -1781,84 +1741,13 @@ img { user-select: none; -webkit-user-drag: none; }
 .poster-server-tiles .poster-server-new b { color: var(--accent); }
 .poster-caption { margin-top: .875rem; font-size: .8125rem; line-height: 1.45; color: var(--text-tertiary); }
 
-/* The dock: the five tabs of 1.0 as the page's table of contents. */
-.poster-dock-frame { display: block; margin-top: clamp(2.5rem, 1.5rem + 4vw, 5rem); }
-.poster-dock {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: .25rem;
-  padding: .4rem;
-  border: 1px solid var(--border);
-  border-radius: 2rem;
-  background: var(--surface-sunken);
-}
-.poster-dock-link {
-  display: grid;
-  justify-items: center;
-  gap: .4rem;
-  min-height: 2.75rem;
-  padding: .7rem .25rem;
-  border-radius: 1.6rem;
-  text-align: center;
-  transition: background-color .2s ease;
-}
-.poster-dock-link:hover { background: var(--surface-raised); }
-.poster-dock-icon {
-  display: grid;
-  place-items: center;
-  width: 2.75rem;
-  height: 2.75rem;
-  border: 1px solid var(--border);
-  border-radius: 50%;
-  background: var(--surface-raised);
-  color: var(--text-secondary);
-}
-.poster-dock-link[data-record] .poster-dock-icon {
-  border: 0;
-  background: linear-gradient(135deg, var(--primary), color-mix(in srgb, var(--secondary) 85%, #000));
-  box-shadow: 0 0 0 4px var(--surface-sunken), 0 10px 26px color-mix(in srgb, var(--secondary) 30%, transparent);
-  color: #fff;
-}
-.poster-dock-label { font-size: .8125rem; font-weight: 800; color: var(--foreground); }
-.poster-dock-line { display: none; font-size: .875rem; line-height: 1.4; color: var(--text-secondary); }
-
 /* Chapters under the dock: a cyan kicker naming the tab, then a display title. */
 .poster-chapter-title { margin-top: .75rem; font-size: var(--type-column); font-weight: 900; line-height: 1; letter-spacing: -.045em; text-wrap: balance; }
 .poster-chapter { display: grid; gap: 2rem; align-items: center; }
-.poster-chats-figure { margin: 0; min-width: 0; }
-.poster-chats { padding: .75rem; border: 1px solid var(--border); border-radius: 1.75rem; background: var(--surface); }
-.poster-chats ul { display: grid; gap: .25rem; }
-.poster-chat { display: flex; align-items: center; gap: .9rem; min-width: 0; padding: .75rem; }
-.poster-chat + .poster-chat { border-top: 1px solid var(--border); }
-.poster-chat .poster-avatar { width: 3.25rem; font-size: 1.25rem; }
-.poster-chat-body { display: grid; flex: 1; min-width: 0; }
-.poster-chat-body b { font-size: 1.0625rem; font-weight: 800; color: var(--foreground); }
-.poster-chat-text { margin-top: .2rem; overflow: hidden; color: var(--text-secondary); text-overflow: ellipsis; white-space: nowrap; }
-.poster-chat-wave { height: 1.5rem; margin-top: .35rem; overflow: hidden; }
-.poster-chat-time { flex: none; align-self: flex-start; font-size: .8125rem; font-weight: 700; color: var(--text-tertiary); }
-.poster-chat-time-new { color: var(--brand-cyan); }
 .poster-trust { margin-top: 1.75rem; }
-
-@media (min-width: 48rem) {
-  .poster-dock { padding: .5rem; }
-  .poster-dock-link { justify-items: start; padding: 1rem 1rem 1.1rem; text-align: left; }
-  .poster-dock-label { margin-top: .35rem; font-size: 1.0625rem; }
-  .poster-dock-line { display: block; }
-}
 @media (min-width: 64rem) {
-  .poster-grid {
-    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-    grid-template-areas: "people copy" "people servers";
-    grid-template-rows: auto 1fr;
-    column-gap: clamp(3rem, 5vw, 5rem);
-    row-gap: 2.25rem;
-  }
   .poster-chapter { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 4rem; }
-  .poster-dock-line { font-size: .9375rem; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .poster-dock-link { transition: none; }
 }
 @media (forced-colors: active) {
-  .poster-open, .poster-live, .poster-dock-icon { border: 1px solid CanvasText; }
+  .poster-open, .poster-live { border: 1px solid CanvasText; }
 }

@@ -74,6 +74,12 @@ const appConfigHeaders = [
   { key: "Cache-Control", value: "public, max-age=300, s-maxage=300" },
 ];
 
+// The song behind the sound deck. Its address carries a mark of its contents
+// (?v=..., written by tools/prepare-homepage-track.py), so a new song has a new
+// address and a browser may keep this one for a year. Without the mark the
+// rule does not match and the default of `public` stands (max-age=0).
+const songHeaders = [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }];
+
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   async headers() {
@@ -89,6 +95,11 @@ const nextConfig: NextConfig = {
       {
         source: "/app-config/:path*",
         headers: appConfigHeaders,
+      },
+      {
+        source: "/audio/homepage.mp3",
+        has: [{ type: "query", key: "v" }],
+        headers: songHeaders,
       },
     ];
   },

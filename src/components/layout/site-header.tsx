@@ -16,38 +16,25 @@ import { APP_ENTRY_PATH } from "@/lib/auth/auth-redirect";
  * hamburger and mobile panel all switch here. Splitting them would create
  * widths that show two menus at once.
  *
- * The number is measured in Chrome at 14px Inter, not guessed. Content
- * width of the row, inside 32px gutters and two 16px gaps:
+ * The number is measured in Chrome, not guessed. What the row holds, with
+ * its two 16px gaps (December 2026, five links at 15px):
  *
- *   signed out        lockup 117 + nav 476 + actions 406 = 1095px
- *   signed in         lockup 117 + nav 476 + actions 416 = 1105px
- *   mid sign-out      the button reads "Signing out…"    = 1147px
+ *   signed out        lockup 110 + nav 455 + actions 240 =  837px
+ *   signed in         lockup 110 + nav 455 + actions 411 = 1008px
+ *   mid sign-out      the button reads "Signing out…"    = 1048px
  *
- * So 1024px is impossible: it would need items dropped, type below 14px or
- * targets below 44px, and the brief forbids all three — the row would wrap
- * onto two lines instead. 1160px is the smallest width that clears every
- * state, leaving 65/55px of slack in the two steady variants and still
- * fitting the transient one. The breakpoint is written as 72.5rem, which is
+ * 1160px is the first width with room for all three between the frame's 48px
+ * gutters, so the row takes the frame's edge at every width and never moves
+ * when somebody signs in. The breakpoint is written as 72.5rem, which is
  * 1160px at the default text size: the row is text, so a visitor who sets a
- * larger default text size gets the menu button until the row fits (at
- * 150 % text the row needs about 1740px; the px breakpoint let it wrap).
+ * larger default text size gets the menu button until the row fits.
  *
- * The row sits on the page's frame (`.frame`, 2026-09-27): the lockup
- * starts on the same edge as every section's content and the last action
- * ends on its mirror — 100px at 1440, 340px at 1920. Below the breakpoint
- * the row is only the lockup and the menu button, so it takes the frame's
- * edge itself (`--edge`: the gutter, 20/32/48px, or the frame's margin once
- * the window is wider than the frame). The menu state is not only a narrow
- * window's: at 150 % text a 1440px window shows it too, and its lockup still
- * starts at 100px, over every section's content. From the breakpoint the
- * gutter is the frame's, but never more than leaves the row 69.5rem (1112px
- * at the default size; the "Signing out…" row measured 1104px in September
- * 2026, with today's six links), and never under 2rem: 32px up to 1176px,
- * easing to 48px by 1208px and following the frame's edge from 1336px. The
- * row never has less room than it had with the old fixed 2rem gutters
- * wherever the longest row fitted. (The base padding is the token rather
- * than `sm:`/`lg:` steps: Tailwind orders an arbitrary breakpoint apart from
- * the named ones, and an `lg:` padding could win over it.)
+ * The row sits on the page's frame (`--edge`, globals.css): the lockup starts
+ * on the same edge as every section's content and the last action ends on its
+ * mirror, 100px at 1440 and 340px at 1920. On the homepage the frame is the
+ * homepage's own column, 216px from the edge at 1920 x 1080, and the footer
+ * follows it too ("The header on the homepage" in globals.css, which also
+ * keeps the row as wide as its words in a low window).
  *
  * The bar is `--header-height` tall, which grows with the visitor's text
  * size (globals.css), so the rem-sized controls and their focus rings stay
@@ -112,7 +99,8 @@ export function SiteHeader() {
    *
    * The trap spans the whole <header>, not just the panel, because the close
    * button lives in the header row — trapping the panel alone would make the
-   * only way out unreachable by keyboard. Elements hidden at this width
+   * only way out unreachable by keyboard — and the deck that stops the music,
+   * which stays above the panel in its corner. Elements hidden at this width
    * (the desktop row) report no offsetParent and are skipped.
    */
   useEffect(() => {
@@ -139,6 +127,7 @@ export function SiteHeader() {
           sibling !== node &&
           sibling instanceof HTMLElement &&
           !sibling.inert &&
+          !sibling.matches("[data-deck]") &&
           // The route announcer is a live region that must keep speaking
           // the page change a menu link triggers.
           !["SCRIPT", "STYLE", "LINK", "TEMPLATE", "NEXT-ROUTE-ANNOUNCER"].includes(
@@ -162,26 +151,16 @@ export function SiteHeader() {
       const header = headerRef.current;
       if (!header) return;
 
-      const focusable = Array.from(
-        header.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR),
-      ).filter((element) => element.offsetParent !== null);
+      // The deck stays in reach too (`data-deck`): music that plays can be stopped from here.
+      const focusable = [header, document.querySelector("[data-deck]")]
+        .flatMap((holder) => Array.from(holder?.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR) ?? []))
+        .filter((element) => element.offsetParent !== null);
       if (focusable.length === 0) return;
 
-      const first = focusable[0];
-      const last = focusable[focusable.length - 1];
-      const active = document.activeElement as HTMLElement | null;
-
-      if (event.shiftKey) {
-        if (active === first || !active || !header.contains(active)) {
-          event.preventDefault();
-          last.focus();
-        }
-        return;
-      }
-      if (active === last || !active || !header.contains(active)) {
-        event.preventDefault();
-        first.focus();
-      }
+      const at = focusable.indexOf(document.activeElement as HTMLElement);
+      const next = event.shiftKey ? (at <= 0 ? focusable.length : at) - 1 : (at + 1) % focusable.length;
+      event.preventDefault();
+      focusable[next].focus();
     };
 
     /** A resize past the breakpoint reveals the desktop row; the panel's own
@@ -220,7 +199,7 @@ export function SiteHeader() {
       className="fixed inset-x-0 top-0 z-50 bg-[var(--background)]/92 backdrop-blur-xl"
     >
       <LightBar className="header-light" />
-      <div className="flex h-[var(--header-height)] w-full items-center justify-between gap-4 px-[var(--edge)] min-[72.5rem]:px-[max(2rem,min(max(var(--gutter),calc((100%_-_var(--frame))_/_2)),calc((100%_-_69.5rem)_/_2)))]">
+      <div className="flex h-[var(--header-height)] w-full items-center justify-between gap-4 px-[var(--edge)]">
         <BrandLockup variant="compact" priority />
 
         <nav className={`${DESKTOP_ROW} items-center gap-0.5`} aria-label="Primary navigation">
@@ -289,7 +268,7 @@ export function SiteHeader() {
            starts under the bar and never covers the Close button's ring. */
         <div
           id="mobile-navigation"
-          className={`fixed inset-x-0 top-[var(--header-height)] z-40 h-[calc(100svh-var(--header-height))] overflow-y-auto bg-[var(--surface)] px-5 py-6 ${MOBILE_ONLY}`}
+          className={`fixed inset-x-0 top-[var(--header-height)] z-40 h-[calc(100svh-var(--header-height))] overflow-y-auto bg-[var(--surface)] px-5 pb-28 pt-6 ${MOBILE_ONLY}`}
         >
           <nav
             className="mx-auto flex w-full max-w-[560px] flex-col"

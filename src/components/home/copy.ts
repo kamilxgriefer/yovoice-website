@@ -11,7 +11,7 @@ export const RULES = {
   age: { title: "16 and over.", body: "YO Voice is for people aged 16 and over.", href: "/terms", action: "Terms" },
   leave: {
     title: "Leave whenever you like.",
-    body: "Delete your account and its data at any time.",
+    body: "Ask us to delete your account at any time. One page says what goes and what stays.",
     href: "/delete-account",
     action: "How to delete an account",
   },

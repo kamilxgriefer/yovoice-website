@@ -1,16 +1,20 @@
 import type { Moment } from "@/lib/pulse";
 
-import { scale, type Track } from "./player-score";
+import { scale, type Song } from "./player-score";
 
 /** Never more than one small sound in this many seconds. */
 export const BETWEEN = 0.25;
 
 /**
  * The small sounds: a message landing, a send, someone joining. Drawn with
- * oscillators in the key of the track, quiet, and gone within a second.
+ * oscillators in the key of the song, quiet, and gone within a second.
  */
-export function createMoments(context: BaseAudioContext, key: Track["key"], out: AudioNode) {
+export function createMoments(context: BaseAudioContext, key: Song["key"], to: AudioNode) {
   const note = scale(key);
+  // About 12 dB under the song: there when you listen for it, never over a word.
+  const out = context.createGain();
+  out.gain.value = 1.5;
+  out.connect(to);
   const air = context.createBuffer(1, context.sampleRate, context.sampleRate);
   const samples = air.getChannelData(0);
   for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;

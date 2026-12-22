@@ -51,8 +51,8 @@ export function SiteFooter() {
       </div>
 
       <div className="border-t border-[var(--border)]">
-        {/* Room under the last row for the motion switch in the corner (sound-deck.tsx). */}
-        <div className="frame flex flex-col gap-3 pt-6 pb-6 max-[92rem]:pb-24 lg:flex-row lg:items-center lg:justify-between">
+        {/* Room under the last row for the deck in the corner (sound-deck.tsx: 104 px high with its margin). */}
+        <div className="frame flex flex-col gap-3 pt-6 pb-6 max-[112rem]:pb-32 lg:flex-row lg:items-center lg:justify-between">
           <p className="text-[15px] text-[var(--text-tertiary)]">© {new Date().getFullYear()} YO Voice. All rights reserved.</p>
           <ul className="flex flex-wrap items-center gap-x-6">
             {socialLinks.map(({ href, label }) => {

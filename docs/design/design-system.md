@@ -67,12 +67,24 @@ its leading theme. These rules are the whole look; every page follows them.
   it never ends in a straight cut: it leaves through the window's right edge,
   and its loose end fades out. The same goes for every glow and blur on the
   site (owner's rule, 2026-12-22): light is shown whole or not at all.
-- **The corner of every page** (`SoundDeck`, in the root layout) holds one
-  motion switch for the whole site. It writes `data-motion="paused"` on
-  `<html>` and tells `src/lib/pulse.ts`; everything that loops listens to one
-  of the two, and no page draws a switch of its own. The music knob and its
-  display of dots appear beside it once the owner's song is in
-  (`MUSIC` in `src/components/sound/music.ts`, `tools/homepage-track.md`).
+- **The corner of every page** (`SoundDeck`, in the root layout; not on the
+  sign-in, account and admin pages) is one small device: the motion switch, a
+  screen of dots, and the knob engraved "Keep playing".
+  - The switch writes `data-motion="paused"` on `<html>` and tells
+    `src/lib/pulse.ts`; everything that loops listens to one of the two, and no
+    page draws a switch of its own.
+  - The knob plays the owner's song, "Talk the Night Through", whole and again,
+    from page to page, and stops it at any moment. Nothing sounds and nothing
+    is fetched before the first press, and nothing is remembered afterwards.
+    Its title runs through the dots once; then a speaker sends a wave on every
+    beat. The screen is also the volume: drag across it, or use the arrow keys.
+  - A page changes only how the song sounds, never its place, through
+    `signals.setScene` and `signals.moment` (`tools/homepage-track.md`).
+  - On phones and tablets (below 64rem, or a window under 30rem high) the
+    switch and the screen tuck away while the visitor scrolls down, and come
+    back on the way up, on touch and on focus. The knob stays, at least 60 px
+    wide and always in the same place. The footer keeps room for the deck
+    under its last row.
 - **The light bar** (`LightBar`) runs along the header's lower edge in the
   kinetic colours and follows the page's pulse.
 - **The link card** (`public/share-card.jpg`) is drawn by

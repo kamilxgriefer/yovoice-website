@@ -1,72 +1,62 @@
 import type { Scene } from "@/lib/pulse";
 
 /**
- * The arithmetic of the player: where the bar lines are and which passage a
- * scene wants. No audio in here, so it can be tested on its own. All times
- * are seconds of the audio clock.
+ * The arithmetic of the player: where the song's beats and bar lines are, and
+ * how each part of a page lets it sound. No audio in here, so it can be tested
+ * on its own. All times are seconds.
  */
 
-/** One looping stretch of the track, cut by tools/prepare-homepage-track.py. */
-export interface Passage {
-  /** Its first beat in the file, and its length: whole bars. */
-  start: number;
-  length: number;
-  bars: number;
-  /** Bars since the song's last eight-bar line where it was cut: 0, or 4. */
-  phase: number;
-  /** The loop jumps back this long before its bar line. */
-  wrap: number;
+/** What tools/prepare-homepage-track.py measured (song.json). */
+export interface Song {
+  /** The address of the MP3, with a mark of its contents. */
+  file: string;
+  title: string;
+  seconds: number;
+  beat: number;
+  /** The first beat of the first bar. */
+  downbeat: number;
+  /** Its first sound: where both channels together pass `level`. */
+  sound: { at: number; level: number };
+  key: { tonic: string; mode: string };
+  /** Brings it to the site's level at the deck's normal volume. */
   gain: number;
 }
 
-export interface Plan {
-  /** Passages played one after the other, round and round. */
-  play: string[];
-  /** On top of the passage's own gain; 1 when missing. */
-  level?: number;
-  /** A soft low-pass in Hz; open when missing. */
-  cut?: number;
+/** How the song sounds in one place. The song itself never changes. */
+export interface Room {
+  /** 1 is the song as it is. */
+  level: number;
+  /** Everything above fades away, in Hz; 20000 is open. */
+  cut: number;
+  /** Decibels more, or less, below 110 Hz. */
+  floor: number;
 }
 
-export interface Track {
-  file: string;
-  bpm: number;
-  /** Seconds. */
-  beat: number;
-  sampleRate: number;
-  /** Where the pulse that measures the decoder's delay stands in the file. */
-  mark: number;
-  /** How much of the file before each passage leads into it. */
-  lead: number;
-  key: { tonic: string; mode: "major" | "minor" };
-  passages: Record<string, Passage>;
-  scenes: Record<Scene, Plan>;
-}
-
-/** The bar lines: one of them, and the length of a beat. */
-export interface Grid {
-  origin: number;
-  beat: number;
-}
-
-/** Something that is playing or about to: a passage that entered at a bar line. */
-export interface Cue {
-  name: string;
-  /** The bar line where it came in. */
-  at: number;
-  /** The bar of the passage that was played first. */
-  entry: number;
-}
-
-/** These start from their first bar: a build and a drop make no sense halfway. */
-const FROM_THE_TOP = new Set(["build", "drop"]);
+export const ROOMS: Record<Scene, Room> = {
+  start: { level: 0.89, cut: 20000, floor: 0 },
+  // The visitor is speaking: the music goes behind a door, until they send.
+  record: { level: 0.8, cut: 620, floor: -2 },
+  chats: { level: 0.89, cut: 20000, floor: 0 },
+  live: { level: 1, cut: 20000, floor: 1.5 },
+  rules: { level: 0.74, cut: 6500, floor: 0 },
+  questions: { level: 0.7, cut: 5600, floor: 0 },
+  get: { level: 1, cut: 20000, floor: 1.5 },
+  page: { level: 0.63, cut: 4600, floor: 0 },
+};
 
 const TINY = 1e-6;
 
-/** The first bar line that is at least `ahead` seconds away. */
-export function nextBar(now: number, { origin, beat }: Grid, ahead: number) {
+/** The first beat (or bar line, with `beats` 4) at least `ahead` seconds away. `zero` is when the song began. */
+export function next(now: number, zero: number, song: Song, beats: number, ahead: number) {
+  const step = song.beat * beats;
+  const first = zero + song.downbeat;
+  return first + Math.ceil((now + ahead - first) / step - TINY) * step;
+}
+
+/** From the song's last sample to its first when it starts over: the bar it ends in, one silent bar, and it goes on in time. */
+export function breath({ seconds, beat, downbeat }: Song) {
   const bar = beat * 4;
-  return origin + Math.max(0, Math.ceil((now + ahead - origin) / bar - TINY)) * bar;
+  return (Math.ceil((seconds - downbeat) / bar - TINY) + 1) * bar - seconds;
 }
 
 /** 1 on the beat, falling until the next one. `beats` counts from any beat. */
@@ -74,45 +64,21 @@ export function fall(beats: number) {
   return Math.exp(-3.2 * (beats - Math.floor(beats)));
 }
 
-/** Which bar of its passage a cue has reached at a bar line. */
-export function barAt(cue: Cue, passage: Passage, at: number, beat: number) {
-  return (cue.entry + Math.round((at - cue.at) / (beat * 4))) % passage.bars;
-}
+/** A straight line through a clock that moves in steps: it follows slowly, and jumps only when the clock did. */
+export class Steady {
+  private offset = 0;
+  private seen = 0;
 
-/** The next time after `now` that a passage comes to its end. */
-export function endAfter(cue: Cue, passage: Passage, now: number, beat: number) {
-  const first = cue.at + (passage.bars - cue.entry) * beat * 4;
-  return first + Math.max(0, Math.ceil((now - first) / passage.length - TINY)) * passage.length;
-}
-
-/**
- * The bar where the next passage comes in. The chords go round in eight bars,
- * so a passage takes over at the bar where the other one stopped and the
- * harmony goes on as if nothing had happened.
- */
-export function entryBar(track: Track, from: Cue, to: string, at: number) {
-  const next = track.passages[to];
-  if (FROM_THE_TOP.has(to)) return 0;
-  const last = track.passages[from.name];
-  const reached = barAt(from, last, at, track.beat) + last.phase - next.phase;
-  return (((reached % 8) + 8) % 8) % next.bars;
-}
-
-/** What a scene wants to hear, given what is playing now. */
-export function wanted(plan: Plan, playing: string | null) {
-  // Already in one of its passages: nothing has to change.
-  return playing !== null && plan.play.includes(playing) ? playing : plan.play[0];
-}
-
-/** What follows when a passage has been played to its end, or null to loop it. */
-export function following(plan: Plan, playing: string) {
-  if (plan.play.length < 2) return null;
-  const next = plan.play[(plan.play.indexOf(playing) + 1) % plan.play.length];
-  return next === playing ? null : next;
+  at(time: number, reading: number) {
+    const off = reading - time - this.offset;
+    if (Math.abs(off) > 0.06) this.seen = 0;
+    this.offset += off * Math.max(0.02, 1 / ++this.seen);
+    return time + this.offset;
+  }
 }
 
 /** The notes for the small sounds: a five-note scale, safe over any chord of the key. */
-export function scale({ tonic, mode }: Track["key"]) {
+export function scale({ tonic, mode }: Song["key"]) {
   const names = ["C", "C#", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"];
   const place = Math.max(0, names.indexOf(tonic));
   const root = 60 + (place > 6 ? place - 12 : place);

@@ -133,10 +133,13 @@ uniform float uPixels;           // device pixels per CSS pixel
 uniform vec4 uHole[${HOLES}];        // centre and half size of a place a part has left
 uniform vec3 uFill[${HOLES}];        // how empty, and the two columns its ground comes from
 uniform float uHolesIn;          // 1 when the parts have left the screen inside the circle
+uniform vec2 uGap;               // rows of tA that are left out: from where on, and how many
 uniform float uPress;
 uniform vec2 uButton;
 const vec2 ASPECT = vec2(1., ${f(2532 / 1170)});
 vec3 app(sampler2D t, vec2 uv) { return texture(t, uv, -.75).rgb; }
+// Both are read everywhere, so the pictures stay sharp where one becomes the other.
+vec3 shownA(vec2 uv) { return uGap.y > 0. ? mix(app(tA, uv), app(tA, uv + vec2(0., uGap.y)), smoothstep(uGap.x, uGap.x + .025, uv.y)) : app(tA, uv); }
 void main() {
   vec3 n = normalize(vN), v = normalize(vV);
   vec2 p = vP.xy, half_ = vec2(${f(BODY.screenWidth / 2)}, ${f(BODY.screenHeight / 2)});
@@ -152,7 +155,7 @@ void main() {
 
   // Rows of a picture start at the top, so v runs down.
   vec2 uv = vec2(p.x, -p.y) / (half_ * 2.) + .5;
-  vec3 a = app(tA, uv);
+  vec3 a = shownA(uv);
   float kept = 1.;               // how much of this point shows the screen the parts have left
   // The circle that opens the colour field behind the phone also changes the
   // screen: both are measured in the viewport's pixels.
@@ -174,7 +177,7 @@ void main() {
     vec2 left = vec2(uFill[i].y, uv.y), right = vec2(uFill[i].z, uv.y);
     float across = smoothstep(uHole[i].x - uHole[i].z, uHole[i].x + uHole[i].z, uv.x);
     vec3 ground = uHolesIn > .5 ? mix(texture(tB, left, 2.5).rgb, texture(tB, right, 2.5).rgb, across)
-      : mix(texture(tA, left, 2.5).rgb, texture(tA, right, 2.5).rgb, across);
+      : mix(texture(tA, left + vec2(0., uGap.y), 2.5).rgb, texture(tA, right + vec2(0., uGap.y), 2.5).rgb, across);
     a = mix(a, ground, kept * uFill[i].x * smoothstep(.014, -.010, away));
   }
   // Pressed: the button answers with light.

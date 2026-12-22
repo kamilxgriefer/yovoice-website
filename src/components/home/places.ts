@@ -26,6 +26,12 @@ export const STANDS = {
   chats: both<Stand>({ x: 350, y: 326, h: 1458, rx: 1, ry: -5, rz: 0.6 }, { x: 0, y: 641, h: 629, rx: 1, ry: -5, rz: 0.6 }),
   live: both<Stand>({ x: 212, y: 758, h: 756, rx: 3, ry: -3, rz: 0.4 }, { x: 0, y: 600, h: 603, rx: 3, ry: -3, rz: 0.4 }),
   get: both<Stand>({ x: 196, y: 930, h: 828, rx: 4, ry: -14, rz: -2.5 }, { x: 0, y: 640, h: 591, rx: 4, ry: -12, rz: -2.2 }),
+  // The five types of Server: the phone steps aside, once to each side, for the part it shows.
+  friends: both<Stand>({ x: 40, y: 768, h: 776, rx: 4, ry: 15, rz: 1.8 }, { x: -10, y: 600, h: 603, rx: 4, ry: 12, rz: 1.6 }),
+  community: both<Stand>({ x: 356, y: 768, h: 776, rx: 3, ry: -15, rz: -1.8 }, { x: 10, y: 600, h: 603, rx: 3, ry: -12, rz: -1.6 }),
+  podcast: both<Stand>({ x: 40, y: 768, h: 776, rx: 4, ry: 13, rz: -1.6 }, { x: -10, y: 600, h: 603, rx: 4, ry: 10, rz: -1.4 }),
+  family: both<Stand>({ x: 356, y: 768, h: 776, rx: 3, ry: -13, rz: 1.6 }, { x: 10, y: 600, h: 603, rx: 3, ry: -10, rz: 1.4 }),
+  company: both<Stand>({ x: 40, y: 768, h: 776, rx: 4, ry: 15, rz: 1.8 }, { x: -10, y: 600, h: 603, rx: 4, ry: 12, rz: 1.6 }),
 } as const;
 export type StandName = keyof typeof STANDS;
 
@@ -40,7 +46,7 @@ export const PLACES = {
   sayTwo: both<Place>([620, 597, 1.72, 0], [175, 634, 1.04, 0]),
   typing: both<Place>([620, 666, 1.72, 0], [175, 677, 1.04, 0]),
   loud: both<Place>([384, 711, 2.3, -3.2], [0, 700, 1.52, -1.6]),
-  loudStamp: both<Place>([222, 818, 1.5, -3.2], [-94, 763, 1.12, -1.6]),
+  loudStamp: both<Place>([286, 814, 1.5, -3.2], [-94, 763, 1.12, -1.6]),
   loudMia: both<Place>([124, 782, 1.8, 0], [-160, 738, 1, 0]),
 
   // Press. Say it. Send.
@@ -48,15 +54,22 @@ export const PLACES = {
   capsule: both<Place>([300, 722, 1.88, -2.2], [0, 712, 0.985, -2.2]),
 
   // One thread per person.
-  sent: both<Place>([420, 350, 2.2, -1.6], [52, 640, 1.12, -1.6]),
-  reply: both<Place>([192, 510, 2.62, 2], [-63, 716, 1.08, 2]),
-  miaAnswers: both<Place>([-76, 684, 2.8], [-139, 784, 1.3]),
+  sent: both<Place>([420, 350, 2.2, -1.6], [52, 560, 1.12, -1.6]),
+  reply: both<Place>([192, 510, 2.62, 2], [-66, 622, 1.03, 2]),
+  miaAnswers: both<Place>([-76, 684, 2.8], [-139, 712, 1.3]),
 
   // Drop in live.
   you: both<Place>([-51, 548, 2.35], [-149, 466, 1.16]),
   adaLive: both<Place>([564, 440, 2.35], [149, 442, 1.16]),
   miaLive: both<Place>([-160, 754, 2.35], [-151, 600, 1.16]),
   simonLive: both<Place>([472, 656, 2.35], [151, 586, 1.16]),
+
+  // The five types: one large part of each room, beside the phone.
+  friends: both<Place>([396, 636, 1.62, 2.4], [6, 652, 1.13, 1.6]),
+  community: both<Place>([52, 632, 1.62, -2.4], [-6, 602, 1.13, -1.6]),
+  podcast: both<Place>([396, 646, 1.62, -2], [6, 662, 1.13, -1.4]),
+  family: both<Place>([52, 640, 1.62, 2], [-6, 650, 1.13, 1.4]),
+  company: both<Place>([396, 660, 1.62, -1.8], [6, 668, 1.13, -1.2]),
 } as const;
 export type PlaceName = keyof typeof PLACES;
 
@@ -94,7 +107,19 @@ export const ON_SCREEN = {
     [315 / 1170, 1234 / 2532],
     [855 / 1170, 1234 / 2532],
   ],
+  /** Where each type's part comes from. */
+  friends: [0.5, 0.757],
+  community: [0.5, 0.23],
+  podcast: [0.5, 0.73],
+  family: [0.5, 0.476],
+  company: [0.5, 0.757],
 } as const satisfies Record<string, unknown>;
+
+/**
+ * On a phone the thread is seen from Mia's name on: this share of the capture,
+ * empty rows above the first message, is left out from this row on.
+ */
+export const THREAD_GAP = { from: 0.185, share: 0.155 } as const;
 
 /**
  * The places on the screen that are empty while their parts stand outside the
@@ -120,6 +145,11 @@ export const LEFT_BEHIND = {
     { u: 315 / 1170, v: 0.511, w: 0.105, h: 0.068, from: 0.07, to: 0.4 },
     { u: 855 / 1170, v: 0.511, w: 0.105, h: 0.068, from: 0.6, to: 0.9 },
   ],
+  friends: [{ u: 0.5, v: 0.757, w: 0.475, h: 0.1, from: 0.012, to: 0.988 }],
+  community: [{ u: 0.5, v: 0.2315, w: 0.385, h: 0.1, from: 0.02, to: 0.98 }],
+  podcast: [{ u: 0.5, v: 0.722, w: 0.475, h: 0.11, from: 0.012, to: 0.988 }],
+  family: [{ u: 0.5, v: 0.478, w: 0.5, h: 0.19, from: 0.004, to: 0.996 }],
+  company: [{ u: 0.5, v: 0.757, w: 0.475, h: 0.11, from: 0.012, to: 0.988 }],
 } as const;
 
 const DEG = Math.PI / 180;

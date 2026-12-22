@@ -7,6 +7,8 @@ import { QUESTIONS, RULES, SERVER_FIELDS } from "../src/components/home/copy.ts"
 import { STANDS } from "../src/components/home/places.ts";
 import { LIGHT_STOPS } from "../src/components/home/scene/light.ts";
 import { HOW_IT_WORKS_STEPS } from "../src/components/sections/how-it-works-copy.ts";
+import { siteConfig } from "../src/config/site.ts";
+import { SELF_SERVICE_DELETION_LIVE } from "../src/content/account-deletion.ts";
 import { serverTemplates } from "../src/content/server-templates.ts";
 
 /**
@@ -93,7 +95,7 @@ test("the headline is one sentence for a reader, whatever its letters do", async
 test("the ways in go where they say, and what is available is said once", async () => {
   const page = await read(PAGE);
   assert.match(page, /<Link href=\{APP_ENTRY_PATH\}[^>]*>\s*Open YO Voice\s*<\/Link>/);
-  assert.match(page, /<Link href="\/download"[^>]*>\s*Get it on your phone\s*<\/Link>/);
+  assert.match(page, /<Link href="\/download"[^>]*>\s*Use it on your phone\s*<\/Link>/);
   assert.equal(page.match(/<Actions \/>/g)?.length, 2, "the actions stand in the first and the last scene");
   assert.equal(page.match(/In your browser today\. Phone apps in testing\./g)?.length, 1);
   assert.equal(page.match(/Screens show sample people\./g)?.length, 1);
@@ -135,23 +137,107 @@ test("the six answers are the FAQ's own, and the rules lead to their documents",
   assert.ok(age && RULES.age.title.startsWith(age) && RULES.age.body.includes(age), "the age is the Terms' age");
 });
 
+/** The files a visitor reads the homepage's words from. */
+const WORDS = [
+  "src/app/page.tsx",
+  PAGE,
+  `${HOME}/copy.ts`,
+  `${HOME}/parts.tsx`,
+  `${HOME}/server-parts.tsx`,
+  "src/components/sections/how-it-works-copy.ts",
+  "src/components/layout/site-header.tsx",
+  "src/components/layout/site-footer.tsx",
+  "src/config/site.ts",
+];
+const words = () => Promise.all(WORDS.map(async (file) => [file, withoutComments(await read(file))] as const));
+
+test("nothing that left the app in 1.0 is sold here, and nothing planned is promised", async () => {
+  const retired = /\b(?:Premium|Achievements?|Reels?|Yeels?|Creators?|Creator Studio|Clubs?)\b/;
+  const routes = /["'`]\/(?:premium|achievements|community|features|clubs)\b/;
+  // App ADR-268, stages 2 to 6.
+  const planned =
+    /play all|listen to (?:them )?all|one after another|in a row|transcri|text under|read (?:it|them) instead|question of the day|weekly recap|voice greeting/i;
+  for (const [file, source] of await words()) {
+    assert.doesNotMatch(source, retired, `${file} names a surface that left the app`);
+    assert.doesNotMatch(source, routes, `${file} links to a retired surface`);
+    assert.doesNotMatch(source, planned, `${file} promises planned work as if it shipped`);
+  }
+});
+
+test("no claim the product cannot keep", async () => {
+  const claims = {
+    "a store that does not have the app": /\b(?:App Store|Google Play|Play Store|TestFlight)\b/i,
+    "how many people use it": /\b\d[\d,. ]*(?:k|m|million|thousand)?\+? (?:users|people (?:use|trust|talk)|members|downloads|listeners)\b|\b(?:millions|thousands|hundreds) of\b|\btrusted by\b/i,
+    encryption: /\bencrypt|\bend-to-end\b|\bE2EE?\b|\bprivate by design\b/i,
+    "a quality nobody measured": /\bstudio[- ](?:quality|grade|sound)\b|\b(?:HD|lossless|crystal[- ]clear)\b/i,
+    "what other people say": /\btestimonial|\bstars?\b.*\breview|\baward/i,
+  };
+  for (const [file, source] of await words()) {
+    for (const [claim, pattern] of Object.entries(claims)) assert.doesNotMatch(source, pattern, `${file} claims ${claim}`);
+  }
+});
+
+test("what the homepage says about leaving is what happens today", () => {
+  // Until the switch is on, a person handles the request (src/content/account-deletion.ts).
+  if (!SELF_SERVICE_DELETION_LIVE) assert.match(RULES.leave.body, /^Ask us to delete your account at any time\./);
+  assert.equal(RULES.leave.href, "/delete-account");
+});
+
+test("every link of the header and the footer has a page, or an address of ours", async () => {
+  const footer = await read("src/components/layout/site-footer.tsx");
+  const links = [...siteConfig.navigation.map(({ href }) => href as string), ...[...footer.matchAll(/\["[^"]+","(\/[^"]*)"\]/g)].map((match) => match[1])];
+  assert.ok(links.length > 15);
+  for (const link of links) {
+    const [route, mark] = link.split("#");
+    const file = route === "/" ? "src/app/page.tsx" : `src/app/(marketing)${route}/page.tsx`;
+    await assert.doesNotReject(access(file), `${link} leads nowhere`);
+    if (mark) assert.ok(SECTIONS.includes(mark), `${link}: the homepage has no #${mark}`);
+  }
+});
+
+test("a search engine and a keyboard get what they need", async () => {
+  const [page, layout, css] = await Promise.all([read("src/app/page.tsx"), read("src/app/layout.tsx"), read("src/app/globals.css")]);
+  const description = page.match(/description:\s*"([^"]+)"/)![1];
+  assert.ok(description.length > 60 && description.length <= 200, `${description.length} characters`);
+  assert.match(layout, /type="application\/ld\+json"[\s\S]*"@type": "Organization"/);
+  assert.match(layout, /href="#main-content"/);
+  assert.match(css, /:focus-visible \{[^}]*outline: (?!none|0)/);
+  // What takes the focus lands neither under the header nor under the deck.
+  assert.match(css, /html \{ scroll-padding-top: calc\(var\(--header-height\) \+ 16px\); scroll-padding-bottom: 7\.5rem;/);
+  for (const [file, source] of await homeOnly()) assert.doesNotMatch(withoutComments(source), /outline: (?:none|0)\b/, file);
+});
+
+test("every age on the homepage is the Terms' age", async () => {
+  const age = (await read("src/app/(marketing)/terms/page.tsx")).match(/at least (\d+) years old/)?.[1];
+  assert.ok(age, "the Terms state a minimum age");
+  for (const [file, source] of await words()) {
+    for (const match of source.matchAll(/\b(\d{2})\+|\b(?:aged?|over|from) (\d{2})\b|\b(\d{2}) years\b|\b(\d{2}) and over\b/gi)) {
+      assert.equal(match.slice(1).find(Boolean), age, file);
+    }
+  }
+});
+
 // ------------------------------------------------------------------ the pictures
 
 test("every screen is a current capture that exists, and the still phones are baked from them", async () => {
-  const names = [...(await read(`${HOME}/scene/textures.ts`)).match(/const SCREENS = \[([^\]]+)\]/)![1].matchAll(/"([^"]+)"/g)].map((match) => match[1]);
-  assert.ok(names.length >= 10);
-  const captures = names.map((name) => `public${CAPTURES}${name}-phone.webp`);
-  for (const file of captures) await access(file);
+  // They are imported: the address of a picture is made from its contents, so no cache can show an older cut of it.
+  const imported = (source: string) => [...source.matchAll(/^import (\w+) from "@\/\.\.\/public([^"]+\.webp)";$/gm)].map(([, name, file]) => ({ name, file: `public${file}` }));
+  const captures = imported(await read(`${HOME}/scene/textures.ts`));
+  assert.ok(captures.length >= 10);
+  for (const { file } of captures) assert.ok(file.startsWith(`public${CAPTURES}`) && (await stat(file)).size > 0, file);
 
   // Two drawings of every phone the page shows; `node tools/bake-home-phones.mjs` makes them.
   const page = await read(PAGE);
-  const phones = [...new Set([...page.matchAll(/<StillPhone name="([^"]+)"(?! picture)/g)].map((match) => match[1]))];
-  assert.deepEqual(phones, Object.keys(STANDS));
-  for (const name of [...phones, ...serverTemplates.map(({ id }) => `server-${id}`)]) {
-    for (const form of ["", "-narrow"]) {
-      const { size } = await stat(`public${CAPTURES}home-${name}${form}.webp`);
-      assert.ok(size > 10_000 && size < 400_000, `home-${name}${form}.webp is ${size} bytes`);
-    }
+  const types = serverTemplates.map(({ id }) => id);
+  const phones = [...new Set([...page.matchAll(/<StillPhone name="([^"]+)"/g)].map((match) => match[1]))];
+  assert.match(page, /<StillPhone name=\{id\} \/>/);
+  assert.deepEqual([...phones, ...types].sort(), Object.keys(STANDS).sort());
+  const baked = imported(await read(`${HOME}/pictures.ts`)).map(({ file }) => file);
+  const wanted = Object.keys(STANDS).flatMap((stand) => ["", "-narrow"].map((form) => `public${CAPTURES}home-${(types as string[]).includes(stand) ? "server-" : ""}${stand}${form}.webp`));
+  assert.deepEqual([...baked].sort(), wanted.sort());
+  for (const file of baked) {
+    const { size } = await stat(file);
+    assert.ok(size > 10_000 && size < 400_000, `${file} is ${size} bytes`);
   }
   // The page, the stylesheet and the script agree on how much air a picture has.
   const numbers = ["ACROSS", "DOWN"].map((name) => Number(page.match(new RegExp(`const ${name} = ([\\d.]+);`))?.[1]));
@@ -199,6 +285,23 @@ test("the still page hides nothing: only the moving one takes parts away", async
   }
 });
 
+test("the moving page keeps every word for whoever reads with the ears", async () => {
+  const css = withoutComments(await read(CSS));
+  const live = css.slice(css.indexOf(".home[data-live] {"), css.indexOf("@keyframes press"));
+  // A colour that is not open is shut and hidden; the words in it are not.
+  assert.match(live, /\.hot, \.cyan, \.type, \.closing \{ clip-path: circle\(0\); visibility: hidden; \}/);
+  assert.match(live, /\.hot > \[data-words\], \.cyan > \[data-words\], \.type \.drop \{ visibility: visible; \}/);
+  const hidden = [...live.matchAll(/([^{};]+)\{[^{}]*(?:visibility: hidden|display: none)/g)].map((match) => match[1].trim());
+  assert.deepEqual(hidden, [".rimCool, .rimHot, .rimPale, .hot, .cyan, .type, .closing", ".part", ".device, .typePhone, .stillRibbon"]);
+  const elements = await read(`${HOME}/scene/elements.ts`);
+  // Shut again means shut: otherwise those words would stand in the colour before them.
+  assert.match(elements, /none\(\) \{[\s\S]{0,320}write\(this\.node, "clipPath", ""\);\s*write\(this\.node, "visibility", "hidden"\);/);
+  const show = elements.slice(elements.indexOf("export class Words"), elements.indexOf("export class Hop"));
+  assert.doesNotMatch(show, /visibility|display|aria-hidden|inert/, "words out of sight are only transparent");
+  // The copies the scene draws are for the eye alone.
+  assert.match(await read(`${HOME}/scene/acts/get.ts`), /inked\.inert = true;/);
+});
+
 test("the scene starts only where it may", async () => {
   const stage = await read(STAGE);
   assert.match(stage, /const CALM = "\(prefers-reduced-motion: reduce\)";/);
@@ -207,7 +310,7 @@ test("the scene starts only where it may", async () => {
   assert.match(stage, /if \(gone \|\| !mayMove\(\)\) \{\s*director\.stop\(\);/);
   // After the first paint, and only where both versions look the same.
   assert.match(stage, /requestIdleCallback\(start, \{ timeout: \d+ \}\)/);
-  assert.match(stage, /const place = landing\(root, restored\);\s*if \(!place\) return;/);
+  assert.match(stage, /const place = landing\(root, back && [^;]+\);\s*if \(!place\) return;\s*\/\/[^\n]*\n\s*if \(asked !== place\.s && !waiting\.ready\(place\.s\)\)/);
   // Without WebGL 2 the still page stays.
   assert.match(stage, /catch \{[\s\S]{0,140}failed = true;/);
 });
@@ -229,7 +332,10 @@ test("one loop, which sleeps when nobody can see it or nothing moves", async () 
   const loops = (await homeOnly()).filter(([file, source]) => file.startsWith(`${HOME}/scene/`) && source.includes("requestAnimationFrame("));
   assert.deepEqual(loops.map(([file]) => file), [DIRECTOR]);
   const director = await read(DIRECTOR);
-  assert.match(director, /if \(document\.hidden\) return;/);
+  assert.match(director, /if \(!this\.running \|\| document\.hidden\) return;/);
+  // One request at a time, and none after `stop`: a frame drawn then would move the still page.
+  assert.match(director, /if \(this\.running && !this\.request\) \{/);
+  assert.match(director, /stop\(\) \{\s*this\.running = false;\s*cancelAnimationFrame\(this\.request\);/);
   assert.match(director, /const covered = y >= this\.tops\.rules && y \+ page\.height <= this\.tops\.get;/);
   assert.match(director, /if \(paused && place === this\.drew && !this\.engine\.dirty\) \{/);
   assert.match(director, /const SHARPNESS = \[1\.75, 1\.25, 1\];/);
@@ -260,6 +366,18 @@ test("the light on the phone's edge is the light of the header", async () => {
   assert.deepEqual(LIGHT_STOPS.slice(1, -1).map(([hex, at]) => [hex, at]), stops);
 });
 
+test("the page dances to whatever plays: the beat is measured, not written down", async () => {
+  const [voice, director, elements] = await Promise.all([read(`${HOME}/scene/voice.ts`), read(DIRECTOR), read(`${HOME}/scene/elements.ts`)]);
+  assert.match(voice, /this\.music = pulse\.on && !paused;/);
+  assert.match(voice, /this\.gap \+= \(this\.since - this\.gap\)/);
+  // The light goes round the phone once a bar.
+  assert.match(director, /voice\.music \? dt \/ \(4 \* voice\.gap\)/);
+  // Without music there is no beat, and a headline without a beat has no transform left on it.
+  assert.match(voice, /if \(!this\.music\) \{\s*this\.beat = 0;/);
+  assert.match(elements, /node\.style\.transform = next \? `[^`]+` : "";/);
+  for (const act of ["record", "chats", "servers", "get"]) assert.match(await read(`${HOME}/scene/acts/${act}.ts`), /this\.hop\.draw\(/, act);
+});
+
 test("the scene and the sound meet only in src/lib/pulse.ts, and nothing listens", async () => {
   const sources = await homeOnly();
   for (const [file, source] of sources) {
@@ -284,5 +402,9 @@ test("the header has no ground at the top, a dark one after it, and stays solid 
   const block = css.slice(css.indexOf("/* The header on the homepage"));
   // Every rule for it stands under the scripting query.
   assert.ok(block.indexOf("@media (scripting: enabled) {") < block.indexOf("header[data-home="));
-  assert.doesNotMatch(css.slice(0, css.indexOf("/* The header on the homepage")), /header\[data-home/);
+  // Before that block only the column knows the page: header, headlines and footer stand on one left edge.
+  const before = css.slice(0, css.indexOf("/* The header on the homepage"));
+  assert.deepEqual(before.match(/[^\n]*header\[data-home[^\n]*/g), [":root:has(header[data-home]) { --frame: var(--home-frame); }"]);
+  assert.match(header, /px-\[var\(--edge\)\]/);
+  assert.match(await read(CSS), /--cw: min\(100cqw - 2 \* var\(--gutter\), var\(--home-frame\)\);/);
 });

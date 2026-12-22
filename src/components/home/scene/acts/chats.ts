@@ -1,16 +1,14 @@
-import { Bars, type Finder, type Part, type Words } from "../elements";
-import type { Point } from "../engine";
-import { back, in2, inOut, inOut5, lerp, seg, spring } from "../math";
+import { Bars, Hop, type Finder, type Part, type Words } from "../elements";
+import { back, in2, inOut, inOut5, lerp, out3, seg, spring } from "../math";
 import type { Act, Cue, Now, Page } from "../page";
-import { LEFT_BEHIND, ON_SCREEN } from "../../places";
-import { floating, hanging } from "./record";
+import { LEFT_BEHIND, ON_SCREEN, THREAD_GAP } from "../../places";
+import { AWAY, CLOSES, FILLS, floating, hanging } from "./record";
 
 /**
  * One thread per person: the message docks in the conversation, Mia hears it
  * and answers, and her ring is where the next colour opens (`c`, in screens
  * from the place where the message has docked).
  */
-const CLOSES = [-0.72, -0.32] as const;
 const DOCKS = [-0.28, 0] as const;
 const HEARD = [0.02, 0.4] as const;
 const ANSWERS = [0.24, 0.52] as const;
@@ -18,6 +16,7 @@ const LEAVES = [1, 1.36] as const;
 
 export class ChatsAct implements Act {
   private readonly words: Words;
+  private readonly hop: Hop;
   private readonly sent: Part;
   private readonly reply: Part;
   private readonly mia: Part;
@@ -27,6 +26,7 @@ export class ChatsAct implements Act {
 
   constructor(find: Finder) {
     this.words = find.words("chats");
+    this.hop = new Hop([...this.words.node.querySelectorAll<HTMLElement>("h2 span")]);
     this.sent = find.part("sent");
     this.reply = find.part("reply");
     this.mia = find.part("miaAnswers");
@@ -40,6 +40,7 @@ export class ChatsAct implements Act {
 
   release() {
     this.words.release();
+    this.hop.release();
   }
 
   draw(now: Now, cue: Cue) {
@@ -48,8 +49,10 @@ export class ChatsAct implements Act {
     const { k, width, height, narrow } = page;
     // Behind the hot field from the moment it covers the window, so the closing field uncovers it.
     this.words.show(s > page.at.record && l < -0.3 ? 1 : 0);
+    // Its two lines take turns.
+    this.hop.draw((i) => (c > CLOSES[0] && l < -0.3 ? voice.turn(i, 2) : 0));
     cue("reply", c > ANSWERS[0] + 0.05);
-    if (c < CLOSES[0] || c > LEAVES[1]) {
+    if (c < FILLS[0] || c > LEAVES[1]) {
       for (const part of [sent, reply, mia]) part.hide();
       return;
     }
@@ -59,11 +62,11 @@ export class ChatsAct implements Act {
     const from = floating(page);
     const large = hanging(page);
     if (c < CLOSES[1]) {
-      // The field is still the bubble: only what is written on it shows, growing with it.
+      // The field is the message, as large as the page: only what is written on it shows, in full ink.
       const q = inOut5(seg(c, ...CLOSES));
       const w = lerp(width, 227 * from.unit, q);
       sent.node.toggleAttribute("data-bare", true);
-      sent.set(lerp(width / 2, from.x, q), lerp(page.visible / 2, from.y, q), (w / (227 * from.unit)) * large, seg(c, -0.64, -0.5), 0);
+      sent.set(lerp(width / 2, from.x, q), lerp(page.visible / 2, from.y, q), (w / (227 * from.unit)) * large, seg(c, ...FILLS), 0);
     } else {
       sent.node.toggleAttribute("data-bare", false);
       sent.set(
@@ -75,17 +78,20 @@ export class ChatsAct implements Act {
       );
     }
     // While the message is outside, its place in the thread is empty; so is Mia's, with her time stamp, once she answers.
-    if (l < -0.42) {
+    if (c > AWAY && l < -0.42) {
       const answered = seg(c, ANSWERS[0], ANSWERS[0] + 0.05);
       frame.holes = LEFT_BEHIND.chats.map((hole, i) => ({ ...hole, empty: i ? answered : 1 }));
     }
     const played = seg(c, ...HEARD);
-    this.sentBars.stretch((i) => 0.7 + 0.5 * voice.at(i * (voice.music ? 0.035 : 0.19), 1.2) * (voice.music || (played > 0 && played < 1) ? 1 : 0.35));
-    this.sentBars.play(played);
+    const talks = voice.music || c < CLOSES[1] || (played > 0 && played < 1) ? 1 : 0.35;
+    // As large as the page it is loudest; it winds back while it flies into the thread, and there Mia hears it.
+    const loud = lerp(narrow ? 3.4 : 1.7, 1, inOut5(seg(c, ...CLOSES))) * out3(seg(c, FILLS[0], FILLS[1] + 0.04));
+    this.sentBars.stretch((i) => loud * (0.7 + 0.5 * voice.at(i * (voice.music ? 0.035 : 0.19), 1.2) * talks));
+    this.sentBars.play(c < 0 ? 1 - dock : played);
 
     // Mia has listened. She answers.
     const out = back(seg(c, ...ANSWERS), 1.25);
-    const [hx, hy] = engine.project(...(ON_SCREEN.reply as Point));
+    const [hx, hy] = engine.project(ON_SCREEN.reply[0], ON_SCREEN.reply[1] - (narrow ? THREAD_GAP.share : 0));
     if (c > ANSWERS[0]) {
       reply.set(
         lerp(hx, reply.x, out) - in2(gone) * width * 1.05,

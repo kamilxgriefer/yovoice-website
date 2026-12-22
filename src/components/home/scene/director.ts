@@ -2,8 +2,8 @@ import { signals, type Moment } from "@/lib/pulse";
 
 import { ChatsAct } from "./acts/chats";
 import { GetAct } from "./acts/get";
-import { RecordAct } from "./acts/record";
-import { FIRST_TYPE, ServersAct, TYPE_EVERY } from "./acts/servers";
+import { AWAY, RecordAct } from "./acts/record";
+import { ServersAct, TYPES, typeAt } from "./acts/servers";
 import { StartAct } from "./acts/start";
 import { Finder } from "./elements";
 import { SceneEngine, type SceneFrame } from "./engine";
@@ -13,6 +13,7 @@ import { px, py, type Act, type Now, type Page } from "./page";
 import { nearer, pathOfThePhone, risingPhone, standing } from "./poses";
 import { ribbon } from "./ribbons";
 import type { ScreenName } from "./textures";
+import { THREAD_GAP } from "../places";
 import { Voice } from "./voice";
 
 /** Sharpness steps down when frames take too long; after the last one the ribbon goes too. */
@@ -20,10 +21,27 @@ const SHARPNESS = [1.75, 1.25, 1];
 const SLOW_FRAME = 1000 / 42;
 /** The light of the header's strip passes once every 3.2 seconds. Here it goes round the phone. */
 const LAP = 3.2;
-const BAR = 1.9355;
 const LIGHT_AT_REST = 0.3;
-const TYPES: readonly ScreenName[] = ["server-friends", "server-community", "server-podcast", "server-family", "server-company"];
 const typeScreen = (index: number) => TYPES[Math.max(0, Math.min(TYPES.length - 1, index))];
+
+/** The screens a place in the scroll needs, and the next ones. */
+function screensAt(s: number, { record, chats, servers, end }: Page["at"]): ScreenName[] {
+  if (s < record - 0.6) return ["start", "mic", "record"];
+  if (s < chats - 0.9) return ["mic", "record", "thread", "start"];
+  if (s < servers - 0.6) return ["record", "thread", "live"];
+  if (s < servers + 0.4) return ["thread", "live", typeScreen(0)];
+  if (s < end + 0.2) {
+    const i = typeAt(s - servers);
+    return [...new Set<ScreenName>([i < 1 ? "live" : typeScreen(i - 1), typeScreen(i), typeScreen(i + 1)])];
+  }
+  return [typeScreen(4), "start"];
+}
+/** Where the scenes stand, from the stylesheet: known before the page is taken over. */
+function placesOf(root: HTMLElement): Page["at"] {
+  const style = getComputedStyle(root);
+  const [record, chats, servers, show] = ["--at-how-it-works", "--at-chats", "--at-servers", "--show"].map((name) => Number.parseFloat(style.getPropertyValue(name)));
+  return { record, chats, servers, end: show - 1 };
+}
 
 /**
  * Runs the moving page. One loop: read the scroll, work out where everything
@@ -43,6 +61,8 @@ export class Director {
   private tops = { rules: 0, get: 0, end: 0 };
 
   private request = 0;
+  /** Only between `start` and `stop` may anything be drawn. */
+  private running = false;
   private last = 0;
   private time = 0;
   private s = 0;
@@ -70,13 +90,30 @@ export class Director {
     };
   }
 
-  /** Everything heavy happens here, while the still page is on screen. */
-  static async create(root: HTMLElement, canvas: HTMLCanvasElement): Promise<Director> {
+  /** Everything heavy happens here, while the still page is on screen. `s` is where the visitor will be, in screens. */
+  static async create(root: HTMLElement, canvas: HTMLCanvasElement, s: number): Promise<Director> {
     const small = innerWidth < 1000;
     // A plain screen gets a little more than one pixel per pixel; a dense one never more than 1.75.
     const cap = Math.min(SHARPNESS[0], Math.max(devicePixelRatio, innerWidth > 2000 ? 1 : 1.5));
-    const engine = await SceneEngine.create(canvas, { dpr: cap, captureWidth: small ? 828 : 1170, first: "start" });
-    return new Director(root, engine, cap);
+    const engine = await SceneEngine.create(canvas, { dpr: cap, captureWidth: small ? 828 : 1170, first: screensAt(s, placesOf(root))[0] });
+    const director = new Director(root, engine, cap);
+    await director.prepare(s);
+    return director;
+  }
+
+  /** Whether the phone can show what belongs to this place. */
+  ready(s: number) {
+    return this.needed(s).every((name) => this.engine.screens.get(name));
+  }
+  /** Fetches it. A picture that does not come leaves the one before it on the phone. */
+  async prepare(s: number) {
+    this.engine.screens.keep(screensAt(s, placesOf(this.root)));
+    await Promise.allSettled(this.needed(s).map((name) => this.engine.screens.load(name)));
+  }
+  /** At the top one picture is enough to begin with; further down the story it may be any of them. */
+  private needed(s: number) {
+    const names = screensAt(s, placesOf(this.root));
+    return s < 0.2 ? names.slice(0, 1) : names;
   }
 
   /** Takes the page over. The caller has pinned the layers (`data-live`) just before. */
@@ -89,10 +126,13 @@ export class Director {
     addEventListener("scroll", this.wake, { passive: true });
     document.addEventListener("visibilitychange", this.wake);
     if (matchMedia("(hover: hover)").matches) addEventListener("pointermove", this.lean, { passive: true });
+    // The first picture now, in the same task as the change of the page; from here on one loop.
+    this.running = true;
     this.frame(performance.now());
   }
 
   stop() {
+    this.running = false;
     cancelAnimationFrame(this.request);
     this.request = 0;
     removeEventListener("scroll", this.wake);
@@ -105,7 +145,7 @@ export class Director {
 
   /** Something changed (the scroll, the size, the pause switch): draw again. */
   readonly wake = () => {
-    if (!this.request) {
+    if (this.running && !this.request) {
       this.last = 0;
       this.request = requestAnimationFrame(this.frame);
     }
@@ -159,6 +199,13 @@ export class Director {
     this.tops = { rules: top('[data-flow="rules"]'), get: top('[data-flow="get"]'), end: this.root.getBoundingClientRect().bottom + y };
   }
 
+  /** A place in the scroll, in screens, and the type of Server that is open there (-1 without one). */
+  at(y: number) {
+    const s = y / this.page.height;
+    const l = s - this.page.at.servers;
+    return { s, type: l < 0 || s > this.page.at.end + 0.5 ? -1 : typeAt(l) };
+  }
+
   /** Whether the window or the text size changed what `layout` measures. */
   get size() {
     const box = this.find.one("[data-canvas]").getBoundingClientRect();
@@ -184,7 +231,7 @@ export class Director {
 
   private readonly frame = (now: number) => {
     this.request = 0;
-    if (document.hidden) return;
+    if (!this.running || document.hidden) return;
     const { page } = this;
     const y = scrollY;
     const covered = y >= this.tops.rules && y + page.height <= this.tops.get;
@@ -195,7 +242,8 @@ export class Director {
     }
     this.request = requestAnimationFrame(this.frame);
 
-    const passed = this.last ? now - this.last : 1000 / 60;
+    // The first frame is drawn between two of the browser's, whose clock may then be a little behind.
+    const passed = this.last ? Math.max(0, now - this.last) : 1000 / 60;
     const dt = Math.min(0.1, passed / 1000);
     this.last = now;
     const { paused } = signals;
@@ -243,9 +291,10 @@ export class Director {
     pose.rx += Math.sin(time * 0.53 + 1) * 1.3 * awake - tilt.y * 5;
     pose.rz += Math.sin(time * 0.47 + 2) * 0.7 * awake;
     pose.y += Math.sin(time * 0.9) * 5 * awake * k;
-    if (voice.music) pose.h *= 1 + 0.008 * voice.beat;
+    if (voice.music) pose.h *= 1 + 0.014 * voice.beat;
+    pose.rz += voice.sway * 1.1;
 
-    this.run += voice.music ? dt / BAR : signals.paused ? 0 : dt / LAP;
+    this.run += voice.music ? dt / (4 * voice.gap) : signals.paused ? 0 : dt / LAP;
     const frame: SceneFrame = {
       time,
       phone: pose,
@@ -285,12 +334,17 @@ export class Director {
     engine.place(pose);
     for (const act of [start, record, chats, servers, get] satisfies Act[]) act.draw(now, this.cue);
     if (last) frame.screen = "start";
+    // On a phone the thread is seen from its first message on (LEFT_BEHIND and ON_SCREEN name rows of the whole capture).
+    if (page.narrow && frame.screen === "thread") {
+      frame.gap = THREAD_GAP;
+      frame.holes = frame.holes.map((hole) => ({ ...hole, v: hole.v - THREAD_GAP.share }));
+    }
 
     frame.phoneOn = pose.y - pose.h * 0.62 < height && pose.y + pose.h * 0.62 > 0;
     frame.shadow = 0.55 + 0.4 * frame.flood;
     // The larger the phone, the wider the light falls: close up it is turned down.
     const close = seg(pose.h / height, 1, 1.6);
-    frame.light = (1 - frame.flood) * (1 - 0.5 * close) * (voice.music ? 0.72 + 0.28 * voice.beat : 1);
+    frame.light = (1 - frame.flood) * (1 - 0.5 * close) * (voice.music ? 0.62 + 0.4 * voice.beat : 1);
     if (!this.plain) frame.ribbon = ribbon(now, start.loudSince);
     this.keepScreens();
     engine.draw(frame);
@@ -299,25 +353,13 @@ export class Director {
   /** The first two screens change while the phone's back is turned. */
   private screenBefore(turn: number, s: number): ScreenName {
     const { record, chats } = this.page.at;
-    if (s > chats - 0.395) return "thread";
+    if (s > chats + AWAY + 0.005) return "thread";
     if (s > record - 0.5) return "mic";
     return turn > 180 && s > (this.page.narrow ? record - 0.84 : 0.05) ? "mic" : "start";
   }
 
-  /** The screens this part of the scroll needs, and the next ones. */
   private keepScreens() {
-    const { s, page } = this;
-    const { record, chats, servers, end } = page.at;
-    let names: ScreenName[];
-    if (s < record - 0.6) names = ["start", "mic", "record"];
-    else if (s < chats - 0.9) names = ["mic", "record", "thread", "start"];
-    else if (s < servers - 0.6) names = ["record", "thread", "live"];
-    else if (s < servers + 0.4) names = ["thread", "live", typeScreen(0)];
-    else if (s < end + 0.2) {
-      const i = Math.floor((s - servers - FIRST_TYPE) / TYPE_EVERY);
-      names = [...new Set<ScreenName>([i < 1 ? "live" : typeScreen(i - 1), typeScreen(i), typeScreen(i + 1)])];
-    } else names = [typeScreen(4), "start"];
-    this.engine.screens.keep(names);
+    this.engine.screens.keep(screensAt(this.s, this.page.at));
   }
 
   private sharpness() {

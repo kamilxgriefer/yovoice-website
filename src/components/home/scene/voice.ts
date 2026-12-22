@@ -19,19 +19,28 @@ export class Voice {
   /** Which beat of the bar this is, 0 to 3, and seconds since it fell. */
   count = 0;
   since = 9;
+  /** Seconds from one beat to the next, measured while listening. */
+  gap = 0.47;
+  /** Left and right over two beats, -1 to 1: how the phone nods along. */
+  sway = 0;
 
   private readonly memory = new Float32Array(MEMORY);
   private head = 0;
   private time = 0;
   private lastBeat = 0;
   private lastBar = 0;
+  /** How far the picture has fallen in with the music, 0 to 1. */
+  private into = 0;
 
   tick(time: number, dt: number, paused: boolean) {
     this.time = time;
     this.music = pulse.on && !paused;
-    this.level = this.music ? pulse.voice : speech(time);
+    this.level = this.music ? clamp(pulse.voice) : speech(time);
+    // A waveform shows the beat running through it as well as the voice.
     this.head = (this.head + 1) % MEMORY;
-    this.memory[this.head] = this.level;
+    this.memory[this.head] = this.music ? clamp(0.62 * this.level + 0.55 * clamp(pulse.beat)) : this.level;
+    this.into = clamp(this.into + (this.music ? dt : -dt) * 1.6);
+    this.sway = this.into * Math.sin((Math.PI / 2) * (this.count + Math.min(1, this.since / this.gap)));
     if (!this.music) {
       this.beat = 0;
       this.since = 9;
@@ -40,12 +49,19 @@ export class Voice {
     // Both fall from 1; a rise means one has just been struck.
     this.since += dt;
     if (pulse.beat > this.lastBeat + 0.25) {
+      if (this.since > 0.3 && this.since < 1) this.gap += (this.since - this.gap) * 0.3;
       this.count = pulse.bar > this.lastBar + 0.25 ? 0 : (this.count + 1) % 4;
       this.since = 0;
     }
     this.lastBeat = pulse.beat;
     this.lastBar = pulse.bar;
-    this.beat = clamp(pulse.beat);
+    // Struck, not switched: it takes two or three frames to reach the top.
+    this.beat = clamp(pulse.beat) * (1 - Math.exp(-(this.since + dt) * 45));
+  }
+
+  /** The beat for one of a group that takes turns: the first on one, the second on two. */
+  turn(index: number, of = 4) {
+    return this.count % of === index % of ? this.beat : 0;
   }
 
   /** Loudness `ago` seconds back: the drawn signal, or what the music did. */

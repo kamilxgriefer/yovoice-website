@@ -1,26 +1,38 @@
 import { Texture, type OGLRenderingContext } from "ogl";
 
-/** Every picture the phone can show, by the name of its capture. */
-export const SCREENS = [
-  "start",
-  "mic",
-  "record",
-  "thread",
-  "live",
-  "server-friends",
-  "server-community",
-  "server-podcast",
-  "server-family",
-  "server-company",
-] as const;
-export type ScreenName = (typeof SCREENS)[number];
+import startPhone from "@/../public/screenshots/build-51/start-phone.webp";
+import micPhone from "@/../public/screenshots/build-51/mic-phone.webp";
+import recordPhone from "@/../public/screenshots/build-51/record-phone.webp";
+import threadPhone from "@/../public/screenshots/build-51/thread-phone.webp";
+import livePhone from "@/../public/screenshots/build-51/live-phone.webp";
+import friendsPhone from "@/../public/screenshots/build-51/server-friends-phone.webp";
+import communityPhone from "@/../public/screenshots/build-51/server-community-phone.webp";
+import podcastPhone from "@/../public/screenshots/build-51/server-podcast-phone.webp";
+import familyPhone from "@/../public/screenshots/build-51/server-family-phone.webp";
+import companyPhone from "@/../public/screenshots/build-51/server-company-phone.webp";
 
-const CAPTURES = "/screenshots/build-51";
+/** Every picture the phone can show. Imported, so its address changes with its contents (see ../pictures.ts). */
+const SCREENS = {
+  start: startPhone,
+  mic: micPhone,
+  record: recordPhone,
+  thread: threadPhone,
+  live: livePhone,
+  friends: friendsPhone,
+  community: communityPhone,
+  podcast: podcastPhone,
+  family: familyPhone,
+  company: companyPhone,
+} as const;
+export type ScreenName = keyof typeof SCREENS;
 
 /** The capture itself, or on a small screen the copy Next makes at that size. */
 function address(name: ScreenName, width: number): string {
-  const file = `${CAPTURES}/${name}-phone.webp`;
-  return width >= 1170 ? file : `/_next/image?url=${encodeURIComponent(file)}&w=${width}&q=75`;
+  const { src } = SCREENS[name];
+  if (width >= 1170) return src;
+  // A host may mark the address with its deployment (`?dpl=`): that mark belongs to the request, not to the picture.
+  const [picture, mark] = src.split("?");
+  return `/_next/image?url=${encodeURIComponent(picture)}&w=${width}&q=75${mark ? `&${mark}` : ""}`;
 }
 
 /** Decodes off the main thread where the browser can. Rows stay top first. */

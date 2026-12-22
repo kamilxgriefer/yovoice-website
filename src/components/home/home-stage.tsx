@@ -19,7 +19,10 @@ import type { Director } from "./scene/director";
  *   still page until they get to such a place.
  *
  * It hands back just as quietly when reduced motion is switched on, the window
- * becomes too small or the graphics context is lost.
+ * becomes too small or the graphics context is lost. Whoever comes back to the
+ * page, or turns the device, stands where they stood: places are kept as a
+ * section and how far into it, because the two versions, and two windows, are
+ * not equally long.
  *
  * It also tells the sound which section the visitor is in, in both versions.
  */
@@ -36,45 +39,61 @@ const SECTIONS: readonly [selector: string, scene: Scene][] = [
   ['[data-flow="questions"]', "questions"],
   ['[data-flow="get"]', "get"],
 ];
-/** The scenes that change shape between the two versions. */
+/** The scenes that change shape between the two versions, and where the stylesheet puts them in the moving one. */
 const PINNED = 4;
-const MEMORY = "yo-home-scroll";
+const AT = ["", "--at-how-it-works", "--at-chats", "--at-servers"];
+/** Sections whose colour is bright: over them the light under the header is only a line. */
+const BRIGHT: readonly Scene[] = ["record", "live", "rules", "questions"];
+const MEMORY = "yo-home-place";
+const HANDS = ["wheel", "touchstart", "pointerdown", "keydown"];
 
 const saveData = () => (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData === true;
 const tops = (root: HTMLElement) => SECTIONS.map(([selector]) => (root.querySelector(selector)?.getBoundingClientRect().top ?? 0) + scrollY);
 const jump = (top: number) => scrollTo({ top, behavior: "instant" });
+/** The last section that has begun at `y`. */
+const sectionAt = (marks: readonly number[], y: number) => marks.reduce((last, top, i) => (top <= y ? i : last), 0);
 
-/** Keeps the place in the moving page for a visitor who comes back; `null` forgets it. */
-function remember(y: number | null) {
+/** Where a visitor stands in the moving page: `y` in pixels and `s` in screens, and the same as a section, the type of Server and pixels into it. */
+type Spot = { y: number; s: number; section: number; type: number; past: number };
+
+/** Keeps the place for a visitor who comes back; `null` forgets it. */
+function remember(spot: Spot | null) {
   try {
-    if (y !== null) sessionStorage.setItem(MEMORY, String(Math.round(y)));
+    if (spot) sessionStorage.setItem(MEMORY, JSON.stringify(spot));
     else sessionStorage.removeItem(MEMORY);
   } catch {
     // Without storage, Back lands on the still page's place instead.
   }
 }
-function remembered(): number | null {
+function remembered(): Spot | null {
   try {
-    const value = sessionStorage.getItem(MEMORY);
-    return value === null ? null : Number(value);
+    const spot = JSON.parse(sessionStorage.getItem(MEMORY) ?? "null") as Spot | null;
+    return spot && [spot.y, spot.s, spot.section, spot.type, spot.past].every(Number.isFinite) && spot.section < SECTIONS.length ? spot : null;
   } catch {
     return null;
   }
 }
+/** The same place in the still page. */
+function inStill(root: HTMLElement, { section, type, past }: Spot): number {
+  const block = type >= 0 ? root.querySelectorAll("[data-type]")[type] : undefined;
+  if (block) return block.getBoundingClientRect().top + scrollY;
+  return tops(root)[section] + (section < PINNED ? 0 : past);
+}
 
-/** Where the visitor would be in the moving page, or null while the swap would show. */
-function landing(root: HTMLElement, restored: number | null): ((root: HTMLElement) => number) | null {
-  if (restored !== null) return () => restored;
+/** Where the visitor will be in the moving page, or null while the swap would show. */
+type Landing = { s: number; top: (root: HTMLElement) => number };
+function landing(root: HTMLElement, back: Spot | null): Landing | null {
+  if (back) return { s: back.s, top: (now) => tops(now)[back.section] + back.past };
   const y = scrollY;
-  const window_ = innerHeight;
-  if (y < window_ * 0.08) return () => y;
+  const near = innerHeight * 0.12;
+  if (y < innerHeight * 0.08) return { s: 0, top: () => y };
   const before = tops(root);
-  let index = 0;
-  while (index < before.length - 1 && before[index + 1] <= y + window_ * 0.12) index++;
-  const past = y - before[index];
+  const section = sectionAt(before, y + near);
+  const past = y - before[section];
+  const top = (now: HTMLElement) => tops(now)[section] + (section < PINNED ? 0 : past);
+  if (section >= PINNED) return { s: Infinity, top };
   // A pinned scene and its still picture are the same only where they start.
-  if (index < PINNED) return Math.abs(past) <= window_ * 0.12 ? (now) => tops(now)[index] : null;
-  return (now) => tops(now)[index] + past;
+  return Math.abs(past) <= near ? { s: Number.parseFloat(getComputedStyle(root).getPropertyValue(AT[section])) || 0, top } : null;
 }
 
 export function HomeStage({ className }: { className?: string }) {
@@ -94,56 +113,96 @@ export function HomeStage({ className }: { className?: string }) {
     let failed = false;
     let idle = 0;
     let queued = 0;
-    let marks = tops(root);
+    /** Where the sections begin, and where the page ends. */
+    let marks: number[] = [];
+    let foot = 0;
+    const measure = () => {
+      marks = tops(root);
+      foot = document.documentElement.scrollHeight;
+    };
+    measure();
     let size = "";
     let lastY = scrollY;
+    /** The same before the window changed: a shorter page pulls the scroll along before anything here can measure. */
+    let held: number | null = null;
     const here = location.pathname;
+    /** Someone who has been here: the browser puts them back at the moving page's pixel, `put` is where that is in the still one. */
+    let back = remembered();
+    let put = -1;
+    /** The place whose pictures were asked for before a handover. */
+    let asked = -1;
 
     const mayMove = () => !failed && !calm.matches && room.matches && !saveData();
 
-    // -------------------------------------------------------------- the section, for the sound
+    if (!mayMove()) root.dataset.still = "";
+
+    // -------------------------------------------------------------- the section, for the sound and for the header's light
     const report = () => {
       queued = 0;
-      const middle = scrollY + innerHeight * 0.5;
-      let index = 0;
-      while (index < marks.length - 1 && marks[index + 1] <= middle) index++;
-      signals.setScene(SECTIONS[index][1]);
+      const y = scrollY;
+      signals.setScene(SECTIONS[sectionAt(marks, y + innerHeight * 0.5)][1]);
+      // In the moving page a colour has reached the header a third of a screen before its scene stands; the last one leaves it late.
+      const under = SECTIONS[sectionAt(marks, y + (live ? innerHeight * 0.35 : 40))][1];
+      const bright = BRIGHT.includes(under) || (live !== null && under === "get" && y < marks[6] + innerHeight * 0.16);
+      document.documentElement.toggleAttribute("data-bright", bright);
+    };
+
+    // -------------------------------------------------------------- where the visitor stands
+    const spot = (y = held ?? lastY): Spot => {
+      const section = sectionAt(marks, y + 1);
+      return { y, section, past: y - marks[section], ...(live?.at(y) ?? { s: 0, type: -1 }) };
+    };
+    /** The browser has scrolled a returning visitor to a pixel of the longer page: go to what they saw there. */
+    const settle = () => {
+      if (!back || put >= 0 || live) return;
+      const limit = document.documentElement.scrollHeight - innerHeight;
+      const target = inStill(root, back);
+      if (scrollY <= 0 || Math.min(Math.abs(scrollY - Math.min(back.y, limit)), Math.abs(scrollY - target)) > 8) return;
+      jump(target);
+      put = scrollY;
+    };
+    /** From the first touch on, the scroll is the visitor's own. */
+    const onHand = () => {
+      if (put < 0) back = null;
     };
 
     // -------------------------------------------------------------- handing over and back
     const handBack = () => {
       if (!live) return;
-      const before = tops(root);
-      let index = 0;
-      while (index < before.length - 1 && before[index + 1] <= scrollY + 1) index++;
-      const past = index < PINNED ? 0 : scrollY - before[index];
+      const place = spot();
       live.stop();
       live = null;
       delete root.dataset.live;
-      jump(tops(root)[index] + past);
-      marks = tops(root);
+      jump(inStill(root, place));
+      measure();
       remember(null);
+      report();
     };
 
     const takeOver = () => {
       idle = 0;
       if (!waiting || live || !mayMove()) return;
-      const saved = remembered();
-      const limit = document.documentElement.scrollHeight - innerHeight;
-      // The browser has put a returning visitor back where they were in the moving page.
-      const restored = saved !== null && scrollY > 0 && Math.abs(scrollY - Math.min(saved, limit)) < 8 ? saved : null;
-      const place = landing(root, restored);
+      const place = landing(root, back && put >= 0 && Math.abs(scrollY - put) < 8 ? back : null);
       if (!place) return;
+      // The phone shows this section's screen from its first moment on.
+      if (asked !== place.s && !waiting.ready(place.s)) {
+        asked = place.s;
+        void waiting.prepare(place.s).then(whenIdle);
+        return;
+      }
       const loud = root.querySelector('[data-part="loud"]');
-      const played = !loud || getComputedStyle(loud).opacity !== "0";
+      // On a phone the still message lies under the fold: nobody has seen it land, so it may.
+      const played = !loud || (getComputedStyle(loud).opacity !== "0" && loud.getBoundingClientRect().top < innerHeight);
       root.dataset.live = "";
-      const target = place(root);
+      const target = place.top(root);
       if (Math.abs(target - scrollY) > 1) jump(target);
+      back = null;
       live = waiting;
       waiting = null;
       live.start({ played });
       size = live.size;
-      marks = tops(root);
+      measure();
+      lastY = scrollY;
       report();
     };
     /** Not while the page is moving under the visitor. */
@@ -165,7 +224,7 @@ export function HomeStage({ className }: { className?: string }) {
       });
       try {
         const { Director } = await import("./scene/director");
-        const director = await Director.create(root, canvas);
+        const director = await Director.create(root, canvas, landing(root, put >= 0 ? back : null)?.s ?? 0);
         await document.fonts.ready;
         // The phone and the first bubbles are still driving in: let them arrive.
         await Promise.all(
@@ -195,8 +254,14 @@ export function HomeStage({ className }: { className?: string }) {
     const onScroll = () => {
       // The next page scrolls to its own top while this one is still mounted.
       if (location.pathname === here) lastY = scrollY;
+      settle();
       whenIdle();
       if (!queued) queued = requestAnimationFrame(report);
+    };
+    const onResize = () => {
+      held ??= lastY;
+      // This frame lays the page out again; in the next one the scroll is the visitor's again.
+      requestAnimationFrame(() => requestAnimationFrame(() => (held = null)));
     };
     const onChange = () => {
       if (!mayMove()) {
@@ -209,34 +274,47 @@ export function HomeStage({ className }: { className?: string }) {
       if (live) {
         const next = live.size;
         if (next !== size) {
+          // A turned tablet, another height of the window: the same moment of the same section, by the old measures and then the new.
+          const { section, past } = spot();
+          const long = () => (marks[section + 1] ?? foot) - marks[section];
+          const share = past / long();
           size = next;
           live.layout();
+          measure();
+          jump(marks[section] + share * long());
         } else {
           live.measure();
           live.wake();
         }
       }
-      marks = tops(root);
+      measure();
     });
     /** Tabbing to a link of a scene that is not on screen brings the scene along. */
     const onFocus = (event: FocusEvent) => {
-      const words = (event.target as Element).closest?.("[data-words]")?.getAttribute("data-words");
-      if (!live || !words || !(event.target as Element).closest("[data-off]")) return;
+      const target = event.target as Element;
+      const words = target.closest?.("[data-words]")?.getAttribute("data-words");
+      if (!live || !words) return;
+      // The words of the last scene lie under its colour until that has closed; a mouse goes through it, a focus ring would not show.
+      const under = words === "get" && target.matches(":focus-visible");
+      if (!under && !target.closest("[data-off]")) return;
       const index = { start: 0, look: 3, get: 6 }[words];
       if (index === undefined) return;
-      const top = index === 6 ? root.querySelector('[data-mark="get"]')!.getBoundingClientRect().top + scrollY : marks[index];
-      jump(top);
+      jump(index === 6 ? root.querySelector('[data-mark="get"]')!.getBoundingClientRect().top + scrollY : marks[index]);
     };
-    const onHide = () => remember(live ? scrollY : null);
+    // Someone who leaves again before the scene has come keeps the place they came back to.
+    const onHide = () => remember(live ? spot(scrollY) : put >= 0 && Math.abs(scrollY - put) < 8 ? back : null);
 
     const stopListening = signals.listen({ paused: () => live?.wake() });
     addEventListener("scroll", onScroll, { passive: true });
+    addEventListener("resize", onResize);
     addEventListener("pagehide", onHide);
     root.addEventListener("focusin", onFocus);
     calm.addEventListener("change", onChange);
     room.addEventListener("change", onChange);
     sizes.observe(root);
     sizes.observe(holder);
+    for (const hand of HANDS) addEventListener(hand, onHand, { passive: true, once: true });
+    settle();
     report();
     // After the first paint, when the browser has nothing better to do.
     const start = () => void load();
@@ -250,10 +328,12 @@ export function HomeStage({ className }: { className?: string }) {
       else clearTimeout(soon);
       clearTimeout(idle);
       cancelAnimationFrame(queued);
-      if (live) remember(lastY);
+      if (live) remember(spot());
       stopListening();
       removeEventListener("scroll", onScroll);
+      removeEventListener("resize", onResize);
       removeEventListener("pagehide", onHide);
+      for (const hand of HANDS) removeEventListener(hand, onHand);
       root.removeEventListener("focusin", onFocus);
       calm.removeEventListener("change", onChange);
       room.removeEventListener("change", onChange);
@@ -265,6 +345,7 @@ export function HomeStage({ className }: { className?: string }) {
       running?.stop();
       delete root.dataset.live;
       holder.replaceChildren();
+      document.documentElement.removeAttribute("data-bright");
       signals.setScene("page");
     };
   }, []);

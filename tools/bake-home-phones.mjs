@@ -28,19 +28,19 @@ const sharp = local("sharp");
 const compile = (file) =>
   typescript
     .transpileModule(fs.readFileSync(file, "utf8"), { compilerOptions: { module: "ESNext", target: "ES2022" } })
-    .outputText.replace(/from "(\.[^"]*)"/g, 'from "$1.js"');
+    .outputText.replace(/from "@\/\.\.\/public(\/[^"]*)"/g, 'from "$1.js"')
+    .replace(/from "(\.[^"]*)"/g, 'from "$1.js"');
 
-const { STANDS, LEFT_BEHIND } = await import(`data:text/javascript,${encodeURIComponent(compile(path.join(home, "places.ts")))}`);
+const load = (file) => import(`data:text/javascript,${encodeURIComponent(compile(path.join(home, file)))}`);
+const { STANDS, LEFT_BEHIND, THREAD_GAP } = await load("places.ts");
+const { SERVER_FIELDS } = await load("copy.ts");
 
+const TYPES = Object.keys(SERVER_FIELDS);
+/** The light of the field a phone stands on, linear (the scene uses the same numbers). */
+const lightOf = (stand) =>
+  stand === "record" ? [1, 0.16, 0.17] : TYPES.includes(stand) ? [1, 3, 5].map((at) => (Number.parseInt(SERVER_FIELDS[stand].slice(at, at + 2), 16) / 255) ** 2.2) : [0.05, 0.72, 1];
 /** [name of the picture, where the phone stands, the screen it shows] */
-const PICTURES = [
-  ["start", "start", "start"],
-  ["record", "record", "record"],
-  ["chats", "chats", "thread"],
-  ["live", "live", "live"],
-  ["get", "get", "start"],
-  ...["friends", "community", "podcast", "family", "company"].map((type) => [`server-${type}`, "live", `server-${type}`]),
-];
+const PICTURES = Object.keys(STANDS).map((stand) => [TYPES.includes(stand) ? `server-${stand}` : stand, stand, { chats: "thread", get: "start" }[stand] ?? stand]);
 /** The two drawings, and the distance of the camera in each (home.module.css, `--eye`). */
 const DRAWINGS = { wide: { width: 1440, height: 900, eye: 2600 }, narrow: { width: 390, height: 844, eye: 1700 } };
 /** The picture's size, in heights of the phone: room for the light round it to fade out (home.tsx and home.module.css use the same numbers). */
@@ -59,6 +59,8 @@ async function serve(page) {
     const script = (body) => route.fulfill({ contentType: "text/javascript", body });
     if (url === "/") return route.fulfill({ contentType: "text/html", body: PAGE });
     if (url.startsWith("/ogl/")) return script(fs.readFileSync(path.join(repo, "node_modules/ogl/src", url.slice(5))));
+    // A picture that is imported is its address (textures.ts).
+    if (url.endsWith(".webp.js")) return script(`export default { src: ${JSON.stringify(url.slice(0, -3))} };`);
     if (url.startsWith("/scene/")) return script(compile(path.join(home, url.replace(/\.js$/, ".ts"))));
     const file = path.join(repo, "public", url);
     return fs.existsSync(file) ? route.fulfill({ body: fs.readFileSync(file) }) : route.fulfill({ status: 404, body: "" });
@@ -90,7 +92,7 @@ for (const [form, drawing] of Object.entries(DRAWINGS)) {
     await page.goto("http://scene.test/");
     const middle = { x: viewport.width / 2 + pose.x, y: viewport.height / 2 + pose.y - drawing.height / 2 };
     await page.evaluate(
-      async ({ pose, middle, viewport, dpr, screen, eye, night, holes, field, close }) => {
+      async ({ pose, middle, viewport, dpr, screen, eye, night, holes, gap, field, close }) => {
         const { SceneEngine } = await import("/scene/engine.js");
         const engine = await SceneEngine.create(document.querySelector("canvas"), { dpr, captureWidth: 1170, first: screen });
         engine.resize(viewport.width, viewport.height, eye);
@@ -107,6 +109,7 @@ for (const [form, drawing] of Object.entries(DRAWINGS)) {
           shadow: night ? 0.55 : 0.95,
           holes: holes.map((hole) => ({ ...hole, empty: 1 })),
           holesInNext: false,
+          gap,
           press: 0,
           button: [0.5, 0.5],
           run: 0.3,
@@ -122,8 +125,10 @@ for (const [form, drawing] of Object.entries(DRAWINGS)) {
         screen,
         eye: drawing.eye,
         night: NIGHT.has(stand),
-        holes: LEFT_BEHIND[name] ?? [],
-        field: stand === "record" ? [1, 0.16, 0.17] : [0.05, 0.72, 1],
+        // On a phone the thread is seen without its empty rows (THREAD_GAP).
+        holes: (LEFT_BEHIND[stand] ?? []).map((hole) => (close && form === "narrow" ? { ...hole, v: hole.v - THREAD_GAP.share } : hole)),
+        gap: close && form === "narrow" ? THREAD_GAP : undefined,
+        field: lightOf(stand),
         close: close && form === "wide",
       },
     );

@@ -65,6 +65,8 @@ export type SceneFrame = {
   holes: readonly Hole[];
   /** Whether the holes are on the screen the circle opens, not on the one it covers. */
   holesInNext: boolean;
+  /** Rows of the screen that are left out: from which one on, and how many (shares). Holes below them are given where they are seen. */
+  gap?: { from: number; share: number };
   press: number;
   button: Point;
   /** The strip of light: where its head is, and how bright. */
@@ -106,6 +108,7 @@ export class SceneEngine {
     uHole: { value: new Array<number>(HOLES * 4).fill(0) },
     uFill: { value: new Array<number>(HOLES * 3).fill(0) },
     uHolesIn: { value: 0 },
+    uGap: { value: [0, 0] },
     uPress: { value: 0 },
     uButton: { value: [0.5, 0.5] },
   };
@@ -133,6 +136,7 @@ export class SceneEngine {
     try {
       const [logo] = await Promise.all([loadBitmap(LOGO), engine.screens.load(options.first)]);
       engine.build(makeTexture(engine.gl, logo));
+      engine.glass.tA.value = engine.screens.get(options.first) ?? null;
       return engine;
     } catch (error) {
       engine.dispose();
@@ -207,6 +211,7 @@ export class SceneEngine {
       uHole.value[i * 4 + 2] = hole.w;
       uHole.value[i * 4 + 3] = hole.h;
     }
+    glass.uGap.value = frame.gap && now ? [frame.gap.from, frame.gap.share] : [0, 0];
     glass.uPress.value = frame.press;
     glass.uButton.value = frame.button;
 
@@ -272,8 +277,6 @@ export class SceneEngine {
 
   private build(logo: Texture) {
     const { gl, phone, shared } = this;
-    this.glass.tA.value = this.screens.get("start") ?? null;
-
     // Shadows, the light's spill and the ribbon are laid over the page (premultiplied).
     const flat = (vertex: string, fragment: string, uniforms: Record<string, { value: unknown }>) => {
       const program = new Program(gl, { vertex, fragment, uniforms, transparent: true, depthTest: false, depthWrite: false, cullFace: false });

@@ -2,11 +2,11 @@ import { clamp } from "./math";
 
 /**
  * The pieces of the page a scene moves: parts of the app and colour fields.
- * Both write only transform, opacity, clip-path and visibility, and only when
- * a value has changed.
+ * Both write only transform, opacity, clip-path, visibility and will-change,
+ * and only when a value has changed.
  */
 
-function write(node: HTMLElement | SVGElement, property: "transform" | "opacity" | "clipPath" | "visibility", value: string) {
+function write(node: HTMLElement | SVGElement, property: "transform" | "opacity" | "clipPath" | "visibility" | "willChange", value: string) {
   if (node.style[property] !== value) node.style[property] = value;
 }
 
@@ -61,7 +61,11 @@ export class Field {
 
   private open(shape: string) {
     if (shape === this.shape) return;
-    if (!this.shape) write(this.node, "visibility", "visible");
+    if (!this.shape) {
+      write(this.node, "visibility", "visible");
+      // A layer of its own while it is open: Chrome otherwise leaves a stripe of the old shape behind when it closes.
+      write(this.node, "willChange", "transform");
+    }
     this.shape = shape;
     write(this.node, "clipPath", shape);
   }
@@ -82,12 +86,16 @@ export class Field {
   none() {
     if (this.shape === "" && this.node.style.visibility === "hidden") return;
     this.shape = "";
+    // Shut (the stylesheet's circle of nothing) as well as hidden: the words inside stay visible to assistive technology.
+    write(this.node, "clipPath", "");
     write(this.node, "visibility", "hidden");
+    write(this.node, "willChange", "");
   }
 
   release() {
     this.shape = "";
-    this.node.removeAttribute("style");
+    // Only what was written here: a Server type has its colour in its style attribute.
+    for (const property of ["clip-path", "visibility", "will-change", "background"]) this.node.style.removeProperty(property);
   }
 }
 
@@ -111,6 +119,33 @@ export class Words {
     this.alpha = -1;
     this.node.removeAttribute("data-off");
     for (const property of ["opacity", "transform"]) this.node.style.removeProperty(property);
+  }
+}
+
+/** Headlines that move with the music: they stretch up from their own line, and lie still without it. */
+export class Hop {
+  private readonly last: number[];
+
+  constructor(
+    private readonly nodes: readonly HTMLElement[],
+    private readonly taller = 0.055,
+  ) {
+    this.last = nodes.map(() => 0);
+  }
+
+  draw(by: (index: number) => number) {
+    this.nodes.forEach((node, i) => {
+      const next = Math.round(by(i) * 100) / 100;
+      if (next === this.last[i]) return;
+      this.last[i] = next;
+      node.style.transformOrigin = "0 88%";
+      node.style.transform = next ? `translateY(${(-0.018 * next).toFixed(4)}em) scaleY(${(1 + this.taller * next).toFixed(4)})` : "";
+    });
+  }
+
+  release() {
+    this.last.fill(0);
+    for (const { style } of this.nodes) for (const property of ["transform", "transform-origin"]) style.removeProperty(property);
   }
 }
 
