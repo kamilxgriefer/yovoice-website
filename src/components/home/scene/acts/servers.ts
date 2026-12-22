@@ -247,7 +247,12 @@ export class ServersAct implements Act {
         wave.style.transform = `scale(${(1 + far * (0.42 + 0.16 * loud)).toFixed(3)})`;
       }
     });
-    if (line) line.style.strokeDashoffset = (1 - seg(t, JOINS[0] - 0.04, JOINS[1] + 0.02)).toFixed(3);
+    if (line) {
+      const drawn = seg(t, JOINS[0] - 0.04, JOINS[1] + 0.02);
+      line.style.strokeDashoffset = (1 - drawn).toFixed(3);
+      // Its round end would stand there as a dot before the line begins.
+      line.style.strokeOpacity = drawn > 0.002 ? "1" : "0";
+    }
     // Its place on the phone is empty while it stands outside.
     if (t < DROPS[0] && frame.screen === screen) frame.holes = LEFT_BEHIND[screen].map((hole) => ({ ...hole, empty: 1 }));
   }

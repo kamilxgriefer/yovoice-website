@@ -84,7 +84,10 @@
 .rowTwo > :first-child { font-stretch: 93%; margin-left: -.015em; }
 .headline [data-word] { display: inline-block; }
 .intro { position: absolute; left: calc(50% - 620 * var(--k)); top: calc(var(--o) + 540 * var(--k)); width: max(calc(404 * var(--k)), 17.5rem); }
-.intro .lead { max-width: 21em; font-size: clamp(1.0625rem, calc(19.4 * var(--k)), 1.75rem); }
+/* The friends behind the phone lean out to 377 of the drawing: no line reaches them. */
+.intro .lead { max-width: max(calc(368 * var(--k)), 15rem); }
+.intro .note { max-width: max(calc(344 * var(--k)), 14rem); text-wrap: balance; }
+.intro .lead { font-size: clamp(1.0625rem, calc(19.4 * var(--k)), 1.75rem); }
 .intro .actions { margin: calc(24 * var(--k)) 0 calc(18 * var(--k)); }
 .intro .button { white-space: nowrap; padding-inline: clamp(1rem, calc(24 * var(--k)), 2rem); min-height: max(3.25rem, calc(56 * var(--k))); }
 
@@ -400,6 +403,14 @@
  * tall as it needs (`--art` drawing pixels, cut `--above` from the top of the
  * drawing); moving, the drawing stands on the bottom edge of the smallest
  * window the browser's bars leave, and the words start at `--top`. */
+/* A laptop's low window: everything beside the phone stays above the fold. */
+@media (min-width: 62.5rem) and (min-aspect-ratio: 11/10) and (max-height: 49.99rem) {
+  .intro .lead { font-size: 1rem; line-height: 1.36; }
+  .intro .actions { max-width: calc(368 * var(--k)); margin: .75rem 0 .625rem; gap: .5rem; }
+  .intro .button { min-height: 2.75rem; padding-inline: 1.125rem; font-size: 1rem; }
+  .intro .note { line-height: 1.3; }
+}
+
 @media (max-width: 62.49rem), (max-aspect-ratio: 11/10) {
   .home {
     --narrow: 1;
@@ -440,7 +451,7 @@
   .rowTwo > :first-child { font-stretch: 75%; margin-left: 0; }
   .headline { padding-bottom: .1em; }
   .intro { margin-top: calc(16 * var(--k)); }
-  .intro .lead { max-width: 26em; }
+  .intro .lead, .intro .note { max-width: 26em; }
   .intro .actions, .turn .actions { margin-block: calc(16 * var(--k)) calc(13 * var(--k)); flex-wrap: wrap; gap: .625rem; }
   /* Side by side; with larger text one under the other, and a long label takes two lines. */
   .actions .button { flex: 1 1 auto; max-width: min(17rem, 100%); white-space: normal; min-height: 3.25rem; padding-inline: .5rem; }
