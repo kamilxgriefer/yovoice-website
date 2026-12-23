@@ -4,7 +4,8 @@ import { useState, type FormEvent, type ReactNode } from "react";
 import { httpsCallable } from "firebase/functions";
 
 import { getFirebaseFunctions } from "@/lib/firebase/functions";
-import { adminErrorMessage } from "@/lib/admin/api";
+import { ActionNotice } from "@/components/admin/fresh-sign-in";
+import { actionFailure, type ActionMessage } from "@/lib/admin/api";
 import { roleLabel } from "@/lib/admin/capabilities";
 import { formatDate } from "@/lib/admin/format";
 import { card, fieldClass } from "@/components/admin/ui";
@@ -40,14 +41,6 @@ function parseTimestampish(value: unknown): Date | null {
   return null;
 }
 
-function ErrorBanner({ message }: { message: string }) {
-  return (
-    <p role="alert" className="status-alert" data-tone="error">
-      {message}
-    </p>
-  );
-}
-
 function SuccessBanner({ children }: { children: ReactNode }) {
   return (
     <p role="status" className="status-alert" data-tone="success">
@@ -58,7 +51,7 @@ function SuccessBanner({ children }: { children: ReactNode }) {
 
 /** Owner sign-in exists but the superAdmin role is not active yet. */
 export function OwnerBootstrapCard({ onActivated }: { onActivated: () => void }) {
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<ActionMessage | null>(null);
   const [activating, setActivating] = useState(false);
 
   async function activate() {
@@ -68,7 +61,7 @@ export function OwnerBootstrapCard({ onActivated }: { onActivated: () => void })
       await httpsCallable(getFirebaseFunctions(), "bootstrapSuperAdmin")();
       onActivated();
     } catch (err) {
-      setError(adminErrorMessage(err));
+      setError(actionFailure(err));
       setActivating(false);
     }
   }
@@ -81,7 +74,7 @@ export function OwnerBootstrapCard({ onActivated }: { onActivated: () => void })
         Aktywuj ją raz, a sesja odświeży się z uprawnieniami.
       </p>
       <div className="mt-5 space-y-4">
-        {error ? <ErrorBanner message={error} /> : null}
+        <ActionNotice message={error} />
         <button
           type="button"
           onClick={activate}
@@ -98,7 +91,7 @@ export function OwnerBootstrapCard({ onActivated }: { onActivated: () => void })
 export function FindUserCard({ onUseUid }: { onUseUid: (uid: string) => void }) {
   const [query, setQuery] = useState("");
   const [result, setResult] = useState<LookupResult | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<ActionMessage | null>(null);
   const [searching, setSearching] = useState(false);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -116,7 +109,7 @@ export function FindUserCard({ onUseUid }: { onUseUid: (uid: string) => void }) 
       const response = await lookup(trimmed.includes("@") ? { email: trimmed } : { uid: trimmed });
       setResult(response.data);
     } catch (err) {
-      setError(adminErrorMessage(err));
+      setError(actionFailure(err));
     } finally {
       setSearching(false);
     }
@@ -129,7 +122,7 @@ export function FindUserCard({ onUseUid }: { onUseUid: (uid: string) => void }) 
         Wyszukaj konto po adresie e-mail albo uid, żeby potwierdzić, kogo zmieniasz.
       </p>
       <form className="mt-5 space-y-4" onSubmit={handleSubmit}>
-        {error ? <ErrorBanner message={error} /> : null}
+        <ActionNotice message={error} />
         <div className="flex flex-col gap-3 sm:flex-row">
           <div className="glass-field">
             <input
@@ -197,7 +190,7 @@ export function GrantPremiumCard({
 }) {
   const [plan, setPlan] = useState<PremiumPlan>("monthly");
   const [days, setDays] = useState("");
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<ActionMessage | null>(null);
   const [result, setResult] = useState<{
     uid: string;
     plan: PremiumPlan;
@@ -232,7 +225,7 @@ export function GrantPremiumCard({
         currentPeriodEnd: parseTimestampish(data.currentPeriodEnd),
       });
     } catch (err) {
-      setError(adminErrorMessage(err));
+      setError(actionFailure(err));
     } finally {
       setGranting(false);
     }
@@ -246,7 +239,7 @@ export function GrantPremiumCard({
         „Brak” odbiera Premium od razu.
       </p>
       <form className="mt-5 max-w-md space-y-4" onSubmit={handleSubmit}>
-        {error ? <ErrorBanner message={error} /> : null}
+        <ActionNotice message={error} />
         {result ? (
           <SuccessBanner>
             {result.plan === "none" ? (

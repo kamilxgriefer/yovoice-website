@@ -18,6 +18,9 @@ import {
   statusLabel,
 } from "../src/lib/admin/reports.ts";
 import { durationOptions, reasonProblem } from "../src/lib/admin/sanctions.ts";
+import { auditActionLabel } from "../src/lib/admin/audit.ts";
+import { actionFailure, adminErrorMessage, needsFreshSignIn } from "../src/lib/admin/errors.ts";
+import { FirebaseError } from "firebase/app";
 
 const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 
@@ -295,5 +298,67 @@ describe("console wiring", () => {
     assert.match(tools, /adminSetPremiumEntitlements/);
     assert.match(tools, /getUserRole/);
     assert.match(tools, /bootstrapSuperAdmin/);
+  });
+});
+
+describe("a refused action says what to do next", () => {
+  const refusal = (code: string, message: string, details?: unknown) =>
+    Object.assign(new FirebaseError(`functions/${code}`, message), details === undefined ? {} : { details });
+
+  test("a sign-in older than five minutes is named in Polish and offers a new sign-in", () => {
+    const stale = refusal("failed-precondition", "Sign in again before performing this sensitive action.", {
+      reason: "recent-authentication-required",
+    });
+    assert.equal(needsFreshSignIn(stale), true);
+    assert.match(adminErrorMessage(stale), /logowania z ostatnich 5 minut/);
+    assert.doesNotMatch(adminErrorMessage(stale), /Sign in again/);
+    assert.deepEqual(actionFailure(stale), { tone: "danger", text: adminErrorMessage(stale), freshSignIn: true });
+  });
+
+  test("a missing second factor is named in Polish and is not mistaken for a stale sign-in", () => {
+    const noSecondFactor = refusal("failed-precondition", "Sign in with your second factor before performing this sensitive action.", {
+      reason: "multi-factor-authentication-required",
+      mfaRequired: true,
+    });
+    assert.equal(needsFreshSignIn(noSecondFactor), false);
+    assert.match(adminErrorMessage(noSecondFactor), /drugim składnikiem/);
+  });
+
+  test("any other refusal keeps its sentence and offers no sign-in", () => {
+    const taken = refusal("aborted", "claimed");
+    assert.equal(needsFreshSignIn(taken), false);
+    assert.equal(actionFailure(taken).freshSignIn, false);
+    assert.match(adminErrorMessage(taken), /Ktoś inny/);
+    for (const odd of [null, undefined, "x", { details: null }, { details: { reason: 5 } }, { details: "recent-authentication-required" }]) {
+      assert.equal(needsFreshSignIn(odd), false);
+    }
+  });
+
+  test("every console view that changes something offers the sign-in, and none shows the raw sentence", () => {
+    for (const view of ["reports-view", "users-view", "owner-tools"]) {
+      const source = read(`src/components/admin/${view}.tsx`);
+      assert.match(source, /actionFailure\(/, `${view} must build its failure with actionFailure`);
+      assert.match(source, /<ActionNotice/, `${view} must draw it with ActionNotice`);
+    }
+  });
+});
+
+describe("the audit log names what the marketing workspace did", () => {
+  test("every action the marketing functions write has a Polish name", () => {
+    for (const action of [
+      "marketing_integration_saved",
+      "marketing_integration_removed",
+      "marketing_item_decision",
+      "marketing_social_connect_link",
+      "marketing_social_draft_created",
+      "marketing_social_post_scheduled",
+      "marketing_social_post_unscheduled",
+      "marketing_social_post_deleted",
+      "marketing_sync_token_created",
+    ]) {
+      assert.doesNotMatch(auditActionLabel(action), /marketing/i, action);
+    }
+    assert.equal(auditActionLabel("assign_user_role"), "Zmiana roli");
+    assert.equal(auditActionLabel("something_new"), "something new");
   });
 });

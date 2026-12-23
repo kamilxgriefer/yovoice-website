@@ -2,7 +2,7 @@
 
 import { useCallback, useState, type FormEvent } from "react";
 
-import { auditActionLabel } from "@/components/admin/overview-view";
+import { auditActionLabel } from "@/lib/admin/audit";
 import {
   EmptyBlock,
   ErrorBlock,

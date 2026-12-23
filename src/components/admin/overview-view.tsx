@@ -17,35 +17,10 @@ import {
 } from "@/components/admin/ui";
 import { fetchStaffOverview, type OverviewAuditRow, type StaffOverview } from "@/lib/admin/api";
 import { useAsync } from "@/lib/admin/use-async";
+import { auditActionLabel } from "@/lib/admin/audit";
 import { roleLabel } from "@/lib/admin/capabilities";
 import { formatDateTime, shortId, timeAgo } from "@/lib/admin/format";
 import { reasonLabel, targetLabel, isUrgent } from "@/lib/admin/reports";
-
-/** Audit action names written by the Cloud Functions (writeAuditLog). */
-const ACTION_LABELS: Record<string, string> = {
-  assign_user_role: "Zmiana roli",
-  bootstrap_super_admin: "Aktywacja właściciela",
-  security_alert_non_owner_super_admin: "Alert: superAdmin poza właścicielem",
-  ban_user: "Blokada konta",
-  unban_user: "Zdjęcie blokady",
-  warn_user: "Ostrzeżenie",
-  communication_mute: "Wyciszenie",
-  lift_communication_mute: "Zdjęcie wyciszenia",
-  denied_sanction_attempt: "Odmowa kary (za wysoka dla roli)",
-  report_claim: "Przejęcie zgłoszenia",
-  report_release: "Zwolnienie zgłoszenia",
-  report_resolve: "Rozwiązanie zgłoszenia",
-  report_removeAndResolve: "Usunięcie treści i rozwiązanie",
-  report_dismiss: "Odrzucenie zgłoszenia",
-  delete_global_message: "Usunięcie wiadomości",
-  delete_club: "Usunięcie serwera",
-  remove_club_member: "Usunięcie członka serwera",
-  remove_room_participant: "Usunięcie uczestnika rozmowy",
-};
-
-export function auditActionLabel(action: string): string {
-  return ACTION_LABELS[action] ?? action.replace(/_/g, " ");
-}
 
 function greeting(now: Date): string {
   const hour = now.getHours();

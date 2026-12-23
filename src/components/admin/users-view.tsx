@@ -3,6 +3,7 @@
 import { useCallback, useRef, useState, type FormEvent } from "react";
 
 import { useAdmin } from "@/components/admin/admin-shell";
+import { ActionNotice } from "@/components/admin/fresh-sign-in";
 import { AccountSanctions } from "@/components/admin/reports-view";
 import {
   Chip,
@@ -21,7 +22,9 @@ import {
   th,
 } from "@/components/admin/ui";
 import {
+  actionFailure,
   adminErrorMessage,
+  type ActionMessage,
   assignUserRole,
   fetchUserRole,
   searchUsers,
@@ -260,7 +263,7 @@ function UserDetail({ uid, onChanged }: { uid: string; onChanged: () => void }) 
   const setRole = (next: string) => record && setPicked({ base: record.role, role: next });
   const [reason, setReason] = useState("");
   const [busy, setBusy] = useState<string | null>(null);
-  const [message, setMessage] = useState<{ tone: "success" | "danger"; text: string } | null>(null);
+  const [message, setMessage] = useState<ActionMessage | null>(null);
 
   if (error) return <ErrorBlock message={error} />;
   if (!record) return <LoadingBlock />;
@@ -281,7 +284,7 @@ function UserDetail({ uid, onChanged }: { uid: string; onChanged: () => void }) 
       setReload((n) => n + 1);
       onChanged();
     } catch (e) {
-      setMessage({ tone: "danger", text: adminErrorMessage(e) });
+      setMessage(actionFailure(e));
     } finally {
       setBusy(null);
     }
@@ -300,7 +303,7 @@ function UserDetail({ uid, onChanged }: { uid: string; onChanged: () => void }) 
       setReload((n) => n + 1);
       onChanged();
     } catch (e) {
-      setMessage({ tone: "danger", text: adminErrorMessage(e) });
+      setMessage(actionFailure(e));
     } finally {
       setBusy(null);
     }
@@ -321,7 +324,7 @@ function UserDetail({ uid, onChanged }: { uid: string; onChanged: () => void }) 
         {record.banned ? <Chip tone="danger">Zablokowane</Chip> : <Chip tone="success">Aktywne</Chip>}
       </div>
 
-      {message ? <Notice tone={message.tone === "success" ? "success" : "danger"}>{message.text}</Notice> : null}
+      <ActionNotice message={message} />
 
       {protectedOwner || self ? (
         <Notice tone="info">
@@ -380,15 +383,16 @@ function UserDetail({ uid, onChanged }: { uid: string; onChanged: () => void }) 
 }
 
 const MATRIX: { section: string; cells: string[] }[] = [
-  { section: "Przegląd", cells: ["pełny", "—", "—", "—", "—"] },
-  { section: "Zgłoszenia", cells: ["wszystkie", "wszystkie kolejki", "przejmowanie i decyzje", "—", "—"] },
-  { section: "Kary i blokady", cells: ["także na stałe", "do 30 dni, zdejmowanie", "do 24 h", "—", "—"] },
-  { section: "Użytkownicy i role", cells: ["pełny", "—", "—", "wkrótce", "—"] },
-  { section: "Dziennik audytu", cells: ["pełny", "—", "—", "—", "wkrótce"] },
-  { section: "Wzrost i marketing", cells: ["wkrótce", "—", "—", "—", "—"] },
+  { section: "Przegląd", cells: ["pełny", "—", "—", "—", "—", "—"] },
+  { section: "Zgłoszenia", cells: ["wszystkie", "wszystkie kolejki", "przejmowanie i decyzje", "—", "—", "—"] },
+  { section: "Kary i blokady", cells: ["także na stałe", "do 30 dni, zdejmowanie", "do 24 h", "—", "—", "—"] },
+  { section: "Użytkownicy i role", cells: ["pełny", "—", "—", "wkrótce", "—", "—"] },
+  { section: "Dziennik audytu", cells: ["pełny", "—", "—", "—", "wkrótce", "—"] },
+  { section: "Wzrost i marketing", cells: ["pełny, z decyzjami", "—", "—", "—", "—", "podgląd i szkice postów"] },
+  { section: "Integracje", cells: ["pełny", "—", "—", "—", "—", "tylko stan połączeń"] },
 ];
 
-const MATRIX_ROLES = ["Właściciel", "superModerator", "Moderator", "Support", "Audytor"];
+const MATRIX_ROLES = ["Właściciel", "superModerator", "Moderator", "Support", "Audytor", "Marketing"];
 
 function RoleMatrix() {
   return (
@@ -415,15 +419,16 @@ function RoleMatrix() {
         ))}
       </dl>
       <div className="mt-4">
-        <TableBox minWidth={760} wideOnly>
+        <TableBox minWidth={880} wideOnly>
           <thead>
             <tr>
-              <th scope="col" className={th} style={{ width: "22%" }}>Sekcja</th>
-              <th scope="col" className={th} style={{ width: "16%" }}>Właściciel</th>
-              <th scope="col" className={th} style={{ width: "18%" }}>superModerator</th>
-              <th scope="col" className={th} style={{ width: "18%" }}>Moderator</th>
-              <th scope="col" className={th} style={{ width: "13%" }}>Support</th>
-              <th scope="col" className={th} style={{ width: "13%" }}>Audytor</th>
+              <th scope="col" className={th} style={{ width: "18%" }}>Sekcja</th>
+              <th scope="col" className={th} style={{ width: "15%" }}>Właściciel</th>
+              <th scope="col" className={th} style={{ width: "16%" }}>superModerator</th>
+              <th scope="col" className={th} style={{ width: "16%" }}>Moderator</th>
+              <th scope="col" className={th} style={{ width: "10%" }}>Support</th>
+              <th scope="col" className={th} style={{ width: "10%" }}>Audytor</th>
+              <th scope="col" className={th} style={{ width: "15%" }}>Marketing</th>
             </tr>
           </thead>
           <tbody>

@@ -1,12 +1,11 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState, type FormEvent, type ReactNode } from "react";
 
 import { useAdmin } from "@/components/admin/admin-shell";
+import { FreshSignInNotice } from "@/components/admin/fresh-sign-in";
 import { FailureBlock } from "@/components/admin/growth-parts";
 import { Chip, LoadingBlock, Notice, PageHeader, card, fieldBox, fieldClass } from "@/components/admin/ui";
-import { useAuth } from "@/hooks/use-auth";
 import { formatDateTime } from "@/lib/admin/format";
 import {
   CONNECT_PLATFORMS,
@@ -160,32 +159,8 @@ function ConnectionFacts({ integration }: { integration: Integration }) {
  * five minutes offers that sign-in instead of leaving a dead end.
  */
 function FailureNotice({ failure }: { failure: MarketingFailure }) {
-  const router = useRouter();
-  const { signOut } = useAuth();
-  const [leaving, setLeaving] = useState(false);
-
   if (!needsFreshSignIn(failure)) return <Notice tone="danger">{failure.message}</Notice>;
-  return (
-    <Notice
-      tone="warning"
-      title="Potrzebne świeże logowanie"
-      action={
-        <button
-          type="button"
-          disabled={leaving}
-          onClick={() => {
-            setLeaving(true);
-            void signOut().then(() => router.replace(`/login?redirect=${encodeURIComponent("/admin/integrations")}`));
-          }}
-          className="premium-button min-h-11 disabled:opacity-60"
-        >
-          {leaving ? "Wylogowuję…" : "Zaloguj ponownie"}
-        </button>
-      }
-    >
-      {failure.message}
-    </Notice>
-  );
+  return <FreshSignInNotice>{failure.message}</FreshSignInNotice>;
 }
 
 /** Runs one change and keeps its outcome; every card uses the same wording. */
