@@ -37,5 +37,7 @@ Settings before the attempt, still in place (use them to roll back later):
 - Keep `%LINK%` and `%EMAIL%` exactly as written; Firebase fills them in.
 - The images are served from `public/email/`. Emails already sent point at those
   addresses, so never rename, move or delete them.
+- `public/email/sig-*.png` belong to Kamil's personal Gmail signature ("Dok"), not to
+  a Firebase template. The same rule applies: never rename, move or delete them.
 - Firebase locks the body of the verification and email-change messages. Sending
   them in this look needs our own server; see the plan linked above.
