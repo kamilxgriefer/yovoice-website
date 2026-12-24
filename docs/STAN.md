@@ -25,8 +25,8 @@ Plan i lista premiery: repo `yovoice`, `docs/PLAN-PREMIERY.md` i `docs/LISTA-PRE
    Przygotować na gałęzi: `SELF_SERVICE_DELETION_LIVE = true` i trzy poprawki tekstu
    w `src/content/account-deletion.ts` (repo `yovoice`, `docs/DEPLOYMENT.md`, krok 13).
    Według tego kroku publikacja dopiero po wejściu aplikacji na iPhone'a do App Store.
-2. **Numer wersji.** Gotowe na gałęzi `content/release-3.9.7`, czeka na zgodę Kamila na wdrożenie:
-   strona podaje 3.9.7 (53) i mówi, że testerzy Androida mają jeszcze 3.9.6 (52). Po wgraniu 53 do
+2. **Numer wersji.** Opublikowane 24.12 za zgodą Kamila: strona podaje 3.9.7 (53) i mówi,
+   że testerzy Androida mają jeszcze 3.9.6 (52). Po wgraniu 53 do
    Google Play zmienić `androidTesterVersion` i `mobileChannelsConfirmed` w `current-release.ts`
    oraz zdania o Androidzie w `product-updates.ts` i `latest-release-spotlight.tsx`.
 3. **Regulamin i prywatność PL i EN [S]:** czeka na „zatwierdzam teksty” od Kamila.
