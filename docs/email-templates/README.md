@@ -8,7 +8,8 @@ replaces the older drafts in the app repo (`yovoice`, `docs/email-templates/`).
 Firebase refused these values. Saving the password reset template by hand showed
 "Email template updates are currently unavailable for this project. For assistance
 with template changes, contact Firebase Support", and a new action URL did not
-persist either. Do not keep retrying. Next steps:
+persist either. Do not keep retrying. A Firebase Support request was sent on
+24.12.2026; wait for the reply. Next steps:
 [`docs/deployment/account-emails-own-sending.md`](../deployment/account-emails-own-sending.md).
 
 Settings before the attempt, still in place (use them to roll back later):
