@@ -1,0 +1,40 @@
+# STAN: strona yovoice.app (jedna strona)
+
+Stan na 24.12.2026. Historia i szczegóły: [`PROJECT_STATUS.md`](../PROJECT_STATUS.md).
+Plan i lista premiery: repo `yovoice`, `docs/PLAN-PREMIERY.md` i `docs/LISTA-PREMIERY.md` (punkty **[S]**).
+
+## Zasady
+- **Push na `main` od razu wdraża produkcję (Vercel).** Przed każdym pytamy Kamila.
+- `/admin` prowadzi osobna sesja w `.claude/worktrees/admin-console`: tu go nie ruszamy.
+- Baza i logowanie są wspólne z aplikacją: bez zmian nazw pól i kolekcji.
+- Wygląd: najpierw 2–3 szkice, potem budowa. Teksty prawne: dopiero po zatwierdzeniu przez Kamila.
+
+## Zrobione i na żywo (`dd50411`, 23.12)
+- Cała strona w stylu Kinetyka, nowa główna z telefonem 3D, piosenka Kamila, nowe logo.
+- Logowanie „Wstęga” i przekazanie logowania do aplikacji (jednorazowy kod, `/app`).
+- Poprawka drgania głównej na telefonie.
+- Konsola `/admin`, z prośbą o nowe logowanie, gdy stare wygasło.
+- Strony opisu, pomocy, regulaminu, prywatności, cookies i usuwania konta: tylko po angielsku.
+
+## Niesprawdzone
+- Safari i prawdziwy iPhone: drganie głównej, płynność, piosenka.
+- Przekazanie logowania do aplikacji na produkcji, prawdziwym kontem, od początku do końca.
+
+## Dalej (premiera 1.0: 7–12.01.2027, wysyłka do Apple 8.01)
+1. **Usuwanie konta.** W aplikacji przycisk działa od 24.12, a strona nadal opisuje ręczną obsługę.
+   Przygotować na gałęzi: `SELF_SERVICE_DELETION_LIVE = true` i trzy poprawki tekstu
+   w `src/content/account-deletion.ts` (repo `yovoice`, `docs/DEPLOYMENT.md`, krok 13).
+   Według tego kroku publikacja dopiero po wejściu aplikacji na iPhone'a do App Store.
+2. **Numer wersji.** Strona podaje 3.9.6 (52), a w TestFlight jest 3.9.7 (53):
+   `src/content/current-release.ts` i `product-updates.ts`.
+3. **Regulamin i prywatność PL i EN [S]:** czeka na „zatwierdzam teksty” od Kamila.
+4. **Strona wsparcia dla App Store** z danymi usługodawcy. Adres `/support` nie istnieje (404);
+   dziś są `/contact` i `/help-center`.
+5. **Dzień premiery:** znaczek App Store dopiero, gdy strona w sklepie działa.
+
+## Otwarte decyzje Kamila
+- Czy polityka i strona wsparcia mają wskazać Kamila jako administratora danych, i jak bez adresu
+  (pytanie do prawnika). Teraz jest tam tylko „YO Voice”.
+- Czy polska wersja ma objąć tylko regulamin i prywatność, czy całą stronę.
+- Czy dopisać w `/cookies` zdanie o przenoszeniu logowania do `app.yovoice.app`.
+- Czy usunąć z kodu nieużywane elementy starych stron głównych.
