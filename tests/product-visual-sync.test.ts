@@ -195,10 +195,10 @@ test("the release spotlight on /updates features the confirmed current build wit
   const words = withoutComments(spotlight);
   assert.doesNotMatch(words, /\b\d+\.\d+\.\d+\b|\bBuild \d+/);
 
-  // What 3.9.6 changed, with the screens that show it.
-  assert.match(words, /A new logo, and more of the app in its own colours\./);
-  assert.match(words, /On a phone, Home shows your people first and your recent chats below them\./);
-  assert.match(words, /Before a recording begins, one tap on the bar opens Home, Chats, Servers or Profile\./);
+  // What 3.9.7 changed. The two screens beside it are still true of the app.
+  assert.match(words, /New sounds, all played on one instrument\./);
+  assert.match(words, /On a phone, the account menu grows out of the round button you tap\./);
+  assert.match(words, /If an earlier call still counts as open, the app offers to end it\./);
   assert.match(words, /name="quiet-phone"/);
   assert.match(words, /name="mic-phone"/);
   await access(`${CAPTURES}/quiet-phone.webp`);
@@ -207,10 +207,11 @@ test("the release spotlight on /updates features the confirmed current build wit
   assert.doesNotMatch(words, /\bstor(?:y|ies)\b/i);
   assert.match(words, />Sample people</);
 
-  assert.match(words, /in internal testing,\s+not a public App Store or Google Play release/i);
-  // The web app has an older number, which comes from the record, not a typed one.
-  assert.match(words, /The web app you open today has the same look; its number is still \{currentRelease\.webAppVersion\}\./);
-  assert.doesNotMatch(words, /It is the web app you open today/);
+  assert.match(words, /On iPhone it is in internal testing, not a public\s+App Store or Google Play release/);
+  // The web app is this version; Android testers have an older one, and its
+  // number comes from the record, not a typed one.
+  assert.match(words, /It is the web app you open today\./);
+  assert.match(words, /Android testers still have \{currentRelease\.androidTesterVersion\}\./);
   assert.doesNotMatch(words, /both TestFlight groups|nextReleaseCandidate|Hub preserved/i);
   assert.doesNotMatch(words, /you can (?:now )?delete your account|processed within/i);
   assert.doesNotMatch(

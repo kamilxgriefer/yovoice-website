@@ -10,8 +10,8 @@ import styles from "./latest-release-spotlight.module.css";
  * The version people have now, at the top of /updates: its number as large as
  * a headline, what changed in three sentences, and two real screens of it.
  * The number, the channel and the date come from the release record and the
- * ledger entry it points at, so the opening can never run ahead of either. The
- * web app carries its own number, so that number comes from the record too.
+ * ledger entry it points at, so the opening can never run ahead of either.
+ * Android testers are one build behind, so their number comes from the record too.
  */
 export function LatestReleaseSpotlight() {
   const update = productUpdates.find(
@@ -37,13 +37,13 @@ export function LatestReleaseSpotlight() {
           <time dateTime={update.updatedOn}>{formatDate(update.updatedOn)}</time>
         </p>
         <ul className={styles.changes}>
-          <li>A new logo, and more of the app in its own colours.</li>
-          <li>On a phone, Home shows your people first and your recent chats below them.</li>
-          <li>Before a recording begins, one tap on the bar opens Home, Chats, Servers or Profile.</li>
+          <li>New sounds, all played on one instrument.</li>
+          <li>On a phone, the account menu grows out of the round button you tap.</li>
+          <li>If an earlier call still counts as open, the app offers to end it.</li>
         </ul>
         <p className={styles.where}>
-          On phones it is in internal testing, not a public App Store or Google Play release.
-          The web app you open today has the same look; its number is still {currentRelease.webAppVersion}.
+          It is the web app you open today. On iPhone it is in internal testing, not a public
+          App Store or Google Play release. Android testers still have {currentRelease.androidTesterVersion}.
         </p>
         <Link
           href={`/updates#mobile-build-${currentRelease.buildNumber}-internal-testing`}
