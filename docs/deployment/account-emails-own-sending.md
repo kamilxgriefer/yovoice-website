@@ -1,6 +1,7 @@
 # Plan: własna wysyłka maili konta
 
-Stan na 24.12.2026. To jest plan. Nic z niego nie jest wdrożone, każda droga czeka na zgodę Kamila.
+Stan na 24.12.2026. Droga 1: zgłoszenie wysłane, czekamy na odpowiedź.
+Droga 2: tylko plan, nic nie jest wdrożone, czeka na zgodę Kamila.
 
 ## Problem
 Firebase nie pozwala w projekcie `yovoice-ec54a` zmienić szablonów maili. Konsola 24.12.2026
@@ -15,9 +16,12 @@ Skutek: użytkownicy dostają goły mail z linkiem do białej strony Firebase, c
 Bez kodu. Po odblokowaniu wpisujemy wartości z [`docs/email-templates/README.md`](../email-templates/README.md)
 i działa to od razu w aplikacji i na stronie, także w starszych wersjach aplikacji.
 Ograniczenie: Firebase pozwala zmienić treść tylko maila resetu. Weryfikacja i zmiana adresu
-dostaną nadawcę, temat i nową stronę, ale zostaną zwykłym tekstem. Terminu odpowiedzi nie znamy.
+dostaną nadawcę, temat i nową stronę, ale zostaną zwykłym tekstem. Google podaje,
+że zwykle odpowiada w 2 dni robocze, przy dużej liczbie zgłoszeń później.
 
-Treść zgłoszenia (wysłać z konta właściciela projektu, dopiero za zgodą):
+Wysłane 24.12.2026 z konta właściciela projektu przez formularz Contact Support (kategoria
+Troubleshooting, produkt Authentication). Strona potwierdziła „Request Sent”, bez numeru zgłoszenia.
+Treść:
 
 > **Subject:** Email template updates are unavailable for project yovoice-ec54a
 >

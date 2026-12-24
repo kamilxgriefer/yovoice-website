@@ -35,7 +35,9 @@ Plan i lista premiery: repo `yovoice`, `docs/PLAN-PREMIERY.md` i `docs/LISTA-PRE
    dziś są `/contact` i `/help-center`.
 5. **Dzień premiery:** znaczek App Store dopiero, gdy strona w sklepie działa.
 6. **Maile konta (reset hasła, weryfikacja).** Firebase odrzuca zmianę szablonów i linku, więc użytkownicy
-   nadal dostają goły mail i białą stronę Firebase. Dwie drogi, gotowa treść zgłoszenia i plan:
+   nadal dostają goły mail i białą stronę Firebase. **Zgłoszenie do Firebase Support wysłane 24.12.2026**
+   z prywatnego konta Google Kamila; odpowiedź przyjdzie na jego maila (Google podaje zwykle 2 dni robocze).
+   Po odblokowaniu wpisać wartości z `docs/email-templates/README.md`. Plan i treść zgłoszenia:
    [`account-emails-own-sending.md`](deployment/account-emails-own-sending.md).
    Stopki do Gmaila przekazane sesji Gmaila.
 7. **Bezpieczeństwo dzieci na `/safety`.** Gotowe na gałęzi `content/child-safety-standards`, publikacja za zgodą Kamila.
@@ -43,7 +45,7 @@ Plan i lista premiery: repo `yovoice`, `docs/PLAN-PREMIERY.md` i `docs/LISTA-PRE
    (nie zmieniać kotwicy). Reszta deklaracji (osoba kontaktowa, zgłaszanie do organów) jest w Play Console.
 
 ## Otwarte decyzje Kamila
-- Maile konta: zgłoszenie do Firebase Support, własna wysyłka czy jedno i drugie.
+- Maile konta: własna wysyłka (droga 2 w planie), jeśli Google odmówi albo nie odpowie.
 - Czy polityka i strona wsparcia mają wskazać Kamila jako administratora danych, i jak bez adresu
   (pytanie do prawnika). Teraz jest tam tylko „YO Voice”.
 - Czy polska wersja ma objąć tylko regulamin i prywatność, czy całą stronę.
