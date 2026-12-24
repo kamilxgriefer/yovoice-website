@@ -40,7 +40,7 @@ Plan i lista premiery: repo `yovoice`, `docs/PLAN-PREMIERY.md` i `docs/LISTA-PRE
    Po odblokowaniu wpisać wartości z `docs/email-templates/README.md`. Plan i treść zgłoszenia:
    [`account-emails-own-sending.md`](deployment/account-emails-own-sending.md).
    Stopki do Gmaila przekazane sesji Gmaila.
-7. **Bezpieczeństwo dzieci na `/safety`.** Gotowe na gałęzi `content/child-safety-standards`, publikacja za zgodą Kamila.
+7. **Bezpieczeństwo dzieci na `/safety`.** Opublikowane 24.12 za zgodą Kamila.
    Google Play wymaga tego adresu przed testem zamkniętym: `https://yovoice.app/safety#child-safety`
    (nie zmieniać kotwicy). Reszta deklaracji (osoba kontaktowa, zgłaszanie do organów) jest w Play Console.
 
