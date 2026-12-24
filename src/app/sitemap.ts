@@ -37,6 +37,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const kinetykaPass = "2026-12-22T00:00:00Z";
   // 2026-12-24: YO Voice 3.9.7 (53) on the two pages that name the version.
   const release397Pass = "2026-12-24T00:00:00Z";
+  // 2026-12-24: the child safety standards that Google Play links to.
+  const childSafetyPass = "2026-12-24T00:00:00Z";
   // 2026-12-20: the Privacy Policy names the two weather services.
   const weatherPass = "2026-12-20T00:00:00Z";
   const editedOn = new Map([
@@ -45,6 +47,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ["/delete-account", release300Pass],
     ["/updates", release397Pass],
     ["/faq", release397Pass],
+    ["/safety", childSafetyPass],
     ["/cookies", "2026-09-05T00:00:00Z"],
   ]);
 

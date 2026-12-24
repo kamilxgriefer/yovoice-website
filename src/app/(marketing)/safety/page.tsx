@@ -60,11 +60,34 @@ const promises = [
 
 const rules = [
   "No harassment, hate speech, threats or targeted abuse.",
-  "No sharing sexual content involving minors — zero tolerance, reported to authorities where required by law.",
+  "No child sexual abuse or exploitation, in any form.",
   "No doxxing or sharing someone else's private information without consent.",
   "No recording or redistributing live audio without the participants' consent.",
   "No spam, scams or coordinated inauthentic behavior.",
   "No impersonating another person, brand or YO Voice staff.",
+];
+
+// Google Play's child safety declaration links to #child-safety. Promise only
+// what a moderator really does: no response times, no automatic detection.
+const childSafety = [
+  {
+    name: "Report it in the app",
+    text: "Choose Report on the profile, message or post, then pick Child safety. If your version doesn't show that reason yet, email us instead.",
+  },
+  {
+    name: "Report it by email",
+    text: (
+      <>
+        Write to <a href="mailto:safety@yovoice.app?subject=Child%20safety%20report">safety@yovoice.app</a>. You
+        don&apos;t need an account. Tell us the profile name and where you saw it, but don&apos;t save, attach or
+        forward the images or videos themselves.
+      </>
+    ),
+  },
+  {
+    name: "What we do",
+    text: "We review these reports with priority, remove the content and suspend the accounts responsible. We report confirmed child sexual abuse material to the competent authorities as required by law.",
+  },
 ];
 
 export default function SafetyPage() {
@@ -159,6 +182,31 @@ export default function SafetyPage() {
               <li key={rule}>{rule}</li>
             ))}
           </ul>
+        </section>
+
+        <section id="child-safety" className={`frame ${s.child}`} aria-labelledby="child-safety-heading">
+          <div className={s.guests}>
+            <h2 id="child-safety-heading" className="display-section">Child safety standards</h2>
+            <div className={s.text}>
+              <p>
+                YO Voice strictly prohibits child sexual abuse and exploitation (CSAE). That includes child
+                sexual abuse material (CSAM), grooming a child, sextortion, sexualising minors in any way, and
+                trafficking or soliciting a child.
+              </p>
+              <p>
+                <strong>If a child is in immediate danger, call your local emergency number first</strong> (112
+                in the EU).
+              </p>
+            </div>
+          </div>
+          <dl className={s.actions}>
+            {childSafety.map(({ name, text }) => (
+              <div key={name}>
+                <dt className="display-card">{name}</dt>
+                <dd>{text}</dd>
+              </div>
+            ))}
+          </dl>
         </section>
 
         <section id="report" className={`frame ${s.report}`} aria-labelledby="report-heading">

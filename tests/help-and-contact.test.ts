@@ -72,6 +72,18 @@ test("Safety says what is not protected as plainly as what is", () => {
   assert.equal(safety.match(/^ {2}"No [^"]+\.",$/gm)?.length, 6, "all six community rules");
 });
 
+test("Safety carries the child safety standards that Google Play links to", () => {
+  const safety = page("safety").replace(/\s+/g, " ");
+  const section = safety.slice(safety.indexOf("const childSafety"));
+  assert.match(section, /id="child-safety"/, "the anchor given to Google Play");
+  assert.match(section, /YO Voice strictly prohibits child sexual abuse and exploitation \(CSAE\)/);
+  for (const term of ["CSAM", "grooming", "sextortion", "112", "mailto:safety@yovoice.app"]) {
+    assert.ok(section.includes(term), term);
+  }
+  assert.match(section, /to the competent authorities as required by law/);
+  assert.doesNotMatch(section, /within \d+|\d+ hours|automatically (detect|scan)|we scan/i, "no promise we can't keep");
+});
+
 test("the message gate offers the app's four choices, in the app's words", () => {
   const gate = read("src/app/(marketing)/safety/message-gate.tsx");
   for (const label of ["Everyone", "People you follow", "Friends only", "Nobody"]) {

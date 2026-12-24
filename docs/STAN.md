@@ -38,6 +38,9 @@ Plan i lista premiery: repo `yovoice`, `docs/PLAN-PREMIERY.md` i `docs/LISTA-PRE
    nadal dostają goły mail i białą stronę Firebase. Dwie drogi, gotowa treść zgłoszenia i plan:
    [`account-emails-own-sending.md`](deployment/account-emails-own-sending.md).
    Stopki do Gmaila przekazane sesji Gmaila.
+7. **Bezpieczeństwo dzieci na `/safety`.** Gotowe na gałęzi `content/child-safety-standards`, publikacja za zgodą Kamila.
+   Google Play wymaga tego adresu przed testem zamkniętym: `https://yovoice.app/safety#child-safety`
+   (nie zmieniać kotwicy). Reszta deklaracji (osoba kontaktowa, zgłaszanie do organów) jest w Play Console.
 
 ## Otwarte decyzje Kamila
 - Maile konta: zgłoszenie do Firebase Support, własna wysyłka czy jedno i drugie.

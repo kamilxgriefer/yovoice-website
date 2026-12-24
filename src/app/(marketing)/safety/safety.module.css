@@ -57,6 +57,12 @@ h2 + .text { margin-top: 1.25rem; }
 }
 .rules li:last-child { border-bottom: 1px solid var(--border); }
 
+/* Child safety standards: Google Play links straight to this section. */
+.child { scroll-margin-top: 1rem; }
+.child strong { font-weight: 650; color: var(--foreground); }
+.child dd a { border-radius: 4px; color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+.child dd a:hover { color: var(--foreground); }
+
 /* The one surface on the page: where to turn. */
 .report { scroll-margin-top: 1rem; }
 .reportCard {
@@ -79,6 +85,8 @@ h2 + .text { margin-top: 1.25rem; }
   .guests .text { margin-top: .25rem; }
   .promises > div { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: end; gap: 4rem; }
   .promises p { margin: 0 0 .35rem; }
+  .child .actions > div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 4rem; }
+  .child .actions dd { margin-top: 0; }
   .rules { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 4rem; }
   .rulesIntro { position: sticky; top: calc(var(--header-height) + 3rem); align-self: start; }
   .rulesIntro h2 { max-width: 11ch; }
