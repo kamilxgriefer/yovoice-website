@@ -3,6 +3,25 @@
 The "Wstęga" look for account emails, chosen by Kamil on 24.12.2026. This folder
 replaces the older drafts in the app repo (`yovoice`, `docs/email-templates/`).
 
+## Status: not active yet (24.12.2026)
+
+Firebase refused these values. Saving the password reset template by hand showed
+"Email template updates are currently unavailable for this project. For assistance
+with template changes, contact Firebase Support", and a new action URL did not
+persist either. Do not keep retrying. Next steps:
+[`docs/deployment/account-emails-own-sending.md`](../deployment/account-emails-own-sending.md).
+
+Settings before the attempt, still in place (use them to roll back later):
+
+- Action URL: `https://yovoice-ec54a.firebaseapp.com/__/auth/action`.
+- Sender name empty, from `noreply@yovoice.app`.
+- Subjects: `Reset your password for %APP_NAME%`, `Verify your email for %APP_NAME%`,
+  `Your sign-in email was changed for %APP_NAME%`. The multi-factor subject was not
+  written down; note it before changing it.
+- Password reset body: the Firebase default text.
+
+## Values
+
 | Email | What Firebase lets us change | Value |
 |---|---|---|
 | Password reset | sender, subject, body | `YO Voice`, `Reset your YO Voice password`, `password-reset.html` |
@@ -19,4 +38,4 @@ replaces the older drafts in the app repo (`yovoice`, `docs/email-templates/`).
 - The images are served from `public/email/`. Emails already sent point at those
   addresses, so never rename, move or delete them.
 - Firebase locks the body of the verification and email-change messages. Sending
-  them in this look needs our own server; see `docs/STAN.md`.
+  them in this look needs our own server; see the plan linked above.

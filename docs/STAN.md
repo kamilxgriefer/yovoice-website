@@ -14,6 +14,7 @@ Plan i lista premiery: repo `yovoice`, `docs/PLAN-PREMIERY.md` i `docs/LISTA-PRE
 - Logowanie „Wstęga” i przekazanie logowania do aplikacji (jednorazowy kod, `/app`).
 - Poprawka drgania głównej na telefonie.
 - Konsola `/admin`, z prośbą o nowe logowanie, gdy stare wygasło.
+- Obrazki i szablon maila resetu hasła w stylu Wstęgi (`5522e4c`, 24.12). **Mail jeszcze nie działa:** zob. „Dalej”, punkt 6.
 - Strony opisu, pomocy, regulaminu, prywatności, cookies i usuwania konta: tylko po angielsku.
 
 ## Niesprawdzone
@@ -33,8 +34,13 @@ Plan i lista premiery: repo `yovoice`, `docs/PLAN-PREMIERY.md` i `docs/LISTA-PRE
 4. **Strona wsparcia dla App Store** z danymi usługodawcy. Adres `/support` nie istnieje (404);
    dziś są `/contact` i `/help-center`.
 5. **Dzień premiery:** znaczek App Store dopiero, gdy strona w sklepie działa.
+6. **Maile konta (reset hasła, weryfikacja).** Firebase odrzuca zmianę szablonów i linku, więc użytkownicy
+   nadal dostają goły mail i białą stronę Firebase. Dwie drogi, gotowa treść zgłoszenia i plan:
+   [`account-emails-own-sending.md`](deployment/account-emails-own-sending.md).
+   Stopki do Gmaila przekazane sesji Gmaila.
 
 ## Otwarte decyzje Kamila
+- Maile konta: zgłoszenie do Firebase Support, własna wysyłka czy jedno i drugie.
 - Czy polityka i strona wsparcia mają wskazać Kamila jako administratora danych, i jak bez adresu
   (pytanie do prawnika). Teraz jest tam tylko „YO Voice”.
 - Czy polska wersja ma objąć tylko regulamin i prywatność, czy całą stronę.
