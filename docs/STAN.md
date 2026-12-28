@@ -4,10 +4,10 @@ Stan na 28.12.2026. Historia i szczegóły: [`PROJECT_STATUS.md`](../PROJECT_STA
 Plan i lista premiery: repo `yovoice`, `docs/PLAN-PREMIERY.md` i `docs/LISTA-PREMIERY.md` (punkty **[S]**).
 
 ## Bezpieczeństwo · 28.12.2026
-- Lokalnie na `fix/security-2026-12-28`. Next.js 16.5.3, React 19.3.1, Firebase 12.19.0, CSP w trybie blokowania w wydaniu. Brak wdrożenia. [Zasady i kroki przed wdrożeniem](security/security-notes.md).
+- Wersja przygotowana w `fix/security-2026-12-28`. Next.js 16.5.3, React 19.3.1, Firebase 12.19.0, CSP w trybie blokowania w wydaniu. [Zasady wdrożenia](security/security-notes.md).
 - GitHub potwierdził alerty Dependabot, skanowanie sekretów i blokadę wysyłki. Lokalny Gitleaks sprawdza commit i push w tym klonie. Nowy klon wymaga ponownego ustawienia obu kontroli.
 - npm i Trivy nie zgłosiły znanych podatności w poprawionym pliku zależności. Testy strony 474 zaliczone, 17 pominiętych, lint i build poprawne. Chrome lokalnie 17/17 przy szerokościach 390 i 1440 px bez zewnętrznych usług.
-- Przed publikacją sprawdzić w środowisku testowym logowanie Google i Apple, Stripe i konsolę. App Check pozostaje wyłączony do weryfikacji domen, informacji o prywatności i limitów.
+- Lokalne próby uruchomienia App Check z atrapami SDK przeszły w 5 wariantach, w tym SSR i emulator. Na WWW usługa wymaga konfiguracji reCAPTCHA, kontroli kosztów i aktualizacji informacji o prywatności. Przed wymuszeniem sprawdzić także logowanie Google i Apple, Stripe i konsolę na klientach testowych.
 
 ## Zasady
 - **Push na `main` od razu wdraża produkcję (Vercel).** Przed każdym pytamy Kamila.

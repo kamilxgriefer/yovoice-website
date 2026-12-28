@@ -1,6 +1,6 @@
 # Website security notes
 
-Last reviewed: 2026-09-24 (sign-in providers; popup handler domain)
+Last reviewed on 28 December 2026 for release CSP and App Check.
 
 ## Dependency baseline
 
@@ -143,7 +143,7 @@ app's `AuthService` on the web:
   open. The page's "already signed in" redirect is held
   (`src/lib/auth/signed-in-redirect-hold.ts`) until that write settles, so
   the `/app` hand-off (a full-page `location.replace`) cannot cut it off.
-- The Report-Only CSP above names what these flows load: gapi from
+- The release CSP allows these flows to load gapi from
   `apis.google.com` (`script-src`), the SDK's `/__/auth/iframe` on
   `https://yovoice-ec54a.firebaseapp.com` (`frame-src`) and the Identity
   Toolkit calls on `*.googleapis.com` (`connect-src`). The provider window
