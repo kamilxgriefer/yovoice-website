@@ -1,4 +1,5 @@
 import { type FirebaseApp, getApps, initializeApp } from "firebase/app";
+import { initializeAppCheck, ReCaptchaV3Provider } from "firebase/app-check";
 import {
   type Auth,
   browserLocalPersistence,
@@ -42,13 +43,28 @@ export const isFirebaseConfigured = requiredFirebaseConfig.every(
 
 let authInstance: Auth | null = null;
 let firestoreInstance: Firestore | null = null;
+let attestedApp: FirebaseApp | undefined;
 
 export function getFirebaseApp(): FirebaseApp {
   if (!isFirebaseConfigured) {
     throw new Error("YO Voice account services are unavailable in this environment.");
   }
   const existing = getApps();
-  return existing.length ? existing[0] : initializeApp(firebaseConfig);
+  const app = existing.length ? existing[0] : initializeApp(firebaseConfig);
+  // The public site key is opt-in. Server rendering, local emulators and
+  // builds without the key must never start a reCAPTCHA session.
+  const siteKey = process.env.NEXT_PUBLIC_RECAPTCHA_V3_SITE_KEY?.trim();
+  if (
+    siteKey && typeof window !== "undefined" &&
+    !process.env.NEXT_PUBLIC_AUTH_EMULATOR_HOST && attestedApp !== app
+  ) {
+    initializeAppCheck(app, {
+      provider: new ReCaptchaV3Provider(siteKey),
+      isTokenAutoRefreshEnabled: true,
+    });
+    attestedApp = app;
+  }
+  return app;
 }
 
 export function getFirebaseFirestore(): Firestore {

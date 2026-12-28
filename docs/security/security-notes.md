@@ -60,14 +60,28 @@ All routes now declare the following low-risk response controls through
   source;
 - a restrictive Permissions Policy. The marketing/account website itself does
   not request camera, microphone, location or sensor access;
-- a `Content-Security-Policy-Report-Only` baseline that names the current
-  Firebase, Google/Apple Auth and Stripe boundaries.
+- an enforced Content Security Policy on release builds. The development
+  server keeps report-only mode for hot reload. Static pages still use inline
+  Next.js bootstrap scripts. Inline HTML event handlers, eval, plug-ins and
+  framing by other sites are blocked.
 
-The CSP is intentionally not enforcing yet. Firebase provider popups and
-Stripe account/payment hand-offs require production violation telemetry before
-`Content-Security-Policy-Report-Only` can safely become
-`Content-Security-Policy`. This staging choice is a release gate, not a claim
-that CSP enforcement is already active.
+Before deploying, exercise Google and Apple sign-in, Stripe hand-offs and
+the admin console with a production build on a trusted test origin. The local
+smoke test covers rendering and headers without signing in or paying.
+
+### Optional web attestation
+
+The browser initializes Firebase App Check before Auth, Firestore and
+Functions only when a public `NEXT_PUBLIC_RECAPTCHA_V3_SITE_KEY` is set at
+build time and no Auth emulator is configured. The corresponding script,
+frame and connection origins are allowed only then. Never put a server
+credential in this variable. No new provider is active by default.
+
+Before enabling, confirm the approved domains, provider registration, privacy
+notice and usage limits. Inspect verified requests from all supported clients
+before enabling enforcement. Monitor rejection rates. If valid clients fail,
+roll back backend enforcement before reverting the site configuration.
+See [Firebase App Check](https://firebase.google.com/docs/app-check/web/recaptcha-provider).
 
 ## Sign-in providers
 

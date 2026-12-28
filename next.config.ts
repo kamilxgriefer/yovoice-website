@@ -14,10 +14,9 @@ const authActionPaths = [
   "/revert-second-factor",
 ];
 
-// Start CSP in report-only mode: the policy is deliberately compatible with
-// Firebase Auth/Firestore/Functions and Stripe redirects, but it must collect
-// real production violations before it can safely become enforcing. The
-// remaining headers are low-risk, global browser hardening controls.
+// Enforce in release builds. The dev server needs eval and a local WebSocket,
+// so it only reports violations. Static Next pages use inline bootstrap
+// scripts. Block HTML event handlers independently of those scripts.
 //
 // Google / Apple sign-in: the Firebase SDK loads gapi from apis.google.com
 // (script-src) and frames `https://<authDomain>/__/auth/iframe` (frame-src) to
@@ -27,19 +26,26 @@ const authActionPaths = [
 // loads a script from it or fetches from it, so it is listed in frame-src
 // only.
 const FIREBASE_AUTH_HANDLER_ORIGIN = "https://yovoice-ec54a.firebaseapp.com";
+const webAppCheck = Boolean(
+  process.env.NEXT_PUBLIC_RECAPTCHA_V3_SITE_KEY?.trim() &&
+  !process.env.NEXT_PUBLIC_AUTH_EMULATOR_HOST,
+);
+const recaptchaSource = webAppCheck ? " https://www.google.com/recaptcha/" : "";
+const recaptchaFrame = webAppCheck ? " https://recaptcha.google.com/recaptcha/" : "";
 
-const contentSecurityPolicyReportOnly = [
+const contentSecurityPolicy = [
   "default-src 'self'",
   "base-uri 'self'",
   "object-src 'none'",
   "frame-ancestors 'none'",
   "form-action 'self' https://checkout.stripe.com https://billing.stripe.com https://accounts.google.com https://appleid.apple.com",
-  "script-src 'self' 'unsafe-inline' https://apis.google.com https://www.gstatic.com https://accounts.google.com https://appleid.cdn-apple.com",
+  "script-src 'self' 'unsafe-inline' https://apis.google.com https://www.gstatic.com https://accounts.google.com https://appleid.cdn-apple.com" + recaptchaSource,
+  "script-src-attr 'none'",
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob: https://*.googleusercontent.com",
+  "img-src 'self' data: blob: https://*.googleusercontent.com https://firebasestorage.googleapis.com https://storage.googleapis.com",
   "font-src 'self' data:",
-  "connect-src 'self' https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://*.cloudfunctions.net https://*.run.app https://api.stripe.com",
-  `frame-src 'self' ${FIREBASE_AUTH_HANDLER_ORIGIN} https://accounts.google.com https://appleid.apple.com https://checkout.stripe.com https://billing.stripe.com`,
+  "connect-src 'self' https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://*.cloudfunctions.net https://*.run.app https://api.stripe.com" + recaptchaSource,
+  `frame-src 'self' ${FIREBASE_AUTH_HANDLER_ORIGIN} https://accounts.google.com https://appleid.apple.com https://checkout.stripe.com https://billing.stripe.com` + recaptchaSource + recaptchaFrame,
   "worker-src 'self' blob:",
   "media-src 'self' blob:",
   "upgrade-insecure-requests",
@@ -59,8 +65,10 @@ const globalSecurityHeaders = [
       'accelerometer=(), browsing-topics=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(self "https://checkout.stripe.com"), usb=()',
   },
   {
-    key: "Content-Security-Policy-Report-Only",
-    value: contentSecurityPolicyReportOnly,
+    key: process.env.NODE_ENV === "development"
+      ? "Content-Security-Policy-Report-Only"
+      : "Content-Security-Policy",
+    value: contentSecurityPolicy,
   },
 ];
 
